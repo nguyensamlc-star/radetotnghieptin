@@ -488,14 +488,17 @@
         <!-- Generate Action & Live Model Fallback Console -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
-            <button onclick="generateExamWithGemini()" id="btnGenerateAI" class="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition flex items-center gap-2">
+            <button onclick="generateExamWithGemini()" id="btnGenerateAI" class="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-extrabold text-sm px-5 py-3 rounded-xl shadow-lg transition flex items-center gap-2">
               <i class="fa-solid fa-wand-magic-sparkles"></i>Sinh Đề Tự Động Bằng Gemini AI
             </button>
-            <button onclick="loadBuiltinSampleExam(0)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-4 py-3 rounded-xl border border-slate-300 transition">
-              Nạp Đề Mẫu Chuẩn #0501
+            <button onclick="generateRandomExamInstant()" id="btnGenerateRandom" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm px-5 py-3 rounded-xl shadow-lg transition flex items-center gap-2">
+              <i class="fa-solid fa-shuffle"></i>Sinh Đề Ngẫu Nhiên (Tức Thì)
             </button>
-            <button onclick="loadBuiltinSampleExam(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-4 py-3 rounded-xl border border-slate-300 transition">
-              Nạp Đề Mẫu Chuẩn #0528
+            <button onclick="loadBuiltinSampleExam(0)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-3.5 py-3 rounded-xl border border-slate-300 transition">
+              Đề Mẫu #0501
+            </button>
+            <button onclick="loadBuiltinSampleExam(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-3.5 py-3 rounded-xl border border-slate-300 transition">
+              Đề Mẫu #0528
             </button>
           </div>
 
@@ -1179,6 +1182,82 @@
       }
     ];
 
+
+    // =========================================================================
+    // 2B. NGÂN HÀNG CÂU HỎI MỞ RỘNG (TIN HỌC 10, 11, 12 KNTT) CHO SINH NGẪU NHIÊN
+    // =========================================================================
+    const EXTRA_QUESTION_POOL = {
+      part1: [
+        // Lớp 10
+        { q: "Trong hệ nhị phân, số $13_{10}$ (hệ thập phân) được biểu diễn thành dãy bit nào sau đây?", options: ["1011", "1101", "1110", "1001"], ans: 1, grade: "10", topic: "Lớp 10 - Bài 4: Hệ nhị phân và dữ liệu số nguyên", level: "Thông hiểu", explain: "13 = 8 + 4 + 0 + 1 = 1×2³ + 1×2² + 0×2¹ + 1×2⁰ = 1101₂." },
+        { q: "Phép toán lôgic `True and (not False)` cho kết quả là giá trị nào?", options: ["True", "False", "0", "Lỗi cú pháp"], ans: 0, grade: "10", topic: "Lớp 10 - Bài 5: Dữ liệu lôgic", level: "Nhận biết", explain: "not False là True; True and True cho kết quả True." },
+        { q: "Trong Python, đoạn lệnh sau in ra kết quả gì?\n```python\na = [10, 20, 30, 40]\nprint(a[1] + a[-1])\n```", options: ["50", "60", "30", "70"], ans: 1, grade: "10", topic: "Lớp 10 - Bài 24-27: Kiểu dữ liệu danh sách (List)", level: "Thông hiểu", explain: "a[1] = 20, a[-1] = 40 nên tổng bằng 60." },
+        { q: "Giấy phép công cộng phổ biến nào cho phép người dùng tự do sử dụng, sao chép, sửa đổi mã nguồn với điều kiện các phiên bản phái sinh cũng phải mở mã nguồn?", options: ["GNU GPL", "Copyright độc quyền thương mại", "Trialware 30 ngày", "Shareware đóng mã"], ans: 0, grade: "10", topic: "Lớp 10 - Bài 11: Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", level: "Nhận biết", explain: "GNU General Public License (GPL) là giấy phép phần mềm tự do nguồn mở tiêu biểu." },
+        { q: "Để định nghĩa một hàm có tên `tinh_tong` nhận hai tham số `x, y` trong Python, dòng tiêu đề hàm nào đúng cú pháp?", options: ["`def tinh_tong(x, y):`", "`function tinh_tong(x, y):`", "`func tinh_tong(x, y)`", "`define tinh_tong(x, y):`"], ans: 0, grade: "10", topic: "Lớp 10 - Bài 28-32: Hàm (Function) trong Python", level: "Nhận biết", explain: "Python dùng từ khóa `def` và dấu hai chấm `:` cuối dòng khai báo hàm." },
+        // Lớp 11
+        { q: "Cổng lôgic nào cho đầu ra bằng `1` khi và chỉ khi **tất cả** các đầu vào đều bằng `1`?", options: ["Cổng OR", "Cổng AND", "Cổng NOT", "Cổng XOR"], ans: 1, grade: "11", topic: "Lớp 11 - Bài 4: Bên trong máy tính (CPU, RAM, cổng logic)", level: "Nhận biết", explain: "Cổng AND (phép nhân lôgic) chỉ cho kết quả 1 khi mọi đầu vào đều là 1." },
+        { q: "Trong quản trị cơ sở dữ liệu, việc sao lưu (Backup) dữ liệu định kỳ nhằm mục đích chính nào sau đây?", options: ["Tăng tốc độ xung nhịp của CPU.", "Khôi phục lại dữ liệu khi hệ thống gặp sự cố hỏng phần cứng, virus hoặc thao tác xóa nhầm.", "Tự động chuẩn hóa tất cả bảng về dạng chuẩn 3NF.", "Thay thế hoàn toàn việc phân quyền người dùng."], ans: 1, grade: "11", topic: "Lớp 11 - Bài 15: Bảo mật và an toàn hệ cơ sở dữ liệu", level: "Nhận biết", explain: "Sao lưu dự phòng đảm bảo an toàn và khả năng phục hồi dữ liệu sau sự cố." },
+        { q: "Câu lệnh SQL nào sau đây dùng để thêm một bản ghi mới vào bảng `MONHOC(MaMon, TenMon, SoTiet)`?", options: ["`INSERT INTO MONHOC VALUES ('TIN', 'Tin học', 70);`", "`ADD INTO MONHOC ('TIN', 'Tin học', 70);`", "`UPDATE MONHOC ADD ('TIN', 'Tin học', 70);`", "`SELECT * INTO MONHOC VALUES ('TIN', 'Tin học', 70);`"], ans: 0, grade: "11", topic: "Lớp 11 - Bài 14: SQL – Ngôn ngữ truy vấn có cấu trúc", level: "Thông hiểu", explain: "Cú pháp chèn dữ liệu mới trong SQL là `INSERT INTO <tên_bảng> VALUES (...);`." },
+        { q: "Trong các thiết bị sau, thiết bị nào vừa là thiết bị vào vừa là thiết bị ra của máy tính?", options: ["Màn hình cảm ứng (Touchscreen)", "Chuột quang", "Máy in laser", "Bàn phím cơ"], ans: 0, grade: "11", topic: "Lớp 11 - Bài 5: Kết nối máy tính với các thiết bị số", level: "Nhận biết", explain: "Màn hình cảm ứng vừa hiển thị thông tin (ra) vừa nhận thao tác chạm (vào)." },
+        { q: "Khi tìm kiếm thông tin trên Google, muốn tìm chính xác cụm từ `Trí tuệ nhân tạo tạo sinh`, ta nên nhập từ khóa như thế nào?", options: ["`\"Trí tuệ nhân tạo tạo sinh\"`", "`#Trí tuệ nhân tạo tạo sinh`", "`@Trí tuệ nhân tạo tạo sinh`", "`*Trí tuệ nhân tạo tạo sinh*`"], ans: 0, grade: "11", topic: "Lớp 11 - Bài 7: Thực hành tìm kiếm thông tin trên Internet", level: "Nhận biết", explain: "Đặt cụm từ trong dấu ngoặc kép `\"...\"` giúp máy tìm kiếm trả về kết quả chứa chính xác trật tự từ đó." },
+        // Lớp 12
+        { q: "Lĩnh vực nào của Trí tuệ nhân tạo cho phép máy tính hiểu, phân tích và sinh ra ngôn ngữ của con người (như trợ lý ảo, dịch máy, tóm tắt văn bản)?", options: ["Xử lí ngôn ngữ tự nhiên (NLP)", "Thị giác máy tính (Computer Vision)", "Điều khiển tự động khí động học", "Mạng cảm biến quang học"], ans: 0, grade: "12", topic: "Lớp 12 - Bài 1: Làm quen với Trí tuệ nhân tạo", level: "Nhận biết", explain: "NLP (Natural Language Processing) tập trung vào tương tác giữa máy tính và ngôn ngữ tự nhiên của con người." },
+        { q: "Giao thức nào được sử dụng phổ biến để truyền tải siêu văn bản (trang web) giữa máy chủ web và trình duyệt người dùng trên Internet?", options: ["HTTP / HTTPS", "FTP", "SMTP", "DHCP"], ans: 0, grade: "12", topic: "Lớp 12 - Bài 4: Giao thức mạng (IP, TCP, HTTP, DNS...)", level: "Nhận biết", explain: "HTTP/HTTPS (HyperText Transfer Protocol Secure) là giao thức truyền tải trang web." },
+        { q: "Trong HTML, thẻ nào sau đây dùng để tạo một ô dữ liệu tiêu chuẩn (không phải ô tiêu đề) bên trong một hàng của bảng?", options: ["`<td>`", "`<th>`", "`<tr>`", "`<caption>`"], ans: 0, grade: "12", topic: "Lớp 12 - Bài 9: Tạo danh sách, bảng", level: "Nhận biết", explain: "`<tr>` là hàng, `<th>` là ô tiêu đề đậm căn giữa, `<td>` (table data) là ô dữ liệu." },
+        { q: "Thuộc tính nào của thẻ `<iframe>` quy định địa chỉ trang web hoặc tài nguyên sẽ được nhúng hiển thị bên trong khung nội tuyến?", options: ["`src`", "`href`", "`target`", "`action`"], ans: 0, grade: "12", topic: "Lớp 12 - Bài 11: Chèn tệp tin đa phương tiện và khung nội tuyến vào trang web", level: "Nhận biết", explain: "`<iframe src=\"...\">` dùng thuộc tính `src` để chỉ định nguồn nội dung nhúng." },
+        { q: "Trong CSS, thuộc tính nào dùng để thiết lập kiểu chữ in nghiêng cho văn bản?", options: ["`font-style: italic;`", "`font-weight: italic;`", "`text-decoration: italic;`", "`font-variant: italic;`"], ans: 0, grade: "12", topic: "Lớp 12 - Bài 14: Định dạng văn bản bằng CSS", level: "Nhận biết", explain: "`font-style: italic;` định dạng chữ in nghiêng; `font-weight: bold;` định dạng chữ in đậm." },
+        { q: "Trong biểu mẫu HTML, phần tử nào tạo danh sách thả xuống (Drop-down list) cho phép người dùng chọn một mục trong nhiều lựa chọn có sẵn?", options: ["`<select>` kết hợp `<option>`", "`<input type=\"checkbox\">`", "`<textarea>`", "`<fieldset>`"], ans: 0, grade: "12", topic: "Lớp 12 - Bài 12: Tạo biểu mẫu", level: "Thông hiểu", explain: "Cặp thẻ `<select>...</select>` chứa các thẻ `<option>` tạo menu thả xuống." },
+        { q: "Thuộc tính CSS nào quy định khoảng cách bên ngoài đường viền (border) của phần tử này với các phần tử lân cận khác?", options: ["`margin`", "`padding`", "`border-width`", "`line-height`"], ans: 0, grade: "12", topic: "Lớp 12 - Bài 16: Định dạng khung", level: "Nhận biết", explain: "`margin` là lề ngoài khung phần tử." },
+        { q: "Khi xây dựng trang web bằng công cụ trực quan (như Google Sites), thành phần nào thường đặt ở đầu trang chứa logo, tên website và thanh điều hướng chính?", options: ["Header (Đầu trang)", "Footer (Chân trang)", "Sidebar (Thanh bên dưới)", "Favicon"], ans: 0, grade: "12", topic: "Lớp 12 - Bài 23-28 (ICT): Xây dựng website hoàn chỉnh (Header, Body, Footer, Menu, Form)", level: "Nhận biết", explain: "Header là phần đầu trang web chứa nhận diện thương hiệu và điều hướng." }
+      ],
+      part2: [
+        {
+          id: 101, group: "CHUNG",
+          stem: "Một học sinh thiết kế biểu mẫu đăng kí tham gia giải chạy Việt dã của trường THPT bằng mã HTML sau:\n```html\n<form action=\"dangky.php\" method=\"post\">\n  Họ tên: <input type=\"text\" name=\"hoten\" required><br>\n  Khối lớp:\n  <input type=\"radio\" name=\"khoi\" value=\"10\"> 10\n  <input type=\"radio\" name=\"khoi\" value=\"11\"> 11\n  <input type=\"radio\" name=\"khoi\" value=\"12\" checked> 12<br>\n  <input type=\"submit\" value=\"Gửi đăng kí\">\n</form>\n```",
+          topic: "Lớp 12 - Bài 12: Tạo biểu mẫu",
+          items: [
+            { text: "Khi trang web vừa tải xong, nút chọn của khối `12` được đánh dấu chọn sẵn mặc định.", ans: true, explain: "Đúng: Thuộc tính `checked` làm nút radio khối 12 được chọn sẵn." },
+            { text: "Người dùng có thể đánh dấu chọn đồng thời cả ba khối 10, 11 và 12 cùng lúc trên biểu mẫu này.", ans: false, explain: "Sai: Cả ba thẻ `<input type=\"radio\">` có cùng `name=\"khoi\"` nên chỉ chọn được duy nhất 1 giá trị." },
+            { text: "Thuộc tính `required` ở ô nhập Họ tên bắt buộc người dùng phải nhập dữ liệu trước khi gửi biểu mẫu.", ans: true, explain: "Đúng: `required` kiểm tra ràng buộc không được để trống trường dữ liệu." },
+            { text: "Khi nhấn nút \"Gửi đăng kí\", dữ liệu biểu mẫu sẽ được gửi tới tệp xử lí `dangky.php` theo phương thức `POST`.", ans: true, explain: "Đúng: `action=\"dangky.php\"` và `method=\"post\"` quy định đích nhận và phương thức gửi dữ liệu." }
+          ]
+        },
+        {
+          id: 102, group: "CHUNG",
+          stem: "Trong một phòng thực hành Tin học có 30 máy tính để bàn được kết nối với nhau qua một thiết bị Switch 48 cổng và nối ra Internet thông qua một Router của nhà mạng. Giáo viên chia sẻ thư mục `TaiLieu_OnThi` từ máy chủ giáo viên ở chế độ chỉ đọc (Read).",
+          topic: "Lớp 12 - Bài 3-5: Mạng máy tính & Chia sẻ tài nguyên",
+          items: [
+            { text: "Các máy tính trong phòng thực hành đang được kết nối theo mô hình mạng cục bộ (LAN).", ans: true, explain: "Đúng: 30 máy tính trong cùng một phòng nối qua Switch tạo thành mạng LAN." },
+            { text: "Học sinh ngồi ở máy trạm có thể mở và sao chép các tệp trong thư mục `TaiLieu_OnThi` về máy của mình.", ans: true, explain: "Đúng: Quyền Read cho phép xem và sao chép tệp tin về máy cá nhân." },
+            { text: "Học sinh có thể xóa trực tiếp các tệp gốc nằm bên trong thư mục `TaiLieu_OnThi` trên máy giáo viên.", ans: false, explain: "Sai: Quyền Read không cho phép chỉnh sửa hay xóa dữ liệu gốc trên máy chia sẻ." },
+            { text: "Nếu dây cáp nối từ Router ra đường truyền Internet bên ngoài bị đứt, các máy tính trong phòng máy vẫn có thể truy cập thư mục `TaiLieu_OnThi` trong mạng nội bộ.", ans: true, explain: "Đúng: Giao tiếp nội bộ trong mạng LAN thông qua Switch không phụ thuộc đường truyền Internet WAN." }
+          ]
+        },
+        {
+          id: 103, group: "CS",
+          stem: "Cho hàm Python tính tổng các phần tử chẵn trong một danh sách số nguyên `A`:\n```python\ndef tong_chan(A):\n    s = 0\n    for x in A:\n        if x % 2 == 0:\n            s = s + x\n    return s\n```",
+          topic: "Lớp 10-11 - CS: Hàm, Danh sách & Đánh giá thuật toán",
+          items: [
+            { text: "Với `A = [3, 4, 7, 8, 10]`, lời gọi `tong_chan(A)` trả về giá trị `22`.", ans: true, explain: "Đúng: Các phần tử chẵn là 4, 8, 10; tổng = 4 + 8 + 10 = 22." },
+            { text: "Nếu danh sách `A` rỗng (`A = []`), hàm sẽ báo lỗi chia cho 0.", ans: false, explain: "Sai: Nếu A rỗng, vòng lặp không chạy lần nào và hàm trả về `0` bình thường." },
+            { text: "Độ phức tạp thời gian của hàm `tong_chan(A)` với danh sách gồm $n$ phần tử là $O(n)$.", ans: true, explain: "Đúng: Vòng lặp duyệt qua đúng $n$ phần tử một lần duy nhất." },
+            { text: "Nếu thay điều kiện `if x % 2 == 0:` thành `if x % 2 != 0:`, hàm sẽ tính tổng các phần tử đứng ở vị trí chỉ số lẻ của danh sách.", ans: false, explain: "Sai: `x` là giá trị phần tử chứ không phải chỉ số vị trí, nên điều kiện đó tính tổng các giá trị lẻ." }
+          ]
+        },
+        {
+          id: 104, group: "ICT",
+          stem: "Một nhóm học sinh thiết kế website kỉ yếu lớp 12 trên Google Sites gồm trang Chủ, trang Thành viên, trang Kỉ niệm và trang Lưu bút.",
+          topic: "Lớp 12 - Bài 23-28 (ICT): Thiết kế website hoàn chỉnh",
+          items: [
+            { text: "Nhóm có thể chèn băng chuyền hình ảnh (Image Carousel) vào trang Kỉ niệm để trình chiếu nhiều bức ảnh hoạt động tập thể trong cùng một khung.", ans: true, explain: "Đúng: Google Sites hỗ trợ công cụ Băng chuyền hình ảnh (Image Carousel)." },
+            { text: "Mỗi trang web trong cùng một website bắt buộc phải có thiết kế màu sắc và phông chữ hoàn toàn khác nhau để tăng tính sáng tạo.", ans: false, explain: "Sai: Website cần sự nhất quán về bảng màu, phông chữ và bố cục giữa các trang." },
+            { text: "Khi xuất bản website, người quản trị có thể thiết lập quyền chỉ cho phép những người được mời hoặc toàn bộ mọi người trên Internet đều xem được trang web.", ans: true, explain: "Đúng: Google Sites hỗ trợ phân quyền xem công khai hoặc giới hạn theo tài khoản." },
+            { text: "Có thể nhúng video kỉ yếu đã tải lên YouTube trực tiếp vào trang web bằng tính năng chèn YouTube của Google Sites.", ans: true, explain: "Đúng: Google Sites tích hợp sẵn công cụ nhúng video YouTube." }
+          ]
+        }
+      ]
+    };
+
     // =========================================================================
     // 3. STATE MANAGEMENT & LOCALSTORAGE / FIREBASE SYNC
     // =========================================================================
@@ -1374,9 +1453,11 @@
     // =========================================================================
     // 6. GEMINI API ENGINE: LIVE LISTMODELS DISCOVERY + AUTO-FALLBACK LOOP
     // =========================================================================
+    const DEPRECATED_MODELS_REGEX = /(gemini-1\.0|gemini-1\.5|gemini-2\.0-flash-lite|embedding|imagen|veo|tts|audio|robotics|computer-use|deep-research|aqa)/i;
+
     async function discoverAvailableGeminiModels(onLog) {
       try {
-        if (onLog) onLog("🔍 Đang truy vấn danh sách model Gemini đang hoạt động từ Google API (ListModels)...");
+        if (onLog) onLog("🔍 [v3.0] Đang truy vấn danh sách model Gemini khả dụng từ Google API (ListModels)...");
         const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(state.geminiKey)}`;
         const resp = await fetch(url);
         const data = await resp.json();
@@ -1389,41 +1470,40 @@
             Array.isArray(m.supportedGenerationMethods) &&
             m.supportedGenerationMethods.includes("generateContent") &&
             /gemini/i.test(m.name) &&
-            !/embedding|imagen|veo|tts|audio|robotics|computer-use|deep-research/i.test(m.name)
+            !DEPRECATED_MODELS_REGEX.test(m.name)
           )
           .map(m => m.name.replace(/^models\//, ""));
 
         if (rawModels.length === 0) {
-          return [...FALLBACK_MODELS_STATIC];
+          return ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-pro"];
         }
 
-        // Prioritize newest flash/pro models first, while keeping all valid models as backups
         const priorityScore = (name) => {
           let score = 0;
-          if (/3\.5/.test(name)) score += 50;
-          else if (/3\.0|gemini-3-/.test(name)) score += 40;
-          else if (/2\.5/.test(name)) score += 30;
-          else if (/2\.0/.test(name)) score += 10;
+          if (/3\.5/.test(name)) score += 60;
+          else if (/3\.0|gemini-3-/.test(name)) score += 50;
+          else if (/2\.5/.test(name)) score += 40;
+          else if (/2\.0/.test(name)) score += 15;
 
-          if (/flash/.test(name)) score += 8;
-          if (/pro/.test(name)) score += 6;
-          if (/lite/.test(name)) score += 4;
-          if (/exp|preview/.test(name)) score -= 2;
+          if (/flash-lite/.test(name)) score += 12;
+          else if (/flash/.test(name)) score += 10;
+          else if (/pro/.test(name)) score += 7;
+
+          if (/exp|preview|latest/.test(name)) score -= 1;
           return score;
         };
 
         const sorted = [...new Set(rawModels)].sort((a, b) => priorityScore(b) - priorityScore(a));
-        if (onLog) onLog(`📋 Tìm thấy ${sorted.length} model khả dụng: ${sorted.slice(0, 6).join(", ")}${sorted.length > 6 ? "..." : ""}`);
+        if (onLog) onLog(`📋 Tìm thấy ${sorted.length} model hoạt động: ${sorted.slice(0, 6).join(", ")}${sorted.length > 6 ? "..." : ""}`);
         return sorted;
       } catch (err) {
-        if (onLog) onLog(`⚠️ Không thể tải ListModels (${err.message}), chuyển sang danh sách model dự phòng...`);
-        return [...FALLBACK_MODELS_STATIC];
+        if (onLog) onLog(`⚠️ Không thể tải ListModels (${err.message}), dùng danh sách model mặc định...`);
+        return ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-pro"];
       }
     }
 
     function extractAndParseJson(rawText) {
       let cleaned = rawText.trim();
-      // Remove markdown code fences if present
       cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
       const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
@@ -1433,7 +1513,6 @@
       try {
         return JSON.parse(candidate);
       } catch (e1) {
-        // Attempt minor trailing-comma cleanup
         const repaired = candidate.replace(/,\s*([}\]])/g, "$1");
         return JSON.parse(repaired);
       }
@@ -1441,7 +1520,7 @@
 
     async function callGeminiWithAutoFallback(promptText, onLog, expectJson = false) {
       if (!state.geminiKey) {
-        throw new Error("Bạn chưa nhập Google Gemini API Key. Hãy bấm nút 'Cài đặt AI & Firebase' ở góc trên bên phải.");
+        throw new Error("Bạn chưa nhập Google Gemini API Key. Hãy bấm nút 'Cài đặt AI & Firebase' ở góc trên bên phải (hoặc dùng nút 'Sinh Đề Ngẫu Nhiên (Tức Thì)' không cần Key).");
       }
 
       const modelsToTry = await discoverAvailableGeminiModels(onLog);
@@ -1453,8 +1532,7 @@
         try {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
           const genCfg = {
-            temperature: 0.7,
-            maxOutputTokens: 65536
+            temperature: 0.75
           };
           if (expectJson) {
             genCfg.responseMimeType = "application/json";
@@ -1471,8 +1549,8 @@
 
           let data = await response.json();
 
-          // If model doesn't support responseMimeType, retry same model without it
-          if (!response.ok && expectJson && /responseMimeType|JSON/i.test(data?.error?.message || "")) {
+          // If model rejects responseMimeType, retry same model in plain text JSON mode
+          if (!response.ok && expectJson && /responseMimeType|JSON|supported/i.test(data?.error?.message || "")) {
             delete genCfg.responseMimeType;
             response = await fetch(url, {
               method: "POST",
@@ -1533,11 +1611,12 @@
     }
 
     // =========================================================================
-    // 7. EXAM GENERATOR (STANDARD MATRIX & SGK 10-11-12 LESSON SELECTOR)
+    // 7. EXAM GENERATOR (AI GENERATOR & INSTANT RANDOM EXAM GENERATOR)
     // =========================================================================
     function randomizeExamCode() {
       const code = String(Math.floor(100 + Math.random() * 900)).padStart(4, "0");
       document.getElementById("genExamCode").value = code;
+      return code;
     }
 
     function setGenMode(mode) {
@@ -1648,6 +1727,130 @@
       }
     }
 
+    function shuffleArrayCopy(arr) {
+      const copy = JSON.parse(JSON.stringify(arr));
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // INSTANT RANDOM EXAM GENERATOR (WORKS 100% OFFLINE & WITH BANK POOL)
+    function generateRandomExamInstant() {
+      const code = randomizeExamCode();
+      const title = document.getElementById("genExamTitle").value.trim() || "Đề Luyện Thi Tốt Nghiệp THPT Môn Tin Học";
+      const struct = document.getElementById("genStructureOption").value;
+
+      let p1Count = 24, p2Count = 6;
+      if (struct === "compact_16") { p1Count = 16; p2Count = 4; }
+      else if (struct === "mini_12") { p1Count = 12; p2Count = 2; }
+
+      // Collect all questions from BUILTIN_SAMPLE_EXAMS + EXTRA_QUESTION_POOL + user's examBank
+      const p1Map = new Map();
+      const p2Map = new Map();
+
+      const addP1 = (list) => (list || []).forEach(q => { if (q && q.q) p1Map.set(q.q.trim(), JSON.parse(JSON.stringify(q))); });
+      const addP2 = (list) => (list || []).forEach(q => { if (q && q.stem) p2Map.set(q.stem.trim(), JSON.parse(JSON.stringify(q))); });
+
+      BUILTIN_SAMPLE_EXAMS.forEach(ex => { addP1(ex.part1); addP2(ex.part2); });
+      addP1(EXTRA_QUESTION_POOL.part1);
+      addP2(EXTRA_QUESTION_POOL.part2);
+      state.examBank.forEach(ex => { addP1(ex.part1); addP2(ex.part2); });
+
+      let poolP1 = Array.from(p1Map.values());
+      let poolP2 = Array.from(p2Map.values());
+
+      // Filter by selected lessons if Mode 2 is active and matching questions exist
+      if (state.genMode === "by_lesson" && state.selectedLessons.length > 0) {
+        const lessonKeywords = state.selectedLessons.map(l => {
+          const m = l.match(/Bài\s*[\d\-]+/i);
+          return m ? m[0].toLowerCase() : l.toLowerCase();
+        });
+        const filteredP1 = poolP1.filter(q => {
+          const top = (q.topic || "").toLowerCase();
+          return state.selectedLessons.some(l => top.includes(l.toLowerCase())) || lessonKeywords.some(k => top.includes(k));
+        });
+        const filteredP2 = poolP2.filter(q => {
+          const top = (q.topic || "").toLowerCase();
+          return state.selectedLessons.some(l => top.includes(l.toLowerCase())) || lessonKeywords.some(k => top.includes(k));
+        });
+        if (filteredP1.length >= 4) poolP1 = filteredP1;
+        if (filteredP2.length >= 2) poolP2 = filteredP2;
+      }
+
+      // Build Part I according to 10% L10, 20% L11, 70% L12 matrix in standard mode
+      let chosenP1 = [];
+      if (state.genMode === "standard" && p1Count === 24) {
+        const g10 = shuffleArrayCopy(poolP1.filter(q => String(q.grade) === "10")).slice(0, 3);
+        const g11 = shuffleArrayCopy(poolP1.filter(q => String(q.grade) === "11")).slice(0, 5);
+        const g12 = shuffleArrayCopy(poolP1.filter(q => String(q.grade) === "12")).slice(0, 16);
+        chosenP1 = [...g10, ...g11, ...g12];
+        if (chosenP1.length < p1Count) {
+          const rest = shuffleArrayCopy(poolP1.filter(q => !chosenP1.some(c => c.q === q.q)));
+          chosenP1 = [...chosenP1, ...rest.slice(0, p1Count - chosenP1.length)];
+        }
+      } else {
+        chosenP1 = shuffleArrayCopy(poolP1).slice(0, p1Count);
+      }
+
+      // Shuffle options A, B, C, D inside each chosen Part I question
+      chosenP1 = chosenP1.map(q => {
+        const paired = (q.options || []).map((text, idx) => ({ text, isCorrect: idx === q.ans }));
+        const shuffledOpts = shuffleArrayCopy(paired);
+        return {
+          ...q,
+          options: shuffledOpts.map(p => p.text),
+          ans: Math.max(0, shuffledOpts.findIndex(p => p.isCorrect))
+        };
+      });
+
+      // Build Part II (CHUNG, CS, ICT)
+      let chosenP2 = [];
+      if (p2Count === 6) {
+        const chung = shuffleArrayCopy(poolP2.filter(q => q.group === "CHUNG")).slice(0, 2);
+        const cs = shuffleArrayCopy(poolP2.filter(q => q.group === "CS")).slice(0, 2);
+        const ict = shuffleArrayCopy(poolP2.filter(q => q.group === "ICT")).slice(0, 2);
+        chosenP2 = [...chung, ...cs, ...ict];
+      } else if (p2Count === 4) {
+        const chung = shuffleArrayCopy(poolP2.filter(q => q.group === "CHUNG")).slice(0, 2);
+        const cs = shuffleArrayCopy(poolP2.filter(q => q.group === "CS")).slice(0, 1);
+        const ict = shuffleArrayCopy(poolP2.filter(q => q.group === "ICT")).slice(0, 1);
+        chosenP2 = [...chung, ...cs, ...ict];
+      } else {
+        chosenP2 = shuffleArrayCopy(poolP2).slice(0, p2Count);
+      }
+
+      // Shuffle a, b, c, d sub-items inside Part II
+      chosenP2 = chosenP2.map((q, idx) => ({
+        ...q,
+        id: idx + 1,
+        items: shuffleArrayCopy(q.items || [])
+      }));
+
+      const randomExam = {
+        id: "rnd_" + Date.now(),
+        code: code,
+        title: `${title} – Đề Ngẫu Nhiên (Mã ${code})`,
+        source: "AI",
+        modelUsed: "Ngẫu nhiên từ Ngân hàng đề chuẩn",
+        createdAt: new Date().toLocaleString("vi-VN"),
+        part1: chosenP1,
+        part2: chosenP2
+      };
+
+      saveExamObjectToBank(randomExam);
+      loadExamIntoWorkspace(randomExam);
+
+      const logConsole = document.getElementById("aiLogConsole");
+      logConsole.classList.remove("hidden");
+      logConsole.innerHTML = `<div class="text-amber-300 font-bold">🎲 Đã sinh ngẫu nhiên thành công Đề Mã ${code} (${chosenP1.length} câu Phần I + ${chosenP2.length} câu Phần II) từ ngân hàng dữ liệu chuẩn và tự động trộn đáp án!</div>`;
+
+      setTimeout(() => {
+        switchTab("exam");
+      }, 600);
+    }
+
     async function generateExamWithGemini() {
       const code = (document.getElementById("genExamCode").value.trim() || "0505").toUpperCase();
       const title = document.getElementById("genExamTitle").value.trim() || `Đề Luyện Thi Tốt Nghiệp THPT Môn Tin Học (Mã ${code})`;
@@ -1694,7 +1897,7 @@ Yêu cầu:
       const logConsole = document.getElementById("aiLogConsole");
       const btn = document.getElementById("btnGenerateAI");
       logConsole.classList.remove("hidden");
-      logConsole.innerHTML = `<div class="text-amber-300 font-bold">🚀 Bắt đầu tiến trình sinh đề Mã ${code} bằng Gemini AI...</div>`;
+      logConsole.innerHTML = `<div class="text-amber-300 font-bold">🚀 [v3.0] Bắt đầu tiến trình sinh đề Mã ${code} bằng Gemini AI...</div>`;
       btn.disabled = true;
       btn.classList.add("opacity-60");
 
@@ -1740,6 +1943,7 @@ Yêu cầu:
         }, 1200);
       } catch (err) {
         appendLog(`<span class="text-rose-400 font-bold">❌ LỖI: ${err.message}</span>`);
+        appendLog(`<span class="text-amber-200">💡 Mẹo: Bạn có thể bấm nút <b>"Sinh Đề Ngẫu Nhiên (Tức Thì)"</b> màu cam ngay phía trên để tạo đề ngẫu nhiên chuẩn cấu trúc mà không cần gọi API!</span>`);
       } finally {
         btn.disabled = false;
         btn.classList.remove("opacity-60");
