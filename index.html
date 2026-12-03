@@ -167,7 +167,10 @@
           <div class="flex items-start gap-3">
             <div class="w-1.5 h-11 rounded-full bg-blue-600 shrink-0 mt-0.5"></div>
             <div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Thiết Lập Cấu Trúc Đề Thi Tốt Nghiệp THPT 2025</h2>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Thiết Lập Cấu Trúc Đề Thi Tốt Nghiệp THPT 2025</h2>
+                <span id="builderTopCodeBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-xl bg-blue-600 text-white font-mono font-extrabold text-sm sm:text-base shadow-sm tracking-wide">MÃ ĐỀ: 0501</span>
+              </div>
               <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Cấu trúc: 24 câu Trắc nghiệm nhiều lựa chọn (6.0đ) + 4 câu Đúng/Sai gồm 2 câu chung &amp; 2 câu định hướng (4.0đ).</p>
             </div>
           </div>
@@ -241,7 +244,10 @@
       <!-- PART I SECTION -->
       <div>
         <div class="bg-[#1e293b] text-white px-5 py-3.5 rounded-t-[14px] flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-bold text-sm sm:text-base">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (<span id="headerP1Count">24</span> câu — 6,0 điểm)</h3>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h3 class="font-bold text-sm sm:text-base">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (<span id="headerP1Count">24</span> câu — 6,0 điểm)</h3>
+            <span id="headerP1Code" class="px-2.5 py-0.5 rounded-lg bg-blue-500/25 border border-blue-400/40 text-blue-200 font-mono font-bold text-xs">Mã đề: 0501</span>
+          </div>
           <span class="px-3 py-1 rounded-full bg-slate-700 text-slate-200 text-xs font-semibold">Mỗi câu đúng: 0,25 điểm</span>
         </div>
         <div id="builderP1List" class="space-y-3 mt-3"></div>
@@ -308,6 +314,31 @@
     <section id="tab-exam" class="tab-section hidden space-y-6">
       <!-- 3A. Start Screen (Pre-Exam Lobby) -->
       <div id="exam-start-view" class="max-w-3xl mx-auto space-y-5">
+        <!-- Teacher Share Link Card (Hidden in Student Mode) -->
+        <div id="teacherShareLinkCard" class="saas-card p-5 bg-gradient-to-r from-emerald-50/90 to-teal-50/70 border-emerald-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-emerald-950 text-sm sm:text-base">Gửi Link Phòng Thi Cho Học Sinh</h3>
+                <p id="shareLinkWebhookNote" class="text-xs text-emerald-700">Học sinh mở link này sẽ vào thẳng phòng thi (ẩn các tab Giáo viên).</p>
+              </div>
+            </div>
+            <button type="button" onclick="enterStudentMode()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold transition">
+              Mở thử chế độ Học sinh
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="studentShareLinkInput" readonly onclick="this.select()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-emerald-300 text-xs font-mono text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" id="btnCopyShareLink" onclick="copyStudentLink(this)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0 flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              Copy Link Gửi Học Sinh
+            </button>
+          </div>
+        </div>
+
         <!-- Draft Recovery Banner -->
         <div id="draftRecoveryBanner" class="hidden saas-card p-4 bg-amber-50 border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-start gap-3">
@@ -551,6 +582,16 @@
               <div class="text-xs text-slate-500 mt-0.5" id="resTabNote">Tập trung tốt</div>
             </div>
           </div>
+
+          <!-- Progress Comparison + Part II Per-Question Score Breakdown -->
+          <div class="px-5 py-4 bg-white border-b border-slate-100 space-y-3">
+            <div id="resProgressBadge" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2"></div>
+            <div>
+              <div class="text-xs font-bold text-slate-500 uppercase mb-2">Điểm chi tiết từng câu Phần II (Đúng/Sai)</div>
+              <div id="resP2Breakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+          </div>
+
           <div class="p-4 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
             <button id="btnToggleDetailReview" onclick="toggleResultDetailReview()" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-bold transition">Xem lại chi tiết từng câu</button>
             <div class="flex flex-wrap gap-2">
@@ -559,6 +600,9 @@
             </div>
           </div>
         </div>
+
+        <!-- Phân tích năng lực & Phần còn yếu cần cải thiện -->
+        <div id="resAnalysisBox" class="space-y-4"></div>
 
         <div id="resDetailWrapper" class="hidden space-y-3">
           <h3 class="text-lg font-extrabold text-slate-900">Chi tiết bài làm &amp; Đáp án chuẩn</h3>
@@ -1411,6 +1455,7 @@ function doGet() {
       document.getElementById('btnCopyStudentLink').classList.toggle('hidden', isStudentMode);
       document.getElementById('btnEnterStudentMode').classList.toggle('hidden', isStudentMode);
       document.getElementById('btnExitStudentMode').classList.toggle('hidden', !isStudentMode);
+      document.getElementById('teacherShareLinkCard').classList.toggle('hidden', isStudentMode);
       document.getElementById('teacherExamSettingsBox').classList.toggle('hidden', isStudentMode);
       document.getElementById('btnGoHistoryFromResult').classList.toggle('hidden', isStudentMode);
       if (isStudentMode) performSwitchTab('exam');
@@ -1440,16 +1485,61 @@ function doGet() {
       }
     }
 
-    function copyStudentLink() {
-      const base = window.location.href.split('?')[0];
-      const url = base + '?mode=student';
-      const tmp = document.createElement('textarea');
-      tmp.value = url;
-      document.body.appendChild(tmp);
-      tmp.select();
-      document.execCommand('copy');
-      document.body.removeChild(tmp);
-      showToast('Đã sao chép Link phòng thi Học sinh: ' + url);
+    function buildStudentShareUrl() {
+      const base = window.location.origin && window.location.origin !== 'null'
+        ? (window.location.origin + window.location.pathname)
+        : window.location.href.split('?')[0];
+      const params = new URLSearchParams();
+      params.set('mode', 'student');
+      params.set('code', examMeta.code || '0501');
+      const webhook = (localStorage.getItem(KEYS.WEBHOOK) || '').trim();
+      if (webhook) params.set('webhook', webhook);
+      return `${base}?${params.toString()}`;
+    }
+
+    function refreshStudentShareLinkUI() {
+      const input = document.getElementById('studentShareLinkInput');
+      const note = document.getElementById('shareLinkWebhookNote');
+      if (!input) return;
+      input.value = buildStudentShareUrl();
+      const webhook = (localStorage.getItem(KEYS.WEBHOOK) || '').trim();
+      if (note) {
+        note.innerHTML = webhook
+          ? '<span class="font-semibold text-emerald-800">✓ Đã tự động kèm link đồng bộ điểm Google Sheets</span> (học sinh làm máy khác vẫn gửi điểm về Sheet của bạn).'
+          : 'Học sinh mở link này sẽ vào thẳng phòng thi (ẩn các tab Giáo viên). Cấu hình Google Sheets ở Tab 4 để gom điểm từ xa.';
+      }
+    }
+
+    function copyStudentLink(btnEl = null) {
+      const url = buildStudentShareUrl();
+      const onDone = () => {
+        showToast('Đã sao chép Link phòng thi gửi Học sinh!');
+        const targetBtn = btnEl || document.getElementById('btnCopyShareLink');
+        if (targetBtn && targetBtn.id === 'btnCopyShareLink') {
+          const oldHtml = targetBtn.innerHTML;
+          targetBtn.innerHTML = '✓ Đã Copy Link';
+          setTimeout(() => { targetBtn.innerHTML = oldHtml; }, 2000);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(onDone).catch(() => {
+          const tmp = document.createElement('textarea');
+          tmp.value = url;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+          onDone();
+        });
+      } else {
+        const tmp = document.createElement('textarea');
+        tmp.value = url;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        onDone();
+      }
     }
 
     function syncExamSettingsUI() {
@@ -1472,6 +1562,7 @@ function doGet() {
       document.getElementById('startExamTitle').textContent = examMeta.examName;
       document.getElementById('startExamSub').textContent = `Môn: Tin học • Thời gian: 50 phút • Mã đề: ${examMeta.code}`;
       syncExamSettingsUI();
+      refreshStudentShareLinkUI();
       checkDraftRecovery();
       renderLobbyRecentHistory();
     }
@@ -1909,6 +2000,39 @@ function doGet() {
       document.getElementById('resTabSwitches').textContent = `${record.tabSwitches} lần`;
       document.getElementById('resTabNote').textContent = record.tabSwitches === 0 ? 'Tập trung tốt' : 'Có rời khỏi màn hình thi';
 
+      // Bảng điểm chi tiết từng câu Phần II
+      document.getElementById('resP2Breakdown').innerHTML = activeSession.p2.map((q, i) => {
+        let c = 0;
+        q.subItems.forEach((sub, si) => { if (activeSession.ansP2[i][si] === sub.answer) c++; });
+        const sc = p2Map[c];
+        const cls = c === 4 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : (c >= 2 ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-rose-50 border-rose-200 text-rose-800');
+        return `<div class="p-3 rounded-xl border ${cls} text-center">
+          <div class="text-[11px] font-bold uppercase">Câu ${i + 1}</div>
+          <div class="text-lg font-extrabold mt-0.5">${sc.toFixed(2)}đ</div>
+          <div class="text-[11px] opacity-80">Đúng ${c}/4 ý</div>
+        </div>`;
+      }).join('');
+
+      // So sánh tiến bộ với các lần làm trước của cùng học sinh
+      const sameStu = historyList.filter(h =>
+        (h.studentName || '').trim().toLowerCase() === record.studentName.trim().toLowerCase() &&
+        (h.studentClass || '').trim().toLowerCase() === record.studentClass.trim().toLowerCase()
+      );
+      const progBadge = document.getElementById('resProgressBadge');
+      if (sameStu.length >= 2) {
+        const prev = Number(sameStu[1].totalScore) || 0;
+        const diff = +(totalScore - prev).toFixed(2);
+        const diffText = diff > 0 ? `Cao hơn lần trước +${diff.toFixed(2)}đ 🎉` : (diff < 0 ? `Thấp hơn lần trước ${diff.toFixed(2)}đ` : 'Bằng điểm lần trước');
+        progBadge.className = `px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 ${diff >= 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`;
+        progBadge.textContent = `📈 Lần làm bài thứ ${sameStu.length} trên máy này • ${diffText}`;
+        progBadge.classList.remove('hidden');
+      } else {
+        progBadge.classList.add('hidden');
+      }
+
+      // Phân tích năng lực & Phần còn yếu cần cải thiện
+      document.getElementById('resAnalysisBox').innerHTML = renderWeaknessAnalysisHTML(record);
+
       document.getElementById('resDetailWrapper').classList.add('hidden');
       const btnRev = document.getElementById('btnToggleDetailReview');
       if (examCfg.allowReview || !isStudentMode) {
@@ -1917,6 +2041,204 @@ function doGet() {
       } else {
         btnRev.classList.add('hidden');
       }
+
+      sendToWebhook(record);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleResultDetailReview() {
+      document.getElementById('resDetailWrapper').classList.toggle('hidden');
+    }
+
+    function resetToExamStart() {
+      activeSession = null;
+      document.getElementById('exam-result-view').classList.add('hidden');
+      document.getElementById('exam-taking-view').classList.add('hidden');
+      document.getElementById('exam-start-view').classList.remove('hidden');
+      syncExamStartHeader();
+    }
+
+    // =========================================================================
+    // PHÂN TÍCH NĂNG LỰC & ĐỀ XUẤT ÔN TẬP PHẦN CÒN YẾU
+    // =========================================================================
+    const TOPIC_STUDY_TIPS = {
+      "Lập trình Python/C++": "Ôn kỹ cấu trúc vòng lặp (for, while), câu lệnh rẽ nhánh, thao tác mảng/danh sách và tập chạy tay (trace) từng bước giá trị biến.",
+      "Tạo trang web (HTML & CSS)": "Nắm vững cấu trúc thẻ HTML (danh sách, biểu mẫu form, liên kết nội trang id/#) và độ ưu tiên bộ chọn CSS (#id > .class > tag), mô hình hộp (margin, padding).",
+      "Mạng máy tính & Internet": "Phân biệt rõ chức năng thiết bị mạng (Switch - MAC, Router - IP, Access Point - Wi-Fi), giao thức (HTTP/HTTPS, DNS, SMTP) và thao tác chia sẻ tài nguyên mạng LAN.",
+      "Trí tuệ nhân tạo (AI)": "Ôn lại các lĩnh vực AI (Thị giác máy tính, NLP, AI tạo sinh), phân biệt học máy có giám sát / không giám sát, tập huấn luyện vs tập kiểm thử và rủi ro an toàn thông tin từ AI.",
+      "Cơ sở dữ liệu": "Củng cố khái niệm Hệ quản trị CSDL, khóa chính, khóa ngoài (tính nhất quán khi nhập liệu giữa bảng cha - bảng con) và cách liên kết bảng khi viết truy vấn.",
+      "Đạo đức số & Giao tiếp mạng": "Ghi nhớ quy tắc ứng xử nhân văn, tôn trọng trên không gian mạng và cách xử lý tình huống khi gặp thông tin chưa kiểm chứng.",
+      "Hướng nghiệp ngành CNTT": "Phân biệt rõ nhiệm vụ và yêu cầu kiến thức của các nhóm nghề: Lập trình, Quản trị CSDL, Quản trị mạng và Nhóm nghề dịch vụ (sửa chữa, bảo trì).",
+      "Máy tính và xã hội tri thức": "Ôn lại các đơn vị đo dung lượng bộ nhớ (Bit, Byte, KB, MB, GB, TB) và nguyên lý hoạt động cơ bản của máy tính."
+    };
+
+    function renderWeaknessAnalysisHTML(rec) {
+      if (!rec || !rec.detail) {
+        return `<div class="saas-card p-4 text-xs text-slate-500 italic">Bản ghi đồng bộ từ Google Sheets không chứa chi tiết từng câu để phân tích chủ đề.</div>`;
+      }
+
+      const subLetters = ['a', 'b', 'c', 'd'];
+      const topicStats = {};
+      const levelStats = {
+        'Biết': { correct: 0, total: 0 },
+        'Hiểu': { correct: 0, total: 0 },
+        'Vận dụng': { correct: 0, total: 0 }
+      };
+
+      const ensureTopic = (t) => {
+        if (!topicStats[t]) topicStats[t] = { correct: 0, total: 0, wrongP1: [], wrongP2: [] };
+        return topicStats[t];
+      };
+
+      // Gom Phần I
+      (rec.detail.p1 || []).forEach((q, idx) => {
+        const t = ensureTopic(q.topic || 'Chủ đề khác');
+        const lv = levelStats[q.level] ? q.level : 'Biết';
+        const isOk = rec.detail.ansP1[idx] === q.correct;
+        t.total++;
+        levelStats[lv].total++;
+        if (isOk) { t.correct++; levelStats[lv].correct++; }
+        else { t.wrongP1.push(`Câu ${idx + 1}`); }
+      });
+
+      // Gom Phần II (tính theo từng ý a, b, c, d)
+      (rec.detail.p2 || []).forEach((q, idx) => {
+        const t = ensureTopic(q.topic || 'Chủ đề khác');
+        const lv = levelStats[q.level] ? q.level : 'Hiểu';
+        const missedSubs = [];
+        (q.subItems || []).forEach((s, si) => {
+          const isOk = rec.detail.ansP2[idx][si] === s.answer;
+          t.total++;
+          levelStats[lv].total++;
+          if (isOk) { t.correct++; levelStats[lv].correct++; }
+          else { missedSubs.push(subLetters[si]); }
+        });
+        if (missedSubs.length) t.wrongP2.push(`Câu ${idx + 1} (ý ${missedSubs.join(', ')})`);
+      });
+
+      const topicsArr = Object.entries(topicStats).map(([name, st]) => ({
+        name,
+        ...st,
+        pct: st.total ? Math.round(st.correct * 100 / st.total) : 0
+      })).sort((a, b) => a.pct - b.pct);
+
+      const weakTopics = topicsArr.filter(t => t.pct < 70);
+      const allMinorWrongs = topicsArr.filter(t => t.pct < 100);
+
+      // 3 thẻ mức độ nhận thức
+      const levelCardsHtml = ['Biết', 'Hiểu', 'Vận dụng'].map(lv => {
+        const s = levelStats[lv];
+        const pct = s.total ? Math.round(s.correct * 100 / s.total) : 0;
+        const barCls = pct < 50 ? 'bg-rose-500' : (pct < 80 ? 'bg-amber-500' : 'bg-emerald-500');
+        const txtCls = pct < 50 ? 'text-rose-600' : (pct < 80 ? 'text-amber-600' : 'text-emerald-600');
+        const label = lv === 'Biết' ? 'Nhận biết (Biết)' : (lv === 'Hiểu' ? 'Thông hiểu (Hiểu)' : 'Vận dụng');
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>${label}</span>
+              <span class="${txtCls}">${pct}%</span>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Đúng ${s.correct}/${s.total} câu/ý</div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-2">
+              <div class="h-full ${barCls}" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Danh sách từng chủ đề
+      const topicRowsHtml = topicsArr.map(t => {
+        const status = t.pct < 50
+          ? { text: 'Yếu - Cần ôn gấp', badge: 'bg-rose-100 text-rose-700', bar: 'bg-rose-500' }
+          : (t.pct < 80
+            ? { text: 'Trung bình - Cần củng cố', badge: 'bg-amber-100 text-amber-800', bar: 'bg-amber-500' }
+            : { text: 'Tốt - Nắm vững', badge: 'bg-emerald-100 text-emerald-700', bar: 'bg-emerald-500' });
+        return `
+          <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-slate-800">${escapeHtml(t.name)}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-slate-600 font-semibold">${t.correct}/${t.total} (${t.pct}%)</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${status.badge}">${status.text}</span>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${status.bar} transition-all" style="width:${t.pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Khung đề xuất phần còn yếu
+      let adviceHtml = '';
+      if (weakTopics.length > 0) {
+        adviceHtml = `
+          <div class="saas-card p-5 border-l-4 border-l-rose-500 bg-rose-50/40 space-y-3">
+            <h4 class="font-extrabold text-rose-900 text-sm sm:text-base flex items-center gap-2">
+              <span>🎯</span> Phần còn yếu cần ưu tiên cải thiện (${weakTopics.length} chủ đề dưới 70%)
+            </h4>
+            <div class="space-y-2.5">
+              ${weakTopics.map(t => {
+                const wrongParts = [];
+                if (t.wrongP1.length) wrongParts.push(`${t.wrongP1.join(', ')} (Phần I)`);
+                if (t.wrongP2.length) wrongParts.push(`${t.wrongP2.join(', ')} (Phần II)`);
+                const tip = TOPIC_STUDY_TIPS[t.name] || `Ôn tập lại kiến thức trọng tâm và làm thêm bài tập trắc nghiệm thuộc chuyên đề "${t.name}".`;
+                return `
+                  <div class="p-3.5 rounded-xl bg-white border border-rose-200 text-xs space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-extrabold text-rose-800">${escapeHtml(t.name)} (${t.pct}%)</span>
+                      <span class="text-rose-600 font-semibold">Sai: ${escapeHtml(wrongParts.join(' và '))}</span>
+                    </div>
+                    <div class="text-slate-600 leading-relaxed"><strong class="text-slate-800">Gợi ý ôn tập:</strong> ${escapeHtml(tip)}</div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      } else {
+        const minorMsg = allMinorWrongs.length > 0
+          ? `<p class="text-xs text-emerald-800 mt-1">Một vài câu nhỏ cần rà soát thêm để đạt điểm tuyệt đối 10.0: ${allMinorWrongs.map(t => {
+              const w = [...(t.wrongP1.length ? [t.wrongP1.join(', ') + ' (P.I)'] : []), ...(t.wrongP2.length ? [t.wrongP2.join(', ') + ' (P.II)'] : [])];
+              return `<strong>${escapeHtml(t.name)}</strong> (${escapeHtml(w.join(', '))})`;
+            }).join('; ')}.</p>`
+          : `<p class="text-xs text-emerald-800 mt-1">Xuất sắc! Bạn đã trả lời đúng tuyệt đối tất cả các câu hỏi và ý Đúng/Sai trong đề thi.</p>`;
+        adviceHtml = `
+          <div class="saas-card p-5 border-l-4 border-l-emerald-500 bg-emerald-50/50">
+            <h4 class="font-extrabold text-emerald-900 text-sm sm:text-base">🌟 Chúc mừng! Bạn đã nắm vững tất cả các chuyên đề (&ge; 70%)</h4>
+            ${minorMsg}
+          </div>`;
+      }
+
+      return `
+        <div class="saas-card p-5 space-y-4">
+          <h3 class="font-extrabold text-slate-900 text-base">Phân tích năng lực theo Chủ đề &amp; Mức độ nhận thức</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${levelCardsHtml}</div>
+          <div class="space-y-2">${topicRowsHtml}</div>
+        </div>
+        ${adviceHtml}`;
+    }
+
+    function syncMetaInputs() {
+      document.getElementById('metaSchool').value = examMeta.school || '';
+      document.getElementById('metaExamName').value = examMeta.examName || '';
+      document.getElementById('metaCode').value = examMeta.code || '0501';
+      document.getElementById('metaTrack').value = examMeta.track || 'ALL';
+      const topBadge = document.getElementById('builderTopCodeBadge');
+      if (topBadge) topBadge.textContent = `MÃ ĐỀ: ${examMeta.code || '0501'}`;
+      const p1Code = document.getElementById('headerP1Code');
+      if (p1Code) p1Code.textContent = `Mã đề: ${examMeta.code || '0501'}`;
+      refreshStudentShareLinkUI();
+    }
+
+    function saveMeta() {
+      examMeta.school = document.getElementById('metaSchool').value;
+      examMeta.examName = document.getElementById('metaExamName').value;
+      examMeta.code = document.getElementById('metaCode').value;
+      examMeta.track = document.getElementById('metaTrack').value;
+      persistAll();
+      const topBadge = document.getElementById('builderTopCodeBadge');
+      if (topBadge) topBadge.textContent = `MÃ ĐỀ: ${examMeta.code || '---'}`;
+      const p1Code = document.getElementById('headerP1Code');
+      if (p1Code) p1Code.textContent = `Mã đề: ${examMeta.code || '---'}`;
+      refreshStudentShareLinkUI();
+    }
 
       sendToWebhook(record);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2527,241 +2849,6 @@ function doGet() {
       showToast('Đang tải file Word (.doc)...');
     }
 
-    // =========================================================================
-    // 8. TAB 3: THI ONLINE & NỘP BÀI
-    // =========================================================================
-    function syncExamStartHeader() {
-      document.getElementById('startExamTitle').textContent = examMeta.examName;
-      document.getElementById('startExamSub').textContent = `Môn: Tin học • Thời gian: 50 phút • Mã đề: ${examMeta.code}`;
-    }
-
-    function updateExamTrackCards() {
-      const val = document.querySelector('input[name="stuTrack"]:checked').value;
-      document.querySelectorAll('.exam-track-card').forEach(c => {
-        if (c.dataset.track === val) {
-          c.className = 'flex items-start gap-3 p-4 rounded-xl border-2 border-blue-600 bg-blue-50/50 cursor-pointer transition exam-track-card';
-        } else {
-          c.className = 'flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 cursor-pointer transition exam-track-card';
-        }
-      });
-    }
-
-    function startOnlineExam(e) {
-      e.preventDefault();
-      const stuName = document.getElementById('stuName').value.trim();
-      const stuClass = document.getElementById('stuClass').value.trim();
-      const stuSBD = document.getElementById('stuSBD').value.trim() || '---';
-      const track = document.querySelector('input[name="stuTrack"]:checked').value;
-      const shQ = document.getElementById('stuShuffleQ').checked;
-      const shO = document.getElementById('stuShuffleOpt').checked;
-
-      let p1 = questions.filter(q => q.type === 'P1').map(q => JSON.parse(JSON.stringify(q)));
-      if (shQ) p1 = shuffleArray(p1);
-      if (shO) {
-        p1 = p1.map(q => {
-          const m = shuffleArray(q.options.map((t, i) => ({ t, ok: i === q.correct })));
-          return { ...q, options: m.map(x => x.t), correct: m.findIndex(x => x.ok) };
-        });
-      }
-
-      const p2Chung = questions.filter(q => q.type === 'P2_CHUNG');
-      const p2Track = questions.filter(q => q.type === (track === 'CS' ? 'P2_CS' : 'P2_ICT'));
-      const p2 = [...p2Chung, ...p2Track].map(q => JSON.parse(JSON.stringify(q)));
-
-      activeSession = {
-        stuName, stuClass, stuSBD, track,
-        examCode: examMeta.code,
-        p1, p2,
-        ansP1: new Array(p1.length).fill(null),
-        ansP2: p2.map(() => [null, null, null, null]),
-        remainingSec: 50 * 60,
-        totalSec: 50 * 60,
-        submitted: false
-      };
-
-      document.getElementById('exam-start-view').classList.add('hidden');
-      document.getElementById('exam-result-view').classList.add('hidden');
-      document.getElementById('exam-taking-view').classList.remove('hidden');
-
-      document.getElementById('activeStudentHeader').textContent = `Thí sinh: ${stuName} — Lớp ${stuClass}`;
-      document.getElementById('activeExamHeader').textContent = `Mã đề: ${examMeta.code} • Định hướng: ${track === 'CS' ? 'Khoa học máy tính (CS)' : 'Tin học ứng dụng (ICT)'}`;
-
-      renderActiveExamUI();
-      startTimer();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderActiveExamUI() {
-      const letters = ['A', 'B', 'C', 'D'];
-      const subLetters = ['a', 'b', 'c', 'd'];
-
-      let html = `<div class="bg-[#1e293b] text-white px-5 py-3 rounded-xl font-bold text-sm">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn (${activeSession.p1.length} câu)</div>`;
-      html += activeSession.p1.map((q, qi) => `
-        <div id="ex-p1-${qi}" class="saas-card p-5 space-y-3 scroll-mt-24">
-          <div class="text-sm text-slate-800 whitespace-pre-line"><span class="inline-block px-2 py-0.5 rounded bg-blue-600 text-white font-bold text-xs mr-1.5">Câu ${qi + 1}</span>${escapeHtml(q.text)}</div>
-          ${renderCodeBlockHTML(q)}
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            ${q.options.map((opt, oi) => `
-              <button type="button" onclick="selectAnsP1(${qi}, ${oi})" id="opt-p1-${qi}-${oi}" class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-blue-400 text-sm transition flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${letters[oi]}</span>
-                <span>${escapeHtml(opt)}</span>
-              </button>
-            `).join('')}
-          </div>
-        </div>`).join('');
-
-      html += `<div class="bg-[#1e293b] text-white px-5 py-3 rounded-xl font-bold text-sm mt-6">PHẦN II. Câu trắc nghiệm Đúng / Sai (${activeSession.p2.length} câu)</div>`;
-      html += activeSession.p2.map((q, qi) => `
-        <div id="ex-p2-${qi}" class="saas-card p-5 space-y-3 scroll-mt-24">
-          <div class="text-sm text-slate-800 whitespace-pre-line"><span class="inline-block px-2 py-0.5 rounded bg-slate-800 text-white font-bold text-xs mr-1.5">Câu ${qi + 1}</span>${escapeHtml(q.text)}</div>
-          ${renderCodeBlockHTML(q)}
-          <div class="space-y-2">
-            ${q.subItems.map((sub, si) => `
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
-                <div><strong>${subLetters[si]})</strong> ${escapeHtml(sub.text)}</div>
-                <div class="flex gap-2 shrink-0">
-                  <button type="button" onclick="selectAnsP2(${qi}, ${si}, true)" id="opt-p2-${qi}-${si}-T" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold hover:border-emerald-500">Đúng</button>
-                  <button type="button" onclick="selectAnsP2(${qi}, ${si}, false)" id="opt-p2-${qi}-${si}-F" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold hover:border-rose-500">Sai</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>`).join('');
-
-      document.getElementById('examQuestionsContainer').innerHTML = html;
-      updateExamNavGrid();
-    }
-
-    function selectAnsP1(qi, oi) {
-      activeSession.ansP1[qi] = oi;
-      for (let i = 0; i < 4; i++) {
-        const b = document.getElementById(`opt-p1-${qi}-${i}`);
-        if (i === oi) b.className = 'text-left px-3.5 py-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-semibold text-sm transition flex items-center gap-2.5';
-        else b.className = 'text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-blue-400 text-sm transition flex items-center gap-2.5';
-      }
-      updateExamNavGrid();
-    }
-
-    function selectAnsP2(qi, si, val) {
-      activeSession.ansP2[qi][si] = val;
-      const bT = document.getElementById(`opt-p2-${qi}-${si}-T`);
-      const bF = document.getElementById(`opt-p2-${qi}-${si}-F`);
-      bT.className = val === true ? 'px-3.5 py-1.5 rounded-lg border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-bold' : 'px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold';
-      bF.className = val === false ? 'px-3.5 py-1.5 rounded-lg border-2 border-rose-600 bg-rose-600 text-white text-xs font-bold' : 'px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold';
-      updateExamNavGrid();
-    }
-
-    function updateExamNavGrid() {
-      let done = 0;
-      document.getElementById('navGridP1').innerHTML = activeSession.p1.map((_, i) => {
-        const isDone = activeSession.ansP1[i] !== null;
-        if (isDone) done++;
-        return `<button onclick="document.getElementById('ex-p1-${i}').scrollIntoView({behavior:'smooth'})" class="h-8 rounded-lg text-xs font-bold transition ${isDone ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${i + 1}</button>`;
-      }).join('');
-
-      document.getElementById('navGridP2').innerHTML = activeSession.p2.map((_, i) => {
-        const cnt = activeSession.ansP2[i].filter(x => x !== null).length;
-        if (cnt === 4) done++;
-        const cls = cnt === 4 ? 'bg-blue-600 text-white' : (cnt > 0 ? 'bg-amber-400 text-white' : 'bg-slate-100 text-slate-600');
-        return `<button onclick="document.getElementById('ex-p2-${i}').scrollIntoView({behavior:'smooth'})" class="h-8 rounded-lg text-xs font-bold transition ${cls}">C${i + 1}</button>`;
-      }).join('');
-
-      document.getElementById('answeredCounter').textContent = `${done} / ${activeSession.p1.length + activeSession.p2.length}`;
-    }
-
-    function startTimer() {
-      clearInterval(examTimerId);
-      const tick = () => {
-        const m = String(Math.floor(activeSession.remainingSec / 60)).padStart(2, '0');
-        const s = String(activeSession.remainingSec % 60).padStart(2, '0');
-        document.getElementById('examTimer').textContent = `${m}:${s}`;
-        const box = document.getElementById('timerBox');
-        if (activeSession.remainingSec <= 300) {
-          box.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-center text-rose-700';
-          document.getElementById('examTimer').className = 'text-3xl font-mono font-extrabold text-rose-700 mt-0.5';
-        }
-        if (activeSession.remainingSec <= 0) {
-          clearInterval(examTimerId);
-          submitExamNow();
-        }
-        activeSession.remainingSec--;
-      };
-      tick();
-      examTimerId = setInterval(tick, 1000);
-    }
-
-    function requestSubmitExam() {
-      showConfirm('Nộp bài thi', 'Bạn có chắc chắn muốn nộp bài ngay bây giờ?', submitExamNow);
-    }
-
-    function submitExamNow() {
-      clearInterval(examTimerId);
-      activeSession.submitted = true;
-
-      let correctP1 = 0;
-      activeSession.p1.forEach((q, i) => { if (activeSession.ansP1[i] === q.correct) correctP1++; });
-      const scoreP1 = +(correctP1 * 0.25).toFixed(2);
-
-      let correctSubP2 = 0;
-      let scoreP2 = 0;
-      const p2Map = [0, 0.1, 0.25, 0.5, 1.0];
-      activeSession.p2.forEach((q, i) => {
-        let c = 0;
-        q.subItems.forEach((sub, si) => { if (activeSession.ansP2[i][si] === sub.answer) { c++; correctSubP2++; } });
-        scoreP2 += p2Map[c];
-      });
-      scoreP2 = +scoreP2.toFixed(2);
-      const totalScore = +(scoreP1 + scoreP2).toFixed(2);
-
-      const usedSec = Math.max(1, activeSession.totalSec - activeSession.remainingSec);
-      const timeTaken = `${String(Math.floor(usedSec / 60)).padStart(2, '0')}:${String(usedSec % 60).padStart(2, '0')}`;
-      const submittedAt = new Date().toLocaleString('vi-VN');
-
-      const record = {
-        id: 'att_' + Date.now(),
-        studentName: activeSession.stuName,
-        studentClass: activeSession.stuClass,
-        studentSBD: activeSession.stuSBD,
-        examCode: activeSession.examCode,
-        track: activeSession.track,
-        scoreP1, scoreP2, totalScore,
-        correctP1, totalP1: activeSession.p1.length,
-        correctSubP2, totalSubP2: activeSession.p2.length * 4,
-        timeTaken, submittedAt,
-        detail: { p1: activeSession.p1, p2: activeSession.p2, ansP1: activeSession.ansP1, ansP2: activeSession.ansP2 }
-      };
-
-      historyList.unshift(record);
-      persistAll();
-
-      // Render Result
-      document.getElementById('exam-taking-view').classList.add('hidden');
-      document.getElementById('exam-result-view').classList.remove('hidden');
-
-      const rank = totalScore >= 8.0 ? 'Giỏi' : (totalScore >= 6.5 ? 'Khá' : (totalScore >= 5.0 ? 'Đạt' : 'Chưa đạt'));
-      document.getElementById('resRankBadge').textContent = `Xếp loại: ${rank}`;
-      document.getElementById('resStuName').textContent = record.studentName;
-      document.getElementById('resStuMeta').textContent = `Lớp ${record.studentClass} • Mã đề ${record.examCode} • Định hướng ${record.track}`;
-      document.getElementById('resTotalScore').textContent = totalScore.toFixed(2);
-      document.getElementById('resScoreP1').textContent = scoreP1.toFixed(2);
-      document.getElementById('resCorrectP1').textContent = `Đúng ${correctP1}/${record.totalP1} câu`;
-      document.getElementById('resScoreP2').textContent = scoreP2.toFixed(2);
-      document.getElementById('resCorrectP2').textContent = `Đúng ${correctSubP2}/${record.totalSubP2} ý`;
-      document.getElementById('resTimeTaken').textContent = timeTaken;
-
-      document.getElementById('resDetailContainer').innerHTML = renderAttemptDetailHTML(record);
-      sendToWebhook(record);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function resetToExamStart() {
-      activeSession = null;
-      document.getElementById('exam-result-view').classList.add('hidden');
-      document.getElementById('exam-taking-view').classList.add('hidden');
-      document.getElementById('exam-start-view').classList.remove('hidden');
-      syncExamStartHeader();
-    }
-
     function renderAttemptDetailHTML(rec) {
       if (!rec.detail) return '<p class="text-xs text-slate-500 italic">Bản ghi đồng bộ từ Google Sheets không chứa chi tiết từng câu.</p>';
       const letters = ['A', 'B', 'C', 'D'];
@@ -2911,7 +2998,7 @@ function doGet() {
       if (!r) return;
       document.getElementById('attModalTitle').textContent = `Bài làm: ${r.studentName} (${r.studentClass}) — ${Number(r.totalScore).toFixed(2)} điểm`;
       document.getElementById('attModalSub').textContent = `Mã đề ${r.examCode} • Định hướng ${r.track} • Nộp lúc ${r.submittedAt}`;
-      document.getElementById('attModalBody').innerHTML = renderAttemptDetailHTML(r);
+      document.getElementById('attModalBody').innerHTML = renderWeaknessAnalysisHTML(r) + `<h4 class="font-extrabold text-slate-900 text-sm pt-2">Chi tiết từng câu làm bài</h4>` + renderAttemptDetailHTML(r);
       openModal('attemptModal');
     }
 
@@ -2945,6 +3032,7 @@ function doGet() {
       const url = document.getElementById('sheetWebhookUrl').value.trim();
       if (url) localStorage.setItem(KEYS.WEBHOOK, url);
       else localStorage.removeItem(KEYS.WEBHOOK);
+      refreshStudentShareLinkUI();
       showToast('Đã lưu URL Google Sheets Webhook!');
     }
 
@@ -3025,6 +3113,11 @@ function doGet() {
 
       // Tự động kích hoạt Chế độ Học sinh nếu URL có ?mode=student
       const params = new URLSearchParams(window.location.search);
+      const urlWebhook = params.get('webhook');
+      if (urlWebhook) {
+        localStorage.setItem(KEYS.WEBHOOK, urlWebhook);
+        document.getElementById('sheetWebhookUrl').value = urlWebhook;
+      }
       if (params.get('mode') === 'student') {
         isStudentMode = true;
         applyStudentModeUI();
