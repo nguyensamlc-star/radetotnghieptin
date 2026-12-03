@@ -750,7 +750,7 @@
           <label class="block font-extrabold text-teal-950 text-sm">
             <i class="fa-solid fa-key text-amber-500 mr-1.5"></i>1. Google Gemini API Key
           </label>
-          <p class="text-slate-600">Lấy miễn phí tại Google AI Studio. Hệ thống tự động dò lần lượt qua các model: <code>gemini-2.5-flash</code> → <code>gemini-2.5-pro</code> → <code>gemini-2.0-flash</code> → <code>gemini-2.0-flash-lite</code> → <code>gemini-1.5-flash</code> cho tới khi hết lỗi.</p>
+          <p class="text-slate-600">Lấy miễn phí tại Google AI Studio. Hệ thống tự động truy vấn API <code>ListModels</code> để lấy danh sách tất cả model Gemini đang hoạt động trên Key của bạn (như <code>gemini-3.5-flash</code>, <code>gemini-3.5-flash-lite</code>, <code>gemini-2.5-flash</code>...) và tự động dò lần lượt cho tới khi thành công.</p>
           <div class="flex gap-2">
             <input type="password" id="inputGeminiKey" placeholder="AIzaSy..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs bg-white outline-none focus:border-teal-600" />
             <button onclick="testGeminiModels()" id="btnTestGemini" class="bg-teal-700 hover:bg-teal-600 text-white font-bold px-4 py-2 rounded-xl whitespace-nowrap">
@@ -1182,13 +1182,15 @@
     // =========================================================================
     // 3. STATE MANAGEMENT & LOCALSTORAGE / FIREBASE SYNC
     // =========================================================================
-    const GEMINI_MODELS_CHAIN = [
+    const FALLBACK_MODELS_STATIC = [
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-pro",
+      "gemini-3-flash",
+      "gemini-3-pro",
       "gemini-2.5-flash",
-      "gemini-2.5-pro",
-      "gemini-2.0-flash",
-      "gemini-2.0-flash-lite",
-      "gemini-1.5-flash",
-      "gemini-1.5-pro"
+      "gemini-2.5-flash-lite",
+      "gemini-2.5-pro"
     ];
 
     let state = {
@@ -1329,10 +1331,8 @@
         return { databaseURL: raw.replace(/\/$/, "") };
       }
       try {
-        // Extract JSON object even if user pasted "const firebaseConfig = {...};"
         const match = raw.match(/\{[\s\S]*\}/);
         if (match) {
-          // Convert JS object keys to valid JSON if unquoted
           let jsonStr = match[0]
             .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
             .replace(/'/g, '"');
@@ -1372,32 +1372,119 @@
     }
 
     // =========================================================================
-    // 6. GEMINI API ENGINE WITH AUTOMATIC MODEL FALLBACK LOOP
+    // 6. GEMINI API ENGINE: LIVE LISTMODELS DISCOVERY + AUTO-FALLBACK LOOP
     // =========================================================================
-    async function callGeminiWithAutoFallback(promptText, onLog) {
+    async function discoverAvailableGeminiModels(onLog) {
+      try {
+        if (onLog) onLog("🔍 Đang truy vấn danh sách model Gemini đang hoạt động từ Google API (ListModels)...");
+        const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(state.geminiKey)}`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+        }
+
+        const rawModels = (data.models || [])
+          .filter(m =>
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes("generateContent") &&
+            /gemini/i.test(m.name) &&
+            !/embedding|imagen|veo|tts|audio|robotics|computer-use|deep-research/i.test(m.name)
+          )
+          .map(m => m.name.replace(/^models\//, ""));
+
+        if (rawModels.length === 0) {
+          return [...FALLBACK_MODELS_STATIC];
+        }
+
+        // Prioritize newest flash/pro models first, while keeping all valid models as backups
+        const priorityScore = (name) => {
+          let score = 0;
+          if (/3\.5/.test(name)) score += 50;
+          else if (/3\.0|gemini-3-/.test(name)) score += 40;
+          else if (/2\.5/.test(name)) score += 30;
+          else if (/2\.0/.test(name)) score += 10;
+
+          if (/flash/.test(name)) score += 8;
+          if (/pro/.test(name)) score += 6;
+          if (/lite/.test(name)) score += 4;
+          if (/exp|preview/.test(name)) score -= 2;
+          return score;
+        };
+
+        const sorted = [...new Set(rawModels)].sort((a, b) => priorityScore(b) - priorityScore(a));
+        if (onLog) onLog(`📋 Tìm thấy ${sorted.length} model khả dụng: ${sorted.slice(0, 6).join(", ")}${sorted.length > 6 ? "..." : ""}`);
+        return sorted;
+      } catch (err) {
+        if (onLog) onLog(`⚠️ Không thể tải ListModels (${err.message}), chuyển sang danh sách model dự phòng...`);
+        return [...FALLBACK_MODELS_STATIC];
+      }
+    }
+
+    function extractAndParseJson(rawText) {
+      let cleaned = rawText.trim();
+      // Remove markdown code fences if present
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error("Phản hồi AI không chứa cấu trúc JSON hợp lệ.");
+      }
+      let candidate = jsonMatch[0];
+      try {
+        return JSON.parse(candidate);
+      } catch (e1) {
+        // Attempt minor trailing-comma cleanup
+        const repaired = candidate.replace(/,\s*([}\]])/g, "$1");
+        return JSON.parse(repaired);
+      }
+    }
+
+    async function callGeminiWithAutoFallback(promptText, onLog, expectJson = false) {
       if (!state.geminiKey) {
         throw new Error("Bạn chưa nhập Google Gemini API Key. Hãy bấm nút 'Cài đặt AI & Firebase' ở góc trên bên phải.");
       }
 
+      const modelsToTry = await discoverAvailableGeminiModels(onLog);
       let lastError = null;
-      for (let i = 0; i < GEMINI_MODELS_CHAIN.length; i++) {
-        const model = GEMINI_MODELS_CHAIN[i];
-        if (onLog) onLog(`🔄 Đang thử gọi model [${i + 1}/${GEMINI_MODELS_CHAIN.length}]: ${model}...`);
+
+      for (let i = 0; i < modelsToTry.length; i++) {
+        const model = modelsToTry[i];
+        if (onLog) onLog(`🔄 Đang thử gọi model [${i + 1}/${modelsToTry.length}]: ${model}...`);
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
-          const response = await fetch(url, {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+          const genCfg = {
+            temperature: 0.7,
+            maxOutputTokens: 65536
+          };
+          if (expectJson) {
+            genCfg.responseMimeType = "application/json";
+          }
+
+          let response = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               contents: [{ parts: [{ text: promptText }] }],
-              generationConfig: {
-                temperature: 0.75,
-                maxOutputTokens: 8192
-              }
+              generationConfig: genCfg
             })
           });
 
-          const data = await response.json();
+          let data = await response.json();
+
+          // If model doesn't support responseMimeType, retry same model without it
+          if (!response.ok && expectJson && /responseMimeType|JSON/i.test(data?.error?.message || "")) {
+            delete genCfg.responseMimeType;
+            response = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: genCfg
+              })
+            });
+            data = await response.json();
+          }
+
           if (!response.ok) {
             const errMsg = data?.error?.message || `HTTP ${response.status}`;
             throw new Error(errMsg);
@@ -1408,6 +1495,12 @@
             throw new Error("Model trả về nội dung rỗng.");
           }
 
+          if (expectJson) {
+            const parsed = extractAndParseJson(text);
+            if (onLog) onLog(`✅ Thành công với model: ${model}!`);
+            return { text, parsed, model };
+          }
+
           if (onLog) onLog(`✅ Thành công với model: ${model}!`);
           return { text, model };
         } catch (err) {
@@ -1416,7 +1509,7 @@
         }
       }
 
-      throw new Error(`Đã thử tất cả ${GEMINI_MODELS_CHAIN.length} model Gemini nhưng đều gặp lỗi. Lỗi cuối cùng: ${lastError?.message}`);
+      throw new Error(`Đã thử tất cả ${modelsToTry.length} model Gemini nhưng đều gặp lỗi. Lỗi cuối cùng: ${lastError?.message}`);
     }
 
     async function testGeminiModels() {
@@ -1432,7 +1525,7 @@
       try {
         const res = await callGeminiWithAutoFallback("Trả lời ngắn gọn 1 câu: Xin chào giáo viên Tin học!", (msg) => {
           box.innerHTML += `<br>${msg}`;
-        });
+        }, false);
         box.innerHTML += `<br><span class="text-amber-300 font-bold">KẾT QUẢ: Model '${res.model}' hoạt động tốt!</span>`;
       } catch (e) {
         box.innerHTML += `<br><span class="text-rose-400 font-bold">THẤT BẠI: ${e.message}</span>`;
@@ -1581,18 +1674,22 @@
         ? "Gồm đúng 4 câu Phần II: Câu 1, 2 có group=\"CHUNG\"; Câu 3 có group=\"CS\"; Câu 4 có group=\"ICT\"."
         : "Gồm đúng 2 câu Phần II đều có group=\"CHUNG\".";
 
-      const prompt = `Bạn là chuyên gia khảo thí môn Tin học THPT Việt Nam. Hãy tạo một đề thi Tốt nghiệp THPT môn Tin học chuẩn cấu trúc Bộ GD&ĐT (Mã đề: ${code}).
-Yêu cầu nội dung:
+      const promptPart1 = `Bạn là chuyên gia khảo thí môn Tin học THPT Việt Nam. Hãy tạo PHẦN I (trắc nghiệm 4 lựa chọn A, B, C, D) cho đề thi Tốt nghiệp THPT môn Tin học (Mã đề: ${code}).
+Yêu cầu:
 1. ${scopeInstruction}
-2. Mức độ phân hóa: ${diff}. ${customNote ? "Lưu ý bổ sung của giáo viên: " + customNote : ""}
-3. Cấu trúc đề gồm:
-   - "part1": Mảng gồm đúng ${p1Count} câu hỏi trắc nghiệm nhiều phương án lựa chọn. Mỗi phần tử có dạng:
-     {"q": "Nội dung câu hỏi (nếu có code hãy bọc trong \\n\`\`\`html hoặc \`\`\`python ... \`\`\`)", "options": ["Phương án A", "Phương án B", "Phương án C", "Phương án D"], "ans": 0, "grade": "12", "topic": "Tên lớp - Tên bài học SGK", "level": "Nhận biết|Thông hiểu|Vận dụng|Vận dụng cao", "explain": "Giải thích ngắn gọn tại sao đúng"}
-     (Lưu ý: "ans" là số nguyên 0, 1, 2 hoặc 3 tương ứng A, B, C, D).
-   - "part2": Mảng gồm đúng ${p2Count} câu hỏi trắc nghiệm Đúng/Sai. ${p2GroupDesc}
-     Mỗi phần tử có dạng:
-     {"id": 1, "group": "CHUNG|CS|ICT", "stem": "Đoạn dẫn tình huống / bảng dữ liệu / đoạn mã nguồn", "topic": "Tên lớp - Tên bài học SGK", "items": [{"text": "Ý a)", "ans": true, "explain": "Giải thích"}, {"text": "Ý b)", "ans": false, "explain": "Giải thích"}, {"text": "Ý c)", "ans": true, "explain": "Giải thích"}, {"text": "Ý d)", "ans": false, "explain": "Giải thích"}]}
-4. CHỈ TRẢ VỀ DUY NHẤT MỘT KHỐI JSON HỢP LỆ (không kèm lời chào hay giải thích ngoài JSON).`;
+2. Mức độ phân hóa: ${diff}. ${customNote ? "Lưu ý bổ sung: " + customNote : ""}
+3. Trả về JSON có khóa "part1" là mảng gồm ĐÚNG ${p1Count} câu hỏi, mỗi phần tử dạng:
+   {"q": "Nội dung câu hỏi (nếu có code bọc trong \\n\`\`\`html hoặc \`\`\`python ... \`\`\`)", "options": ["Lựa chọn A", "Lựa chọn B", "Lựa chọn C", "Lựa chọn D"], "ans": 0, "grade": "12", "topic": "Lớp - Tên bài học SGK", "level": "Nhận biết|Thông hiểu|Vận dụng|Vận dụng cao", "explain": "Giải thích ngắn gọn 1 câu"}
+   (ans là số nguyên 0, 1, 2 hoặc 3). CHỈ TRẢ VỀ JSON HỢP LỆ.`;
+
+      const promptPart2 = `Bạn là chuyên gia khảo thí môn Tin học THPT Việt Nam. Hãy tạo PHẦN II (trắc nghiệm Đúng/Sai 4 ý a, b, c, d) cho đề thi Tốt nghiệp THPT môn Tin học (Mã đề: ${code}).
+Yêu cầu:
+1. ${scopeInstruction}
+2. ${p2GroupDesc}
+3. Mức độ phân hóa: ${diff}. ${customNote ? "Lưu ý bổ sung: " + customNote : ""}
+4. Trả về JSON có khóa "part2" là mảng gồm ĐÚNG ${p2Count} câu hỏi, mỗi phần tử dạng:
+   {"id": 1, "group": "CHUNG|CS|ICT", "stem": "Đoạn dẫn tình huống / bảng dữ liệu / đoạn mã nguồn", "topic": "Lớp - Tên bài học SGK", "items": [{"text": "Nội dung ý a", "ans": true, "explain": "Giải thích ngắn"}, {"text": "Nội dung ý b", "ans": false, "explain": "Giải thích ngắn"}, {"text": "Nội dung ý c", "ans": true, "explain": "Giải thích ngắn"}, {"text": "Nội dung ý d", "ans": false, "explain": "Giải thích ngắn"}]}
+   CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
       const logConsole = document.getElementById("aiLogConsole");
       const btn = document.getElementById("btnGenerateAI");
@@ -1607,33 +1704,36 @@ Yêu cầu nội dung:
       };
 
       try {
-        const res = await callGeminiWithAutoFallback(prompt, appendLog);
-        appendLog("📦 Đang phân tích dữ liệu JSON đề thi...");
-
-        let cleanJson = res.text.trim();
-        const jsonMatch = cleanJson.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) throw new Error("AI không trả về đúng định dạng JSON.");
-        cleanJson = jsonMatch[0];
-
-        const parsed = JSON.parse(cleanJson);
-        if (!Array.isArray(parsed.part1) || !Array.isArray(parsed.part2) || parsed.part1.length === 0) {
-          throw new Error("Cấu trúc câu hỏi part1/part2 chưa đầy đủ.");
+        appendLog(`📝 Bước 1/2: Đang sinh ${p1Count} câu trắc nghiệm Phần I...`);
+        const resP1 = await callGeminiWithAutoFallback(promptPart1, appendLog, true);
+        const part1Arr = resP1.parsed?.part1;
+        if (!Array.isArray(part1Arr) || part1Arr.length === 0) {
+          throw new Error("Không trích xuất được danh sách câu hỏi Phần I từ AI.");
         }
+
+        appendLog(`📝 Bước 2/2: Đang sinh ${p2Count} câu trắc nghiệm Đúng/Sai Phần II...`);
+        const resP2 = await callGeminiWithAutoFallback(promptPart2, appendLog, true);
+        const part2Arr = resP2.parsed?.part2;
+        if (!Array.isArray(part2Arr) || part2Arr.length === 0) {
+          throw new Error("Không trích xuất được danh sách câu hỏi Phần II từ AI.");
+        }
+
+        part2Arr.forEach((item, idx) => { item.id = idx + 1; });
 
         const newExam = {
           id: "ai_" + Date.now(),
           code: code,
           title: `${title} (Mã ${code})`,
           source: "AI",
-          modelUsed: res.model,
+          modelUsed: resP1.model,
           createdAt: new Date().toLocaleString("vi-VN"),
-          part1: parsed.part1,
-          part2: parsed.part2
+          part1: part1Arr,
+          part2: part2Arr
         };
 
         saveExamObjectToBank(newExam);
         loadExamIntoWorkspace(newExam);
-        appendLog(`🎉 HOÀN TẤT! Đã sinh thành công ${newExam.part1.length} câu Phần I và ${newExam.part2.length} câu Phần II. Đề đã được lưu vào Kho Đề và nạp sẵn vào Phòng Thi!`);
+        appendLog(`🎉 HOÀN TẤT! Đã sinh thành công ${newExam.part1.length} câu Phần I và ${newExam.part2.length} câu Phần II (Model: ${resP1.model}). Đề đã lưu vào Kho Đề và nạp sẵn vào Phòng Thi!`);
 
         setTimeout(() => {
           switchTab("exam");
