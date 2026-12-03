@@ -211,6 +211,79 @@
     <!-- TAB 1: PHÒNG THI THỬ ONLINE (50 PHÚT)                                  -->
     <!-- ===================================================================== -->
     <div id="view-exam" class="space-y-5">
+
+      <!-- MANDATORY STUDENT ENTRY GATE (Shown when student opens shared link) -->
+      <div id="studentEntryGate" class="hidden max-w-2xl mx-auto bg-white rounded-3xl shadow-xl border-2 border-teal-600 overflow-hidden my-4">
+        <div class="bg-gradient-to-r from-teal-800 to-emerald-800 text-white px-6 py-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">
+              <i class="fa-solid fa-user-check mr-1"></i>Xác Nhận Thí Sinh Vào Phòng Thi
+            </span>
+            <span class="font-mono font-extrabold text-sm bg-black/30 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/40">
+              Mã đề: <span id="gateExamCode">0501</span>
+            </span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold mt-3 leading-snug" id="gateExamTitle">Đề Thi Thử Tốt Nghiệp THPT Môn Tin Học</h2>
+          <p class="text-xs text-teal-100 mt-1"><i class="fa-regular fa-clock mr-1 text-amber-300"></i>Thời gian làm bài: <b>50 phút</b> • Hệ thống tự động chấm điểm và gửi kết quả về bảng điểm của giáo viên.</p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-5">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-exclamation text-amber-600 text-base mt-0.5"></i>
+            <div>
+              <b>Yêu cầu bắt buộc:</b> Em phải điền đầy đủ <b>Họ và tên</b> và <b>Lớp</b> bên dưới thì đề thi mới mở khóa và bắt đầu tính giờ làm bài.
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1.5">
+                Họ và tên thí sinh <span class="text-rose-600">*</span>
+              </label>
+              <input type="text" id="gateStudentName" placeholder="Nhập đầy đủ họ tên (VD: Nguyễn Văn An)" class="w-full border-2 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1.5">
+                Lớp <span class="text-rose-600">*</span>
+              </label>
+              <input type="text" id="gateStudentClass" placeholder="VD: 12A1" class="w-full border-2 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 uppercase mb-2">
+              Chọn định hướng thi Phần II (Bắt buộc chọn 1) <span class="text-rose-600">*</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" id="gateTrackBtnCS" onclick="selectGateTrack('CS')" class="p-3.5 rounded-xl border-2 border-teal-600 bg-teal-50 text-left transition flex items-center justify-between">
+                <div>
+                  <div class="font-extrabold text-teal-900 text-xs sm:text-sm">Phần B1: Khoa học máy tính (CS)</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">2 câu Chung + 2 câu định hướng CS</div>
+                </div>
+                <i class="fa-solid fa-circle-check text-teal-600 text-lg" id="gateTrackIconCS"></i>
+              </button>
+              <button type="button" id="gateTrackBtnICT" onclick="selectGateTrack('ICT')" class="p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-400 text-left transition flex items-center justify-between">
+                <div>
+                  <div class="font-extrabold text-slate-800 text-xs sm:text-sm">Phần B2: Tin học ứng dụng (ICT)</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">2 câu Chung + 2 câu định hướng ICT</div>
+                </div>
+                <i class="fa-regular fa-circle text-slate-400 text-lg" id="gateTrackIconICT"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="gateValidationError" class="hidden bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold px-4 py-2.5 rounded-xl">
+            <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Vui lòng nhập đầy đủ Họ và tên và Lớp trước khi bắt đầu làm bài!
+          </div>
+
+          <button type="button" onclick="confirmStudentGateAndStart()" class="w-full bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-600 hover:to-emerald-500 text-white font-extrabold text-base py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-door-open"></i>Xác Nhận &amp; Bắt Đầu Làm Bài Thi (50 Phút)
+          </button>
+        </div>
+      </div>
+
+      <!-- EXAM WORKSPACE CONTAINER (Hidden until student completes gate in shared link mode) -->
+      <div id="examWorkspaceContainer" class="space-y-5">
       <!-- Top Control Strip -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
         <!-- Student Info & Track Selection -->
@@ -372,6 +445,7 @@
             <div>• Đúng 3 ý: <b>0,50 đ</b> | Đúng 4 ý: <b>1,00 đ</b></div>
           </div>
         </aside>
+      </div>
       </div>
     </div>
 
@@ -652,16 +726,16 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TAB 5: BẢNG ĐIỂM & LỊCH SỬ LÀM BÀI CỦA HỌC SINH                       -->
+    <!-- TAB 5: BẢNG ĐIỂM & LỊCH SỬ LÀM BÀI CỦA HỌC SINH (TỔNG HỢP THEO ĐỀ)    -->
     <!-- ===================================================================== -->
     <div id="view-results" class="hidden space-y-6">
-      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-chart-line text-emerald-600"></i>Tổng Hợp Điểm &amp; Theo Dõi Các Lần Học Sinh Làm Bài
+              <i class="fa-solid fa-chart-line text-emerald-600"></i>Tổng Hợp Bảng Điểm Theo Từng Đề Thi &amp; Lịch Sử Học Sinh Làm Bài
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Tự động thu thập kết quả từ link thi online (qua Firebase) và trên thiết bị này. Theo dõi sự tiến bộ qua từng lần thi của học sinh.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Điểm thi của học sinh từ link làm bài online tự động tổng hợp và phân nhóm theo từng <b>Đề thi / Mã đề</b> học sinh đã làm.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="syncSubmissionsFromFirebase()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl">
@@ -673,54 +747,99 @@
           </div>
         </div>
 
-        <!-- Summary KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <div class="text-xs text-slate-500 font-semibold">Tổng số lượt nộp bài</div>
-            <div class="text-2xl font-extrabold text-slate-900 mt-1" id="kpiTotalAttempts">0</div>
+        <!-- PART A: SUMMARY TABLE GROUPED BY EXAM -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-teal-600"></i>1. Thống Kê Tổng Hợp Điểm Theo Từng Đề Thi
+            </h3>
+            <span class="text-xs text-slate-500" id="totalExamsWithResultsLabel">0 đề thi đã có học sinh nộp bài</span>
           </div>
-          <div class="bg-teal-50 border border-teal-200 rounded-xl p-4">
-            <div class="text-xs text-teal-700 font-semibold">Điểm trung bình toàn lớp</div>
-            <div class="text-2xl font-extrabold text-teal-900 mt-1" id="kpiAvgScore">0.00</div>
-          </div>
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-            <div class="text-xs text-emerald-700 font-semibold">Tỉ lệ đạt từ 5,0 trở lên</div>
-            <div class="text-2xl font-extrabold text-emerald-900 mt-1" id="kpiPassRate">0%</div>
-          </div>
-          <div class="bg-rose-50 border border-rose-200 rounded-xl p-4">
-            <div class="text-xs text-rose-700 font-semibold">Chủ đề học sinh yếu nhất</div>
-            <div class="text-xs font-extrabold text-rose-900 mt-1.5 line-clamp-2" id="kpiWeakestTopic">Chưa có dữ liệu</div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-teal-900 text-white">
+                  <th class="py-2.5 px-3 font-bold">Mã đề</th>
+                  <th class="py-2.5 px-3 font-bold">Tên đề thi</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Số HS / Lượt thi</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Điểm TB</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Cao nhất / Thấp nhất</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Tỉ lệ đạt (&ge; 5,0đ)</th>
+                  <th class="py-2.5 px-3 font-bold">Chủ đề yếu phổ biến</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="examSummaryByTestTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
           </div>
         </div>
 
-        <!-- Filter Controls -->
-        <div class="flex flex-wrap items-center gap-3">
-          <input type="text" id="resFilterName" oninput="renderResultsTable()" placeholder="Lọc theo tên học sinh..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-52 outline-none focus:border-teal-500" />
-          <input type="text" id="resFilterClass" oninput="renderResultsTable()" placeholder="Lọc theo lớp (VD: 12A1)..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-40 outline-none focus:border-teal-500" />
-          <input type="text" id="resFilterCode" oninput="renderResultsTable()" placeholder="Lọc theo mã đề..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-36 outline-none focus:border-teal-500" />
-        </div>
+        <!-- PART B: DETAILED STUDENT GRADEBOOK BY SELECTED EXAM -->
+        <div id="detailedGradebookSection" class="space-y-4 pt-2 border-t border-slate-200">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+              <i class="fa-solid fa-list-ol text-indigo-600"></i>2. Bảng Điểm Chi Tiết Học Sinh Theo Đề Thi
+            </h3>
 
-        <!-- Submissions Table -->
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-800 text-white">
-                <th class="py-3 px-3 font-bold">STT</th>
-                <th class="py-3 px-3 font-bold">Họ và tên học sinh</th>
-                <th class="py-3 px-3 font-bold">Lớp</th>
-                <th class="py-3 px-3 font-bold">Lần thi</th>
-                <th class="py-3 px-3 font-bold">Mã đề</th>
-                <th class="py-3 px-3 font-bold">Định hướng</th>
-                <th class="py-3 px-3 font-bold text-right">Điểm P.I</th>
-                <th class="py-3 px-3 font-bold text-right">Điểm P.II</th>
-                <th class="py-3 px-3 font-bold text-right">Tổng điểm</th>
-                <th class="py-3 px-3 font-bold">Phần còn yếu cần cải thiện</th>
-                <th class="py-3 px-3 font-bold">Thời gian nộp</th>
-                <th class="py-3 px-3 font-bold text-center">Chi tiết</th>
-              </tr>
-            </thead>
-            <tbody id="resultsTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
-          </table>
+            <!-- Exam Selector Dropdown -->
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs font-bold text-slate-700">Chọn đề thi:</label>
+              <select id="resSelectExam" onchange="renderResultsTable()" class="border-2 border-teal-600 rounded-xl px-3 py-1.5 text-xs font-bold text-teal-950 bg-teal-50/50 outline-none max-w-md">
+                <option value="ALL">-- Tất cả các đề (Nhóm theo từng đề thi) --</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Summary KPI Cards for Selected Exam -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs text-slate-500 font-semibold">Số lượt nộp bài (đề đang chọn)</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1" id="kpiTotalAttempts">0</div>
+            </div>
+            <div class="bg-teal-50 border border-teal-200 rounded-xl p-4">
+              <div class="text-xs text-teal-700 font-semibold">Điểm trung bình</div>
+              <div class="text-2xl font-extrabold text-teal-900 mt-1" id="kpiAvgScore">0.00</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+              <div class="text-xs text-emerald-700 font-semibold">Tỉ lệ đạt từ 5,0 trở lên</div>
+              <div class="text-2xl font-extrabold text-emerald-900 mt-1" id="kpiPassRate">0%</div>
+            </div>
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-4">
+              <div class="text-xs text-rose-700 font-semibold">Chủ đề học sinh yếu nhất</div>
+              <div class="text-xs font-extrabold text-rose-900 mt-1.5 line-clamp-2" id="kpiWeakestTopic">Chưa có dữ liệu</div>
+            </div>
+          </div>
+
+          <!-- Filter Controls -->
+          <div class="flex flex-wrap items-center gap-3">
+            <input type="text" id="resFilterName" oninput="renderResultsTable()" placeholder="Lọc theo tên học sinh..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-52 outline-none focus:border-teal-500" />
+            <input type="text" id="resFilterClass" oninput="renderResultsTable()" placeholder="Lọc theo lớp (VD: 12A1)..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-40 outline-none focus:border-teal-500" />
+            <input type="text" id="resFilterCode" oninput="renderResultsTable()" placeholder="Tìm nhanh mã đề..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-36 outline-none focus:border-teal-500" />
+          </div>
+
+          <!-- Submissions Table -->
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-800 text-white">
+                  <th class="py-3 px-3 font-bold">STT</th>
+                  <th class="py-3 px-3 font-bold">Họ và tên học sinh</th>
+                  <th class="py-3 px-3 font-bold">Lớp</th>
+                  <th class="py-3 px-3 font-bold">Lần thi</th>
+                  <th class="py-3 px-3 font-bold">Mã đề</th>
+                  <th class="py-3 px-3 font-bold">Định hướng</th>
+                  <th class="py-3 px-3 font-bold text-right">Điểm P.I</th>
+                  <th class="py-3 px-3 font-bold text-right">Điểm P.II</th>
+                  <th class="py-3 px-3 font-bold text-right">Tổng điểm</th>
+                  <th class="py-3 px-3 font-bold">Phần còn yếu cần cải thiện</th>
+                  <th class="py-3 px-3 font-bold">Thời gian nộp</th>
+                  <th class="py-3 px-3 font-bold text-center">Chi tiết</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -1292,7 +1411,8 @@
       examBank: [],
       bankFilter: "ALL",
       submissions: [],
-      isStudentSharedMode: false
+      isStudentSharedMode: false,
+      studentGatePassed: false
     };
 
     // =========================================================================
@@ -1441,6 +1561,19 @@
         updateSettingsUI();
         syncBankFromFirebase(false);
         syncSubmissionsFromFirebase(false);
+        // Real-time listener for incoming student submissions
+        state.firebaseDb.ref("submissions").on("value", (snap) => {
+          const val = snap.val();
+          if (val) {
+            const cloudList = Object.values(val);
+            const map = new Map();
+            state.submissions.forEach(s => map.set(s.id, s));
+            cloudList.forEach(s => map.set(s.id, s));
+            state.submissions = Array.from(map.values()).sort((a, b) => (b.id > a.id ? 1 : -1));
+            localStorage.setItem("ntc_submissions", JSON.stringify(state.submissions));
+            renderResultsTable();
+          }
+        });
         if (notifyUser) alert("Kết nối Firebase Realtime Database thành công!");
       } catch (err) {
         console.error("Firebase init error:", err);
@@ -1973,9 +2106,86 @@ Yêu cầu:
       document.getElementById("submitExamBtn").disabled = false;
       document.getElementById("submitExamBtn").classList.remove("opacity-50");
 
+      if (state.isStudentSharedMode && !state.studentGatePassed) {
+        if (state.timerInterval) clearInterval(state.timerInterval);
+        document.getElementById("gateExamCode").textContent = state.currentExam.code || "0501";
+        document.getElementById("gateExamTitle").textContent = state.currentExam.title || "Đề Thi Thử Tốt Nghiệp THPT Môn Tin Học";
+        document.getElementById("studentEntryGate").classList.remove("hidden");
+        document.getElementById("examWorkspaceContainer").classList.add("hidden");
+      } else {
+        document.getElementById("studentEntryGate").classList.add("hidden");
+        document.getElementById("examWorkspaceContainer").classList.remove("hidden");
+        resetExamTimer();
+        renderExamQuestions();
+        renderOMR();
+      }
+    }
+
+    function selectGateTrack(track) {
+      state.selectedTrack = track;
+      const btnCS = document.getElementById("gateTrackBtnCS");
+      const btnICT = document.getElementById("gateTrackBtnICT");
+      const iconCS = document.getElementById("gateTrackIconCS");
+      const iconICT = document.getElementById("gateTrackIconICT");
+      if (track === "CS") {
+        btnCS.className = "p-3.5 rounded-xl border-2 border-teal-600 bg-teal-50 text-left transition flex items-center justify-between";
+        iconCS.className = "fa-solid fa-circle-check text-teal-600 text-lg";
+        btnICT.className = "p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-400 text-left transition flex items-center justify-between";
+        iconICT.className = "fa-regular fa-circle text-slate-400 text-lg";
+      } else {
+        btnICT.className = "p-3.5 rounded-xl border-2 border-teal-600 bg-teal-50 text-left transition flex items-center justify-between";
+        iconICT.className = "fa-solid fa-circle-check text-teal-600 text-lg";
+        btnCS.className = "p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-400 text-left transition flex items-center justify-between";
+        iconCS.className = "fa-regular fa-circle text-slate-400 text-lg";
+      }
+    }
+
+    function confirmStudentGateAndStart() {
+      const nameInput = document.getElementById("gateStudentName");
+      const classInput = document.getElementById("gateStudentClass");
+      const errBox = document.getElementById("gateValidationError");
+
+      const fullName = nameInput.value.trim();
+      const className = classInput.value.trim();
+
+      if (!fullName || !className) {
+        errBox.classList.remove("hidden");
+        if (!fullName) {
+          nameInput.classList.add("border-rose-500");
+          nameInput.focus();
+        } else {
+          nameInput.classList.remove("border-rose-500");
+          classInput.classList.add("border-rose-500");
+          classInput.focus();
+        }
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      nameInput.classList.remove("border-rose-500");
+      classInput.classList.remove("border-rose-500");
+
+      state.studentGatePassed = true;
+
+      // Sync & lock student info into workspace top bar
+      const topName = document.getElementById("studentNameInput");
+      const topClass = document.getElementById("studentClassInput");
+      topName.value = fullName;
+      topClass.value = className;
+      topName.readOnly = true;
+      topClass.readOnly = true;
+      topName.classList.add("bg-slate-100", "text-slate-700");
+      topClass.classList.add("bg-slate-100", "text-slate-700");
+
+      document.getElementById("studentEntryGate").classList.add("hidden");
+      document.getElementById("examWorkspaceContainer").classList.remove("hidden");
+
+      // Apply chosen track button styles in workspace
+      selectTrack(state.selectedTrack);
       resetExamTimer();
       renderExamQuestions();
       renderOMR();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function selectTrack(track) {
@@ -2220,14 +2430,18 @@ Yêu cầu:
 
     // SUBMIT & GRADE EXAM (MINISTRY PROGRESSIVE SCORING + WEAKNESS DIAGNOSTICS)
     async function submitExam(autoSubmit = false) {
-      const studentName = document.getElementById("studentNameInput").value.trim() || "Học sinh tự luyện";
-      const studentClass = document.getElementById("studentClassInput").value.trim() || "12";
+      const rawName = document.getElementById("studentNameInput").value.trim();
+      const rawClass = document.getElementById("studentClassInput").value.trim();
 
-      if (!autoSubmit && state.isStudentSharedMode && !document.getElementById("studentNameInput").value.trim()) {
-        alert("Em vui lòng nhập đầy đủ Họ và tên trước khi nộp bài nhé!");
-        document.getElementById("studentNameInput").focus();
+      if (!autoSubmit && state.isStudentSharedMode && (!rawName || !rawClass)) {
+        alert("Em vui lòng nhập đầy đủ Họ tên và Lớp trước khi nộp bài nhé!");
+        if (!rawName) document.getElementById("studentNameInput").focus();
+        else document.getElementById("studentClassInput").focus();
         return;
       }
+
+      const studentName = rawName || "Học sinh tự luyện";
+      const studentClass = rawClass || "12";
 
       state.isSubmitted = true;
       if (state.timerInterval) clearInterval(state.timerInterval);
@@ -2810,20 +3024,30 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
 
     function enterStudentSharedMode() {
       state.isStudentSharedMode = true;
+      state.studentGatePassed = false;
       document.getElementById("studentSharedBanner").classList.remove("hidden");
       // Hide teacher-only tabs for clean student experience
       ["generator", "bank", "export", "results"].forEach(t => {
         document.getElementById("tab-btn-" + t).classList.add("hidden");
       });
       switchTab("exam");
+      loadExamIntoWorkspace(state.currentExam);
     }
 
     function exitStudentMode() {
       state.isStudentSharedMode = false;
+      state.studentGatePassed = true;
       document.getElementById("studentSharedBanner").classList.add("hidden");
+      const topName = document.getElementById("studentNameInput");
+      const topClass = document.getElementById("studentClassInput");
+      topName.readOnly = false;
+      topClass.readOnly = false;
+      topName.classList.remove("bg-slate-100", "text-slate-700");
+      topClass.classList.remove("bg-slate-100", "text-slate-700");
       ["generator", "bank", "export", "results"].forEach(t => {
         document.getElementById("tab-btn-" + t).classList.remove("hidden");
       });
+      loadExamIntoWorkspace(state.currentExam);
     }
 
     // =========================================================================
@@ -2873,29 +3097,131 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       }
     }
 
+    function getExamGroupKey(sub) {
+      const code = String(sub.examCode || "0501").trim();
+      const title = String(sub.examTitle || `Đề thi Mã ${code}`).trim();
+      return `${code}::${title}`;
+    }
+
+    function selectExamForGradebook(examKey) {
+      const sel = document.getElementById("resSelectExam");
+      if (sel) {
+        sel.value = examKey;
+        renderResultsTable();
+        const sec = document.getElementById("detailedGradebookSection");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
     function renderResultsTable() {
       const fName = (document.getElementById("resFilterName")?.value || "").toLowerCase();
       const fClass = (document.getElementById("resFilterClass")?.value || "").toLowerCase();
       const fCode = (document.getElementById("resFilterCode")?.value || "").toLowerCase();
+      const selectEl = document.getElementById("resSelectExam");
+      const previousSelectedKey = selectEl ? selectEl.value : "ALL";
 
-      // Count attempt number per student + examCode
+      // 1. Group all submissions by Exam (examCode + examTitle)
+      const examGroupsMap = new Map();
+      state.submissions.forEach(s => {
+        const key = getExamGroupKey(s);
+        if (!examGroupsMap.has(key)) {
+          examGroupsMap.set(key, {
+            key,
+            examCode: s.examCode || "0501",
+            examTitle: s.examTitle || `Đề thi Mã ${s.examCode || "0501"}`,
+            subs: []
+          });
+        }
+        examGroupsMap.get(key).subs.push(s);
+      });
+
+      const examGroups = Array.from(examGroupsMap.values());
+      document.getElementById("totalExamsWithResultsLabel").textContent =
+        `${examGroups.length} đề thi đã có học sinh nộp bài`;
+
+      // Populate #resSelectExam dropdown preserving current selection
+      if (selectEl) {
+        selectEl.innerHTML = `<option value="ALL">-- Tất cả các đề (Nhóm theo từng đề thi) --</option>` +
+          examGroups.map(g =>
+            `<option value="${escapeHtml(g.key)}">[Mã ${escapeHtml(g.examCode)}] ${escapeHtml(g.examTitle)} (${g.subs.length} lượt nộp)</option>`
+          ).join("");
+        if (previousSelectedKey !== "ALL" && examGroupsMap.has(previousSelectedKey)) {
+          selectEl.value = previousSelectedKey;
+        } else {
+          selectEl.value = "ALL";
+        }
+      }
+
+      const activeExamKey = selectEl ? selectEl.value : "ALL";
+
+      // 2. Render Part A: Summary Table by Exam
+      const summaryBody = document.getElementById("examSummaryByTestTableBody");
+      if (examGroups.length === 0) {
+        summaryBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Chưa có đề thi nào có dữ liệu nộp bài.</td></tr>`;
+      } else {
+        summaryBody.innerHTML = examGroups.map(g => {
+          const scores = g.subs.map(x => Number(x.totalScore || 0));
+          const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+          const maxS = Math.max(...scores);
+          const minS = Math.min(...scores);
+          const passCount = scores.filter(sc => sc >= 5.0).length;
+          const passPct = Math.round((passCount / scores.length) * 100);
+          const uniqueStudents = new Set(g.subs.map(x => `${(x.studentName || "").toLowerCase()}_${(x.studentClass || "").toLowerCase()}`)).size;
+
+          const weakFreq = {};
+          g.subs.forEach(s => {
+            (s.topicAnalysis || []).forEach(t => {
+              if (t.pct < 65) weakFreq[t.topic] = (weakFreq[t.topic] || 0) + 1;
+            });
+          });
+          const topWeak = Object.entries(weakFreq).sort((a, b) => b[1] - a[1])[0];
+          const weakText = topWeak ? `${topWeak[0]} (${topWeak[1]} lượt)` : "Đạt tốt các chủ đề";
+          const isSelected = activeExamKey === g.key;
+
+          return `
+            <tr class="${isSelected ? 'bg-teal-50/80' : 'hover:bg-slate-50'}">
+              <td class="py-2.5 px-3 font-mono font-extrabold text-teal-800">${escapeHtml(g.examCode)}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900 max-w-xs">${escapeHtml(g.examTitle)}</td>
+              <td class="py-2.5 px-3 text-center font-semibold">${uniqueStudents} HS / <b>${g.subs.length} lượt</b></td>
+              <td class="py-2.5 px-3 text-right font-mono font-extrabold text-teal-800">${avg.toFixed(2)}</td>
+              <td class="py-2.5 px-3 text-center font-mono">
+                <span class="text-emerald-700 font-bold">${maxS.toFixed(2)}</span> / <span class="text-rose-700 font-bold">${minS.toFixed(2)}</span>
+              </td>
+              <td class="py-2.5 px-3 text-center font-bold ${passPct >= 50 ? 'text-emerald-700' : 'text-rose-700'}">${passPct}% (${passCount}/${scores.length})</td>
+              <td class="py-2.5 px-3 text-rose-700 max-w-[200px] truncate" title="${escapeHtml(weakText)}">${escapeHtml(weakText)}</td>
+              <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1">
+                <button onclick="selectExamForGradebook('${g.key.replace(/'/g, "\'")}')" class="bg-teal-700 hover:bg-teal-600 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">
+                  Xem điểm
+                </button>
+                <button onclick="exportResultsCSV('${g.key.replace(/'/g, "\'")}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]" title="Xuất file Excel bảng điểm đề này">
+                  <i class="fa-solid fa-file-excel"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // 3. Count attempt number per student + examKey
       const attemptCounter = {};
       const chronological = [...state.submissions].reverse();
       const attemptMap = {};
       chronological.forEach(s => {
-        const key = `${s.studentName.toLowerCase()}_${s.studentClass.toLowerCase()}_${s.examCode}`;
+        const key = `${(s.studentName || "").toLowerCase()}_${(s.studentClass || "").toLowerCase()}_${getExamGroupKey(s)}`;
         attemptCounter[key] = (attemptCounter[key] || 0) + 1;
         attemptMap[s.id] = attemptCounter[key];
       });
 
+      // 4. Filter submissions for Part B detailed gradebook
       const filtered = state.submissions.filter(s => {
-        if (fName && !s.studentName.toLowerCase().includes(fName)) return false;
-        if (fClass && !s.studentClass.toLowerCase().includes(fClass)) return false;
-        if (fCode && !String(s.examCode).toLowerCase().includes(fCode)) return false;
+        if (activeExamKey !== "ALL" && getExamGroupKey(s) !== activeExamKey) return false;
+        if (fName && !(s.studentName || "").toLowerCase().includes(fName)) return false;
+        if (fClass && !(s.studentClass || "").toLowerCase().includes(fClass)) return false;
+        if (fCode && !String(s.examCode || "").toLowerCase().includes(fCode)) return false;
         return true;
       });
 
-      // KPIs
+      // Update KPIs for currently filtered set
       document.getElementById("kpiTotalAttempts").textContent = filtered.length;
       if (filtered.length > 0) {
         const avg = filtered.reduce((acc, s) => acc + Number(s.totalScore || 0), 0) / filtered.length;
@@ -2903,7 +3229,6 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         document.getElementById("kpiAvgScore").textContent = avg.toFixed(2);
         document.getElementById("kpiPassRate").textContent = Math.round((pass / filtered.length) * 100) + "%";
 
-        // Find weakest topic across submissions
         const weakFreq = {};
         filtered.forEach(s => {
           (s.topicAnalysis || []).forEach(t => {
@@ -2920,11 +3245,11 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
 
       const tbody = document.getElementById("resultsTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">Chưa có lượt làm bài nào. Hãy gửi link thi online cho học sinh hoặc làm thử ở Tab 1!</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">Chưa có lượt làm bài nào khớp bộ lọc. Hãy gửi link thi online cho học sinh hoặc làm thử ở Tab 1!</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map((s, idx) => {
+      const renderStudentRow = (s, idx) => {
         const scoreCls = s.totalScore >= 8 ? "text-emerald-700 bg-emerald-50" : s.totalScore >= 5 ? "text-teal-700 bg-teal-50" : "text-rose-700 bg-rose-50";
         return `
           <tr class="hover:bg-slate-50">
@@ -2944,7 +3269,44 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
             </td>
           </tr>
         `;
-      }).join("");
+      };
+
+      if (activeExamKey === "ALL") {
+        // Render grouped sections per Exam
+        const groupedFiltered = new Map();
+        filtered.forEach(s => {
+          const k = getExamGroupKey(s);
+          if (!groupedFiltered.has(k)) {
+            groupedFiltered.set(k, {
+              examCode: s.examCode || "0501",
+              examTitle: s.examTitle || `Đề thi Mã ${s.examCode || "0501"}`,
+              items: []
+            });
+          }
+          groupedFiltered.get(k).items.push(s);
+        });
+
+        let htmlRows = "";
+        groupedFiltered.forEach((grp) => {
+          const grpAvg = (grp.items.reduce((a, b) => a + Number(b.totalScore || 0), 0) / grp.items.length).toFixed(2);
+          htmlRows += `
+            <tr class="bg-teal-50 border-y-2 border-teal-200">
+              <td colspan="12" class="py-2.5 px-3.5 font-extrabold text-teal-950 text-xs">
+                <i class="fa-solid fa-file-lines text-teal-700 mr-1.5"></i>
+                MÃ ĐỀ: <span class="font-mono bg-teal-700 text-white px-2 py-0.5 rounded">${escapeHtml(grp.examCode)}</span>
+                &nbsp;•&nbsp; ${escapeHtml(grp.examTitle)}
+                <span class="ml-3 text-teal-800 font-semibold">(Số lượt nộp: ${grp.items.length} • Điểm TB: ${grpAvg}đ)</span>
+              </td>
+            </tr>
+          `;
+          grp.items.forEach((s, i) => {
+            htmlRows += renderStudentRow(s, i);
+          });
+        });
+        tbody.innerHTML = htmlRows;
+      } else {
+        tbody.innerHTML = filtered.map((s, idx) => renderStudentRow(s, idx)).join("");
+      }
     }
 
     function viewAttemptDetail(id) {
@@ -2974,27 +3336,36 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       document.getElementById("attemptDetailModal").classList.remove("hidden");
     }
 
-    function exportResultsCSV() {
-      if (state.submissions.length === 0) {
+    function exportResultsCSV(specificExamKey = null) {
+      const targetKey = specificExamKey || (document.getElementById("resSelectExam")?.value || "ALL");
+      const listToExport = targetKey === "ALL"
+        ? state.submissions
+        : state.submissions.filter(s => getExamGroupKey(s) === targetKey);
+
+      if (listToExport.length === 0) {
         alert("Chưa có dữ liệu điểm để xuất!");
         return;
       }
-      const headers = ["STT", "Ho va ten", "Lop", "Ma de", "Dinh huong", "Diem Phan I", "Diem Phan II", "Tong diem", "Phan con yeu", "Thoi gian nop"];
-      const rows = state.submissions.map((s, i) => [
+
+      const headers = ["STT", "Ma de", "Ten de thi", "Ho va ten", "Lop", "Dinh huong", "Diem Phan I", "Diem Phan II", "Tong diem", "Phan con yeu", "Thoi gian nop"];
+      const rows = listToExport.map((s, i) => [
         i + 1,
-        `"${s.studentName}"`,
-        `"${s.studentClass}"`,
-        `"${s.examCode}"`,
-        `"${s.track}"`,
+        `"${s.examCode || ''}"`,
+        `"${(s.examTitle || '').replace(/"/g, '""')}"`,
+        `"${(s.studentName || '').replace(/"/g, '""')}"`,
+        `"${(s.studentClass || '').replace(/"/g, '""')}"`,
+        `"${s.track || ''}"`,
         s.scoreP1,
         s.scoreP2,
         s.totalScore,
-        `"${s.weaknessSummary}"`,
-        `"${s.submittedAt}"`
+        `"${(s.weaknessSummary || '').replace(/"/g, '""')}"`,
+        `"${s.submittedAt || ''}"`
       ]);
-      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const csvContent = "﻿" + [headers.join(","), ...rows.map(r => r.join(","))].join("
+");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      saveAs(blob, `Bang_Diem_Tin_Hoc_${new Date().toISOString().slice(0, 10)}.csv`);
+      const codeSuffix = targetKey === "ALL" ? "Tat_Ca_De" : `Ma_${targetKey.split("::")[0]}`;
+      saveAs(blob, `Bang_Diem_Tin_Hoc_${codeSuffix}_${new Date().toISOString().slice(0, 10)}.csv`);
     }
 
     // =========================================================================
