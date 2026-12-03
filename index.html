@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TinHoc2025 AI - Ra đề, Kho đề & Thi Online THPT chuẩn 2025</title>
+  <title>Tin Học THPT 2025 - Ra Đề, Ma Trận & Thi Online Chuẩn Bộ GD&ĐT</title>
 
-  <!-- Google Fonts: Inter & Roboto -->
+  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,9 +17,9 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'Roboto', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
             serif: ['"Times New Roman"', 'Times', 'serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
           }
         }
       }
@@ -29,7 +29,7 @@
   <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-  <!-- LZ-String (Fallback URL compression when Firebase is not configured) -->
+  <!-- LZ-String (URL compression fallback for GitHub Pages) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
 
   <!-- Mammoth.js (Read .docx directly in browser) -->
@@ -41,18 +41,31 @@
 
   <style>
     body {
-      font-family: 'Inter', 'Roboto', sans-serif;
+      font-family: 'Inter', sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
     }
-    .exam-paper-font {
-      font-family: "Times New Roman", Times, serif;
+    .nav-tab {
+      position: relative;
+      color: #475569;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .nav-tab:hover {
+      color: #1d4ed8;
+      background-color: #f8fafc;
+    }
+    .nav-tab.active {
+      color: #1d4ed8;
+      border-bottom-color: #2563eb;
+      background-color: #eff6ff;
+      font-weight: 700;
     }
     .code-table {
       width: 100%;
       border-collapse: collapse;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.84rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
     }
     .code-table th, .code-table td {
       border: 1px solid #cbd5e1;
@@ -66,13 +79,13 @@
       color: #1e293b;
     }
     .code-pre {
-      background-color: #1e293b;
-      color: #f8fafc;
+      background-color: #0f172a;
+      color: #e2e8f0;
       padding: 10px 14px;
       border-radius: 10px;
       overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.84rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
       line-height: 1.5;
     }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -84,46 +97,49 @@
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
 
   <!-- ==================== HEADER & NAVIGATION ==================== -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 gap-3">
         <!-- Brand -->
         <div class="flex items-center gap-3 shrink-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
             <i class="fa-solid fa-laptop-code text-lg"></i>
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">TinHoc2025 <span class="text-blue-600">AI</span></h1>
-              <span id="cloud-status-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Tin Học THPT 2025</h1>
+              <span id="cloud-status-pill" class="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
                 <i class="fa-solid fa-hard-drive"></i> Cục bộ
               </span>
             </div>
-            <p class="text-[11px] text-slate-500 font-medium">Ra đề, Kho đề & Thi Online THPT 2025</p>
+            <p class="text-[11px] text-slate-500 font-medium">Chuẩn cấu trúc Bộ GD&ĐT • GDPT 2018</p>
           </div>
         </div>
 
-        <!-- Desktop Nav (5 Tabs) -->
-        <nav id="teacher-nav" class="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-          <button onclick="switchTab('generate')" data-tab="generate" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> Sinh đề AI
+        <!-- Desktop Nav (6 Tabs with Blue Underline) -->
+        <nav id="teacher-nav" class="hidden lg:flex items-center h-16 gap-0.5 overflow-x-auto">
+          <button onclick="switchTab('matrix')" data-tab="matrix" class="nav-tab h-full px-3 text-xs xl:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap rounded-t-lg">
+            <i class="fa-solid fa-pen-ruler text-blue-600"></i> 1. Tạo Đề & Ma Trận
           </button>
-          <button onclick="switchTab('bank')" data-tab="bank" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
-            <i class="fa-solid fa-folder-open"></i> Kho đề
+          <button onclick="switchTab('ai')" data-tab="ai" class="nav-tab h-full px-3 text-xs xl:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap rounded-t-lg">
+            <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> 2. Sinh Đề AI (Gemini)
           </button>
-          <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
-            <i class="fa-solid fa-pen-to-square"></i> Thi Online
+          <button onclick="switchTab('bank')" data-tab="bank" class="nav-tab h-full px-3 text-xs xl:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap rounded-t-lg">
+            <i class="fa-solid fa-file-word text-sky-600"></i> 3. Kho Đề & Xuất Word
           </button>
-          <button onclick="switchTab('scores')" data-tab="scores" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
-            <i class="fa-solid fa-chart-column"></i> Tổng hợp điểm
+          <button onclick="switchTab('exam')" data-tab="exam" class="nav-tab h-full px-3 text-xs xl:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap rounded-t-lg">
+            <i class="fa-solid fa-circle-check text-emerald-600"></i> 4. Thi Online & Nộp Bài
           </button>
-          <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
-            <i class="fa-solid fa-gear"></i> Cài đặt
+          <button onclick="switchTab('scores')" data-tab="scores" class="nav-tab h-full px-3 text-xs xl:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap rounded-t-lg">
+            <i class="fa-solid fa-chart-column text-purple-600"></i> 5. Tổng Hợp Điểm
+          </button>
+          <button onclick="switchTab('settings')" data-tab="settings" class="nav-tab h-full px-3 text-xs xl:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap rounded-t-lg">
+            <i class="fa-solid fa-gear text-slate-600"></i> 6. Cài Đặt
           </button>
         </nav>
 
         <!-- Student Mode Badge -->
-        <div id="student-mode-badge" class="hidden items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+        <div id="student-mode-badge" class="hidden items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
           <i class="fa-solid fa-user-graduate"></i>
           <span>Phòng thi Học sinh</span>
         </div>
@@ -136,21 +152,24 @@
     </div>
 
     <!-- Mobile Nav -->
-    <div id="mobile-nav" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1.5 shadow-lg">
-      <button onclick="switchTab('generate'); toggleMobileMenu()" data-tab="generate" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3">
-        <i class="fa-solid fa-wand-magic-sparkles w-5"></i> Sinh đề AI
+    <div id="mobile-nav" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
+      <button onclick="switchTab('matrix'); toggleMobileMenu()" data-tab="matrix" class="nav-tab w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">
+        <i class="fa-solid fa-pen-ruler w-5 text-blue-600"></i> 1. Tạo Đề & Ma Trận
       </button>
-      <button onclick="switchTab('bank'); toggleMobileMenu()" data-tab="bank" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3">
-        <i class="fa-solid fa-folder-open w-5"></i> Kho đề
+      <button onclick="switchTab('ai'); toggleMobileMenu()" data-tab="ai" class="nav-tab w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">
+        <i class="fa-solid fa-wand-magic-sparkles w-5 text-indigo-600"></i> 2. Sinh Đề AI (Gemini)
       </button>
-      <button onclick="switchTab('exam'); toggleMobileMenu()" data-tab="exam" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3">
-        <i class="fa-solid fa-pen-to-square w-5"></i> Thi Online
+      <button onclick="switchTab('bank'); toggleMobileMenu()" data-tab="bank" class="nav-tab w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">
+        <i class="fa-solid fa-file-word w-5 text-sky-600"></i> 3. Kho Đề & Xuất Word
       </button>
-      <button onclick="switchTab('scores'); toggleMobileMenu()" data-tab="scores" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3">
-        <i class="fa-solid fa-chart-column w-5"></i> Tổng hợp điểm
+      <button onclick="switchTab('exam'); toggleMobileMenu()" data-tab="exam" class="nav-tab w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-check w-5 text-emerald-600"></i> 4. Thi Online & Nộp Bài
       </button>
-      <button onclick="switchTab('settings'); toggleMobileMenu()" data-tab="settings" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3">
-        <i class="fa-solid fa-gear w-5"></i> Cài đặt
+      <button onclick="switchTab('scores'); toggleMobileMenu()" data-tab="scores" class="nav-tab w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">
+        <i class="fa-solid fa-chart-column w-5 text-purple-600"></i> 5. Tổng Hợp Điểm
+      </button>
+      <button onclick="switchTab('settings'); toggleMobileMenu()" data-tab="settings" class="nav-tab w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">
+        <i class="fa-solid fa-gear w-5 text-slate-600"></i> 6. Cài Đặt
       </button>
     </div>
   </header>
@@ -159,200 +178,291 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- =========================================================
-         TAB 1: SINH ĐỀ AI & XEM TRƯỚC / XUẤT WORD
+         TAB 1: 1. TẠO ĐỀ & MA TRẬN (MẶC ĐỊNH)
          ========================================================= -->
-    <section id="tab-generate" class="tab-section space-y-6">
-      <!-- Top Exam Code Banner -->
-      <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 rounded-2xl p-5 sm:p-6 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase mb-2">
-            <i class="fa-solid fa-sparkles text-amber-300"></i> Chuẩn cấu trúc Bộ GD&ĐT 2025
-          </span>
-          <h2 class="text-xl sm:text-2xl font-extrabold">Sinh Đề Thi Tin Học Tự Động bằng Gemini AI</h2>
-          <p class="text-blue-100 text-sm mt-1">Tự động dò Model khi gặp lỗi • Hỗ trợ ra đề chuẩn 2025 hoặc theo bài/chủ đề SGK 10, 11, 12.</p>
-        </div>
+    <section id="tab-matrix" class="tab-section space-y-6">
+      <!-- Top Control Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <!-- Row 1: Title + 3 Prominent Action Buttons -->
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-1.5 h-12 rounded-full bg-blue-600 shrink-0 mt-0.5"></div>
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Thiết Lập Cấu Trúc Đề Thi Tốt Nghiệp THPT 2025</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Cấu trúc: 24 câu Trắc nghiệm nhiều lựa chọn (6.0đ) + 4 câu Đúng/Sai gồm 2 câu chung & 2 câu định hướng (4.0đ).
+              </p>
+            </div>
+          </div>
 
-        <!-- Prominent Exam Code Box -->
-        <div class="bg-white text-slate-900 rounded-2xl p-3.5 shadow-md w-full md:w-auto min-w-[250px]">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-1">
-            <i class="fa-solid fa-barcode mr-1"></i> MÃ ĐỀ THI HIỆN TẠI
-          </label>
-          <div class="flex items-center gap-2">
-            <input id="gen-exam-code" type="text" value="0501" maxlength="10"
-              oninput="syncExamCode(this.value)"
-              class="w-full text-2xl font-extrabold text-center tracking-widest text-blue-700 bg-blue-50 border-2 border-blue-200 rounded-xl py-1.5 px-3 focus:outline-none focus:border-blue-600" />
-            <button onclick="randomizeExamCode()" title="Sinh mã đề ngẫu nhiên"
-              class="shrink-0 p-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm">
-              <i class="fa-solid fa-shuffle"></i>
+          <!-- 3 Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button onclick="generateRandomExam2025()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-shuffle"></i> Sinh Đề Ngẫu Nhiên Chuẩn 2025
+            </button>
+            <button onclick="openAddQuestionModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Thêm Câu Hỏi
+            </button>
+            <button onclick="openMatrixModal()" class="px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-sm font-bold transition flex items-center gap-2">
+              <i class="fa-solid fa-table-cells"></i> Xem Ma Trận
             </button>
           </div>
         </div>
+
+        <!-- Row 2: 5-Column Admin Info Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end pt-1">
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">SỞ GD&ĐT / TRƯỜNG</label>
+            <input id="meta-school" type="text" value="SỞ GD&ĐT LÀO CAI - THPT SỐ 2 BẢO THẮNG"
+              oninput="updateExamMeta('school', this.value)"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">TÊN KỲ THI</label>
+            <input id="meta-title" type="text" value="KỲ THI TỐT NGHIỆP THPT NĂM 2025"
+              oninput="updateExamMeta('title', this.value)"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">MÃ ĐỀ THI</label>
+            <input id="meta-code" type="text" value="0501" maxlength="10"
+              oninput="updateExamMeta('code', this.value)"
+              class="w-full rounded-xl border border-blue-200 bg-blue-50/50 px-3 py-2 text-sm font-extrabold text-blue-700 tracking-wider focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">ĐỊNH HƯỚNG PHẦN II (CÂU 3-4)</label>
+            <select id="meta-orientation" onchange="updateExamOrientation(this.value)"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ict">Tin học ứng dụng (ICT - 4 câu)</option>
+              <option value="cs">Khoa học máy tính (CS - 4 câu)</option>
+              <option value="both">Đủ cả 2 định hướng (6 câu)</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2 flex items-center gap-1.5">
+            <button onclick="exportExamJSON()" title="Xuất JSON" class="flex-1 py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-download"></i> Xuất JSON
+            </button>
+            <label title="Nhập JSON" class="flex-1 py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-upload"></i> Nhập JSON
+              <input type="file" accept=".json" onchange="importExamJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Row 3: Dynamic Status Badges -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="badge-p1-count" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+              Phần I: 24/24 câu (6.0 điểm)
+            </span>
+            <span id="badge-p2-count" class="px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200">
+              Phần II: 4 câu Đúng/Sai (4.0 điểm)
+            </span>
+            <span id="badge-levels" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+              Mức độ: Biết: 42% • Hiểu: 33% • Vận dụng: 25%
+            </span>
+            <button onclick="loadSampleExam0501()" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+              <i class="fa-solid fa-rotate-left mr-1"></i>Tải Đề Mẫu 0501
+            </button>
+          </div>
+          <span class="text-xs italic text-slate-400">Tự động lưu vào trình duyệt</span>
+        </div>
       </div>
 
-      <!-- Generator Config Grid -->
+      <!-- Exam Content Display (Part I + Part II) -->
+      <div id="tab1-exam-content" class="space-y-4">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: 2. SINH ĐỀ AI (GEMINI)
+         ========================================================= -->
+    <section id="tab-ai" class="tab-section hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left: Mode & Topic Selection -->
         <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-sliders text-blue-600"></i> Chọn chế độ ra đề
-            </h3>
-            <button onclick="loadSampleExam0501()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-xs sm:text-sm font-bold transition">
-              <i class="fa-solid fa-bolt"></i> Nạp Đề mẫu chính thức 0501
-            </button>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Sinh Đề Thi Tự Động bằng Gemini AI
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Tự động quét Model thật (ListModels) + Auto-Fallback + Gọi 2 lượt độc lập chống cắt cụt JSON.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">Mã đề:</span>
+              <input id="ai-exam-code" type="text" value="0825" maxlength="10" class="w-24 text-center font-extrabold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl py-1.5 px-2 text-sm" />
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="cursor-pointer">
-              <input type="radio" name="genMode" value="standard" checked onchange="toggleGenMode()" class="peer sr-only" />
-              <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/60 transition h-full">
-                <div class="font-bold text-slate-900 mb-1">Chế độ A: Đề chuẩn THPT 2025</div>
-                <p class="text-xs text-slate-600">24 câu Phần I + 6 câu Phần II (2 chung, 2 KHMT, 2 THUD) theo đúng ma trận Bộ GD&ĐT.</p>
+              <input type="radio" name="aiGenMode" value="standard" checked onchange="toggleAiMode()" class="peer sr-only" />
+              <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/50 transition h-full">
+                <div class="font-bold text-slate-900 text-sm mb-1">Chế độ 1: Đề chuẩn Bộ GD&ĐT 2025</div>
+                <p class="text-xs text-slate-600">Sinh trọn bộ 24 câu Phần I + Phần II (chọn định hướng ICT, CS hoặc cả 2) đúng tỉ lệ Biết/Hiểu/Vận dụng.</p>
               </div>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="genMode" value="topic" onchange="toggleGenMode()" class="peer sr-only" />
-              <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/60 transition h-full">
-                <div class="font-bold text-slate-900 mb-1">Chế độ B: Theo Bài / Chủ đề SGK</div>
-                <p class="text-xs text-slate-600">Giữ chuẩn cấu trúc 2 phần của Bộ, chọn chi tiết chủ đề/bài học Tin học lớp 10, 11, 12.</p>
+              <input type="radio" name="aiGenMode" value="topic" onchange="toggleAiMode()" class="peer sr-only" />
+              <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/50 transition h-full">
+                <div class="font-bold text-slate-900 text-sm mb-1">Chế độ 2: Theo Bài / Chủ đề SGK 10-11-12</div>
+                <p class="text-xs text-slate-600">Giữ chuẩn cấu trúc 24 câu P1 + 4 câu P2, chọn chi tiết từng bài/chủ đề sách giáo khoa Tin học 10, 11, 12.</p>
               </div>
             </label>
           </div>
 
-          <!-- Topic Selection Panel -->
-          <div id="topic-selection-panel" class="hidden space-y-4 pt-1">
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span class="text-sm font-bold text-slate-700"><i class="fa-solid fa-book-open text-blue-600 mr-1.5"></i>Chọn Chủ đề / Bài học SGK (GDPT 2018):</span>
-              <div class="flex gap-2 text-xs">
-                <button type="button" onclick="selectAllTopics(true)" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 font-semibold">Chọn tất cả</button>
-                <button type="button" onclick="selectAllTopics(false)" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-semibold">Bỏ chọn</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <!-- Lớp 10 -->
-              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-1.5 text-xs">
-                <div class="font-bold text-blue-700 text-sm mb-1.5">Tin học Lớp 10</div>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 10 - Chủ đề A: Máy tính & xã hội tri thức" checked /><span>Chủ đề A: Máy tính & dữ liệu</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 10 - Chủ đề B: Mạng máy tính & Internet" /><span>Chủ đề B: Mạng & Internet</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 10 - Chủ đề D: Đạo đức, pháp luật số" /><span>Chủ đề D: Đạo đức, pháp luật số</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 10 - Chủ đề F: Lập trình Python/C++ cơ bản" checked /><span>Chủ đề F: Lập trình Python/C++</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 10 - Chủ đề G: Hướng nghiệp Tin học" /><span>Chủ đề G: Hướng nghiệp</span></label>
-              </div>
-              <!-- Lớp 11 -->
-              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-1.5 text-xs">
-                <div class="font-bold text-emerald-700 text-sm mb-1.5">Tin học Lớp 11</div>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 11 - Chủ đề A: Hệ điều hành, PM nguồn mở, phần cứng" /><span>Chủ đề A: HĐH, phần cứng</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 11 - Chủ đề C: Lưu trữ & chia sẻ trực tuyến" /><span>Chủ đề C: Lưu trữ trực tuyến</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 11 - Chủ đề F: Cơ sở dữ liệu & SQL" checked /><span>Chủ đề F: CSDL & SQL</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 11 - KHMT: Thuật toán tìm kiếm, sắp xếp" checked /><span>KHMT: Tìm kiếm, sắp xếp</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 11 - THUD: Thực hành tạo lập & khai thác CSDL" checked /><span>THUD: Thực hành CSDL</span></label>
-              </div>
-              <!-- Lớp 12 -->
-              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-1.5 text-xs">
-                <div class="font-bold text-purple-700 text-sm mb-1.5">Tin học Lớp 12</div>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 12 - Chủ đề A: Trí tuệ nhân tạo (AI)" checked /><span>Chủ đề A: Trí tuệ nhân tạo (AI)</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 12 - Chủ đề B: Mạng máy tính, giao thức, chia sẻ LAN" checked /><span>Chủ đề B: Mạng & chia sẻ LAN</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 12 - Chủ đề D: Tính nhân văn thế giới ảo" /><span>Chủ đề D: Văn hóa & nhân văn</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 12 - Chủ đề F: HTML & CSS (Bài 7, 8, 9, biểu mẫu, CSS)" checked /><span>Chủ đề F: HTML & CSS</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 12 - Chủ đề G: Hướng nghiệp Dịch vụ & Quản trị" /><span>Chủ đề G: Hướng nghiệp CNTT</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 12 - KHMT: Học máy & Khoa học dữ liệu" checked /><span>KHMT: Học máy & KHDL</span></label>
-                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="topic-cb mt-0.5 rounded" value="Lớp 12 - THUD: Phần mềm tạo trang web" checked /><span>THUD: Phần mềm tạo web</span></label>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Yêu cầu bổ sung cho AI (Tùy chọn)</label>
-            <input id="gen-extra-prompt" type="text" placeholder="VD: Tập trung vào Bài 7, 8, 9 HTML bảng & danh sách, tăng mức độ vận dụng..."
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-        </div>
-
-        <!-- Right: Action Box -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between space-y-4">
-          <div class="space-y-3">
-            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-robot text-indigo-600"></i> Điều khiển Sinh đề AI
-            </h3>
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-              <div class="flex justify-between"><span class="text-slate-500">Gemini API Key:</span><span id="api-status-badge" class="font-bold text-amber-600">Chưa cấu hình</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Cơ chế Model:</span><span class="font-bold text-emerald-600">Auto-Fallback (5 model)</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Lưu trữ Kho đề:</span><span id="storage-status-badge" class="font-bold text-slate-700">Cục bộ</span></div>
-            </div>
-
-            <!-- Live Fallback Log -->
-            <div id="ai-fallback-log" class="hidden p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-[11px] space-y-1 max-h-36 overflow-y-auto"></div>
-          </div>
-
-          <div class="space-y-2.5">
-            <button id="btn-generate-ai" onclick="generateExamWithAI()"
-              class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>Sinh đề thi mới bằng Gemini AI</span>
-            </button>
-            <button onclick="saveCurrentExamToBank()"
-              class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-sm transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Lưu đề hiện tại vào Kho đề
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ===== EXPORT TOOLBAR & EXAM PREVIEW ===== -->
-      <div id="preview-anchor" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div class="flex items-center gap-3">
-            <div class="bg-blue-700 text-white rounded-xl px-4 py-2 text-center shadow-sm">
-              <div class="text-[10px] uppercase font-bold opacity-90">MÃ ĐỀ</div>
-              <div id="preview-exam-code" class="text-xl font-extrabold tracking-widest">0501</div>
+          <!-- Orientation for AI -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Định hướng Phần II</label>
+              <select id="ai-orientation" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                <option value="ict">Tin học ứng dụng (ICT - 4 câu)</option>
+                <option value="cs">Khoa học máy tính (CS - 4 câu)</option>
+                <option value="both" selected>Đủ cả 2 định hướng (6 câu: Chung + CS + ICT)</option>
+              </select>
             </div>
             <div>
-              <h3 id="preview-exam-title" class="text-base sm:text-lg font-extrabold text-slate-900">ĐỀ THI TỐT NGHIỆP THPT MÔN TIN HỌC</h3>
-              <p id="preview-exam-meta" class="text-xs text-slate-500">Thời gian: 50 phút • 24 câu Phần I + 6 câu Phần II</p>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Yêu cầu bổ sung (Tùy chọn)</label>
+              <input id="ai-extra-prompt" type="text" placeholder="VD: Tập trung vào HTML biểu mẫu, tăng câu vận dụng..."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto">
-            <button onclick="exportWordStandard()" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-              <i class="fa-solid fa-file-word"></i> Xuất Đề chuẩn Bộ GD&ĐT
-            </button>
-            <button onclick="exportWordCompactKey()" class="px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-              <i class="fa-solid fa-print"></i> Xuất Đáp án (Tiết kiệm giấy)
-            </button>
-            <button onclick="exportWordAzota()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-              <i class="fa-solid fa-check-double"></i> Xuất Đề chuẩn Azota
-            </button>
-            <button onclick="copyStudentExamLink(currentExam)" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-              <i class="fa-solid fa-link"></i> Copy Link Thi Online
-            </button>
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer select-none">
-              <input id="toggle-show-answers" type="checkbox" checked onchange="renderExamPreview()" class="rounded text-blue-600" />
-              Hiện đáp án
-            </label>
+          <!-- Topic Checkboxes (Mode 2) -->
+          <div id="ai-topic-panel" class="hidden space-y-3 pt-1">
+            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <span class="text-xs sm:text-sm font-bold text-slate-700"><i class="fa-solid fa-book-open text-blue-600 mr-1.5"></i>Chọn Chủ đề / Bài học SGK (GDPT 2018):</span>
+              <div class="flex gap-2 text-xs">
+                <button type="button" onclick="selectAllAiTopics(true)" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 font-semibold">Chọn tất cả</button>
+                <button type="button" onclick="selectAllAiTopics(false)" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-semibold">Bỏ chọn</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-1.5">
+                <div class="font-bold text-blue-700 text-sm mb-1">Tin học Lớp 10</div>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 10 - Chủ đề A: Thông tin, dữ liệu, đơn vị lưu trữ" checked /><span>Chủ đề A: Máy tính & dữ liệu</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 10 - Chủ đề B: Mạng máy tính & Internet, an toàn mạng" /><span>Chủ đề B: Mạng & Internet</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 10 - Chủ đề D: Đạo đức, pháp luật, bản quyền số" /><span>Chủ đề D: Đạo đức, pháp luật</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 10 - Chủ đề F: Lập trình Python/C++ cơ bản, vòng lặp, danh sách, hàm" checked /><span>Chủ đề F: Lập trình Python/C++</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 10 - Chủ đề G: Hướng nghiệp ngành Tin học" /><span>Chủ đề G: Hướng nghiệp</span></label>
+              </div>
+              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-1.5">
+                <div class="font-bold text-emerald-700 text-sm mb-1">Tin học Lớp 11</div>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 11 - Chủ đề A: Hệ điều hành, phần mềm nguồn mở, phần cứng" /><span>Chủ đề A: HĐH & phần cứng</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 11 - Chủ đề C: Lưu trữ & chia sẻ dữ liệu trực tuyến" /><span>Chủ đề C: Lưu trữ trực tuyến</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 11 - Chủ đề F: Cơ sở dữ liệu quan hệ, khóa chính, khóa ngoại, SQL" checked /><span>Chủ đề F: CSDL & SQL</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 11 - KHMT: Thuật toán tìm kiếm, sắp xếp, độ phức tạp" checked /><span>KHMT: Tìm kiếm, sắp xếp</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 11 - THUD: Tạo lập bảng, biểu mẫu, truy vấn CSDL" checked /><span>THUD: Thực hành CSDL</span></label>
+              </div>
+              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/50 space-y-1.5">
+                <div class="font-bold text-purple-700 text-sm mb-1">Tin học Lớp 12</div>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 12 - Chủ đề A: Trí tuệ nhân tạo (AI), AI tạo sinh, rủi ro AI" checked /><span>Chủ đề A: Trí tuệ nhân tạo (AI)</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 12 - Chủ đề B: Thiết bị mạng (Switch, Router, AP), giao thức, chia sẻ LAN" checked /><span>Chủ đề B: Mạng & chia sẻ LAN</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 12 - Chủ đề D: Gìn giữ tính nhân văn trong thế giới ảo" /><span>Chủ đề D: Văn hóa & nhân văn</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 12 - Chủ đề F: HTML (danh sách, bảng, biểu mẫu, liên kết) & CSS (bộ chọn, box model)" checked /><span>Chủ đề F: HTML & CSS</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 12 - Chủ đề G: Nhóm nghề Dịch vụ & Quản trị CNTT" /><span>Chủ đề G: Hướng nghiệp CNTT</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 12 - KHMT: Học máy có giám sát/không giám sát, Khoa học dữ liệu" checked /><span>KHMT: Học máy & KHDL</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ai-topic-cb mt-0.5 rounded" value="Lớp 12 - THUD: Phần mềm tạo trang web, đa phương tiện, xuất bản web" checked /><span>THUD: Phần mềm tạo web</span></label>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Exam Paper Preview -->
-        <div id="exam-preview-container" class="exam-paper-font space-y-5 text-slate-900">
-          <!-- Rendered by JS -->
+        <!-- Right: AI Execution & Live Log -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-robot text-blue-600"></i> Tiến trình Sinh đề Gemini AI
+            </h3>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+              <div class="flex justify-between"><span class="text-slate-500">Gemini API Key:</span><span id="ai-key-status" class="font-bold text-amber-600">Chưa cấu hình</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Cơ chế Model:</span><span class="font-bold text-emerald-600">Quét ListModels + Fallback</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Chống cắt JSON:</span><span class="font-bold text-blue-600">2 lượt gọi độc lập</span></div>
+            </div>
+
+            <!-- Progress bar -->
+            <div id="ai-progress-wrap" class="hidden space-y-1">
+              <div class="flex justify-between text-xs font-bold text-blue-700">
+                <span id="ai-progress-label">Đang chuẩn bị...</span>
+                <span id="ai-progress-pct">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="ai-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width:0%"></div>
+              </div>
+            </div>
+
+            <!-- Live Console Log -->
+            <div id="ai-console-log" class="p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-[11px] space-y-1 h-44 overflow-y-auto">
+              <div>&gt; Sẵn sàng. Nhấn nút bên dưới để quét model & sinh đề tự động.</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button id="btn-run-ai-gen" onclick="generateExamWithGemini2Turns()"
+              class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Sinh Đề Thi Mới Bằng Gemini AI
+            </button>
+            <button onclick="switchTab('settings')" class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              <i class="fa-solid fa-key mr-1"></i> Cấu hình / Kiểm tra API Key
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         TAB 2: KHO ĐỀ (FIREBASE + WORD UPLOAD + GEMINI)
+         TAB 3: 3. KHO ĐỀ & XUẤT WORD
          ========================================================= -->
     <section id="tab-bank" class="tab-section hidden space-y-6">
-      <!-- Upload Word (.docx) Card -->
+      <!-- Export Word 3 Modes Card -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-file-arrow-up text-blue-600"></i> Tải lên đề từ file Word (.docx) vào Kho đề
+              <i class="fa-solid fa-file-word text-blue-600"></i> Xuất File Word (.doc) cho Đề Hiện Tại (Mã <span id="export-current-code" class="text-blue-600">0501</span>)
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Đọc trực tiếp nội dung file Word bằng Mammoth.js, hỗ trợ bóc tách tự động hoặc dùng Gemini AI bóc tách chuẩn xác.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Hỗ trợ đầy đủ 3 định dạng in ấn & nhập liệu phổ biến nhất cho giáo viên Tin học.</p>
           </div>
-          <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Hỗ trợ .docx</span>
+          <button onclick="saveCurrentExamToBank()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Lưu đề hiện tại vào Kho
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button onclick="exportWordStandard()" class="text-left p-4 rounded-2xl border-2 border-blue-100 bg-blue-50/40 hover:border-blue-500 hover:bg-blue-50 transition space-y-1.5">
+            <div class="font-extrabold text-blue-700 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-file-lines"></i> 1. Xuất Đề chuẩn Bộ GD&ĐT
+            </div>
+            <p class="text-xs text-slate-600">Quốc hiệu 2 cột, tên Sở/Trường, Kỳ thi, khung MÃ ĐỀ viền đen rõ nét bên phải, font Times New Roman 12pt.</p>
+          </button>
+
+          <button onclick="exportWordCompactKey()" class="text-left p-4 rounded-2xl border-2 border-amber-100 bg-amber-50/40 hover:border-amber-500 hover:bg-amber-50 transition space-y-1.5">
+            <div class="font-extrabold text-amber-700 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-scissors"></i> 2. Xuất Đáp án (Tiết kiệm giấy)
+            </div>
+            <p class="text-xs text-slate-600">Lề hẹp, cỡ chữ 10pt, bảng ngang 12 cột cho 24 câu P1 & bảng ngang gọn cho P2, gói gọn trong nửa trang A4.</p>
+          </button>
+
+          <button onclick="exportWordAzota()" class="text-left p-4 rounded-2xl border-2 border-indigo-100 bg-indigo-50/40 hover:border-indigo-500 hover:bg-indigo-50 transition space-y-1.5">
+            <div class="font-extrabold text-indigo-700 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-bolt"></i> 3. Xuất Đề chuẩn Azota
+            </div>
+            <p class="text-xs text-slate-600">Giữ nguyên định dạng gạch chân duy nhất chữ cái đáp án đúng (<u>A.</u>, <u>B.</u>, <u>C.</u>, <u>D.</u>) để tải thẳng lên Azota.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Upload Word (.docx) Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-file-arrow-up text-sky-600"></i> Tải đề từ file Word (.docx) vào Kho Đề
+            </h3>
+            <p class="text-xs text-slate-500">Đọc trực tiếp nội dung file Word bằng Mammoth.js, hỗ trợ bóc tách nhanh hoặc dùng Gemini AI bóc tách sang JSON chuẩn.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold">Hỗ trợ .docx</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
@@ -361,8 +471,8 @@
             <input id="word-exam-code" type="text" value="0502" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
           </div>
           <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Tên đề thi</label>
-            <input id="word-exam-title" type="text" value="ĐỀ THI THỬ TỐT NGHIỆP THPT MÔN TIN HỌC" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tên kỳ thi / Đề thi</label>
+            <input id="word-exam-title" type="text" value="KỲ THI THỬ TỐT NGHIỆP THPT NĂM 2025" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Chọn file Word (.docx)</label>
@@ -383,40 +493,52 @@
               </button>
             </div>
           </div>
-          <div id="word-ai-log" class="hidden p-2.5 rounded-xl bg-slate-900 text-emerald-400 font-mono text-[11px]"></div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Xem trước & Chỉnh sửa JSON đề thi trước khi lưu:</label>
-            <textarea id="word-json-preview" rows="8" class="w-full rounded-xl border border-slate-300 p-3 font-mono text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-          </div>
+          <div id="word-ai-log" class="hidden p-2.5 rounded-xl bg-slate-900 text-emerald-400 font-mono text-[11px] max-h-28 overflow-y-auto"></div>
+          <textarea id="word-json-preview" rows="7" class="w-full rounded-xl border border-slate-300 p-3 font-mono text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
       </div>
 
       <!-- Exam Bank List -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-database text-indigo-600"></i> Danh sách Kho đề
-          </h2>
-          <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-database text-indigo-600"></i> Kho Đề Thi (<span id="bank-count-badge">0</span>)
+          </h3>
+          <div class="flex flex-wrap items-center gap-1.5">
             <button onclick="setBankFilter('all')" data-filter="all" class="bank-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white">Tất cả</button>
-            <button onclick="setBankFilter('gemini')" data-filter="gemini" class="bank-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Đề sinh từ Gemini AI</button>
-            <button onclick="setBankFilter('word')" data-filter="word" class="bank-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Đề tải lên từ Word (.docx)</button>
+            <button onclick="setBankFilter('gemini')" data-filter="gemini" class="bank-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Đề Gemini AI</button>
+            <button onclick="setBankFilter('random')" data-filter="random" class="bank-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Đề Ngẫu nhiên</button>
+            <button onclick="setBankFilter('word')" data-filter="word" class="bank-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Đề tải từ Word</button>
             <button onclick="refreshExamBank()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">
               <i class="fa-solid fa-rotate"></i> Đồng bộ
             </button>
           </div>
         </div>
 
-        <div id="exam-bank-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="exam-bank-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
     </section>
 
     <!-- =========================================================
-         TAB 3: THI ONLINE
+         TAB 4: 4. THI ONLINE & NỘP BÀI
          ========================================================= -->
     <section id="tab-exam" class="tab-section hidden space-y-6">
+      <!-- Teacher Share Bar (hidden in student mode) -->
+      <div id="teacher-share-bar" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-share-nodes"></i>
+          </div>
+          <div>
+            <div class="font-bold text-sm text-slate-900">Gửi link phòng thi trực tuyến cho học sinh</div>
+            <div class="text-xs text-slate-500">Học sinh mở link sẽ tự động ẩn các tab giáo viên và vào thẳng giao diện làm bài Mã đề <strong id="share-exam-code" class="text-blue-700">0501</strong>.</div>
+          </div>
+        </div>
+        <button onclick="copyStudentExamLink(currentExam)" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+          <i class="fa-regular fa-copy"></i> Copy Link gửi học sinh
+        </button>
+      </div>
+
       <!-- Screen 1: Student Start -->
       <div id="exam-start-screen" class="max-w-xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-md p-6 sm:p-8 space-y-6">
         <div class="text-center space-y-2">
@@ -430,9 +552,9 @@
         <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs sm:text-sm text-blue-900 space-y-1.5">
           <p class="font-bold"><i class="fa-solid fa-circle-info mr-1.5"></i>Quy chế làm bài chuẩn 2025:</p>
           <ul class="list-disc pl-5 space-y-1 text-blue-800">
-            <li><strong>Phần I:</strong> 24 câu trắc nghiệm nhiều lựa chọn (6.0 điểm).</li>
-            <li><strong>Phần II:</strong> 4 câu Đúng/Sai (4.0 điểm) gồm 2 câu Chung + 2 câu Riêng (chỉ chọn <strong>KHMT</strong> hoặc <strong>THUD</strong>).</li>
-            <li>Hệ thống tự động chấm điểm, lưu kết quả và phân tích chủ đề còn yếu sau khi nộp bài.</li>
+            <li><strong>Phần I:</strong> 24 câu trắc nghiệm nhiều lựa chọn (6.0 điểm - mỗi câu 0.25đ).</li>
+            <li><strong>Phần II:</strong> 4 câu Đúng/Sai (4.0 điểm - 1 ý: 0.1đ, 2 ý: 0.25đ, 3 ý: 0.5đ, 4 ý: 1.0đ).</li>
+            <li>Hệ thống tự động chấm điểm, lưu lịch sử và phân tích chủ đề còn yếu sau khi nộp bài.</li>
           </ul>
         </div>
 
@@ -449,14 +571,9 @@
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-3">
-          <button onclick="startOnlineExam()" class="flex-1 py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-play"></i> Bắt đầu làm bài
-          </button>
-          <button id="btn-copy-link-in-exam" onclick="copyStudentExamLink(currentExam)" class="py-3.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-sm transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-share-nodes"></i> Copy link
-          </button>
-        </div>
+        <button onclick="startOnlineExam()" class="w-full py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-play"></i> Bắt đầu làm bài
+        </button>
       </div>
 
       <!-- Screen 2: Active Exam -->
@@ -499,12 +616,12 @@
         </div>
       </div>
 
-      <!-- Screen 3: Result & Analysis -->
+      <!-- Screen 3: Result & Weak Topic Analysis -->
       <div id="exam-result-screen" class="hidden space-y-6"></div>
     </section>
 
     <!-- =========================================================
-         TAB 4: TỔNG HỢP ĐIỂM
+         TAB 5: 5. TỔNG HỢP ĐIỂM
          ========================================================= -->
     <section id="tab-scores" class="tab-section hidden space-y-6">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -526,1869 +643,4 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div class="relative flex-1 max-w-md">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-          <input id="score-filter-input" type="text" oninput="renderScoresTable()" placeholder="Lọc theo Họ tên, Lớp hoặc Mã đề..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="refreshSubmissions()" class="px-3.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-sm font-bold transition flex items-center gap-1.5">
-            <i class="fa-solid fa-rotate"></i> Đồng bộ điểm
-          </button>
-          <button onclick="exportScoresCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-2">
-            <i class="fa-solid fa-file-excel"></i> Xuất Excel (.csv)
-          </button>
-          <button onclick="confirmClearLocalScores()" class="px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-sm font-bold transition flex items-center gap-1.5">
-            <i class="fa-solid fa-trash-can"></i> Xóa bộ nhớ cục bộ
-          </button>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600 font-bold">
-                <th class="py-3.5 px-4">Họ tên</th>
-                <th class="py-3.5 px-3">Lớp</th>
-                <th class="py-3.5 px-3">Mã đề</th>
-                <th class="py-3.5 px-3">Nhánh</th>
-                <th class="py-3.5 px-3 text-center">P1</th>
-                <th class="py-3.5 px-3 text-center">P2</th>
-                <th class="py-3.5 px-3 text-center">Tổng</th>
-                <th class="py-3.5 px-4">Chủ đề cần cải thiện</th>
-                <th class="py-3.5 px-3">Ngày giờ</th>
-                <th class="py-3.5 px-3 text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="scores-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         TAB 5: CÀI ĐẶT (GEMINI API & FIREBASE FIRESTORE)
-         ========================================================= -->
-    <section id="tab-settings" class="tab-section hidden space-y-6 max-w-4xl mx-auto">
-      <!-- Gemini API -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-        <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-          <i class="fa-solid fa-key text-blue-600"></i> Cấu hình Gemini API
-        </h2>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1.5">Gemini API Key</label>
-          <input id="setting-api-key" type="password" placeholder="AIzaSy..."
-            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <p class="text-xs text-slate-500 mt-1.5">Hệ thống tự động dò lần lượt các model: <code>gemini-2.5-flash → gemini-2.0-flash → gemini-2.5-pro → gemini-1.5-flash → gemini-1.5-pro</code> nếu gặp lỗi.</p>
-        </div>
-      </div>
-
-      <!-- Firebase Firestore Config -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-fire text-amber-500"></i> Kết nối Firebase Firestore (Kho đề & Thu điểm Cloud)
-          </h2>
-          <span id="firebase-settings-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Đang dùng bộ nhớ cục bộ</span>
-        </div>
-        <p class="text-sm text-slate-600">
-          Dán đối tượng JSON <code>firebaseConfig</code> từ Firebase Console vào bên dưới để đồng bộ <strong>Kho đề (exams)</strong> và <strong>Bảng điểm học sinh (submissions)</strong>. Khi đã kết nối, Link gửi học sinh sẽ cực ngắn dạng <code>?examId=...</code>.
-        </p>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1.5">Firebase Config (JSON)</label>
-          <textarea id="setting-firebase-config" rows="7" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-app.firebaseapp.com",
-  "projectId": "your-app",
-  "storageBucket": "your-app.appspot.com",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}' class="w-full rounded-xl border border-slate-300 p-3.5 font-mono text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
-            <i class="fa-solid fa-floppy-disk"></i> Lưu cấu hình
-          </button>
-          <button onclick="testFirebaseConnection()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
-            <i class="fa-solid fa-plug-circle-check"></i> Kiểm tra kết nối Firebase
-          </button>
-          <button onclick="disconnectFirebase()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
-            Ngắt kết nối Cloud
-          </button>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
-    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
-      TinHoc2025 AI • Hệ thống Ra đề, Kho đề & Thi Online Tốt nghiệp THPT Môn Tin học (Chuẩn 2025).
-    </div>
-  </footer>
-
-  <!-- ==================== TOAST & MODAL ==================== -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
-
-  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 id="modal-title" class="font-bold text-lg text-slate-900">Thông báo</h3>
-        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <div id="modal-body" class="p-5 overflow-y-auto text-sm text-slate-700 space-y-3"></div>
-      <div id="modal-footer" class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end gap-2"></div>
-    </div>
-  </div>
-
-  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
-  <script>
-    /* =========================================================================
-       1. BUILT-IN OFFICIAL SAMPLE EXAM 0501
-       ========================================================================= */
-    const SAMPLE_EXAM_0501 = {
-      id: "sample_0501",
-      code: "0501",
-      title: "ĐỀ THI TỐT NGHIỆP TRUNG HỌC PHỔ THÔNG MÔN TIN HỌC",
-      sourceType: "sample",
-      duration: 50,
-      createdAt: "2025-05-01T08:00:00.000Z",
-      part1: [
-        {
-          id: 1, topic: "Lập trình Python/C++", grade: 10,
-          question: "Lựa chọn ngôn ngữ lập trình Python hoặc C++ để tìm hiểu đoạn chương trình sau:",
-          codeTable: {
-            python: "L = [2, 5, 4]\nk, n, T = 1, 3, 0\nfor i in range(0, n):\n    for j in range(0, i + 1):\n        T = T + k * L[j]\n    k = -1 * k",
-            cpp: "int k = 1, n = 3, T = 0, L[] = {2, 5, 4};\nfor (int i = 0; i < n; i++) {\n    for (int j = 0; j < i + 1; j++) {\n        T = T + k * L[j];\n    }\n    k = -1 * k;\n}"
-          },
-          questionAfter: "Sau khi thực hiện đoạn chương trình trên, biến T có giá trị nào sau đây?",
-          options: { A: "6.", B: "-5.", C: "2.", D: "-11." },
-          answer: "A",
-          explanation: "i=0 (k=1): T=2. i=1 (k=-1): T=2-2-5=-5. i=2 (k=1): T=-5+2+5+4=6."
-        },
-        {
-          id: 2, topic: "Máy tính & Dữ liệu", grade: 10,
-          question: "Phương án nào sau đây liệt kê đơn vị đo dung lượng bộ nhớ theo thứ tự giảm dần?",
-          options: { A: "Terabyte, Kilobyte, Megabyte.", B: "Megabyte, Kilobyte, Terabyte.", C: "Terabyte, Megabyte, Kilobyte.", D: "Megabyte, Terabyte, Kilobyte." },
-          answer: "C", explanation: "Thứ tự giảm dần: Terabyte (TB) > Megabyte (MB) > Kilobyte (KB)."
-        },
-        {
-          id: 3, topic: "Đạo đức & Văn hóa số", grade: 12,
-          question: "Phương án nào sau đây chỉ ra ưu điểm của giao tiếp trên không gian mạng?",
-          options: { A: "Luôn quan sát được thái độ của người nói.", B: "Tạo cơ hội mở rộng các mối quan hệ xã hội.", C: "Không phụ thuộc vào thiết bị công nghệ.", D: "Đảm bảo tin cậy và bảo mật thông tin tuyệt đối." },
-          answer: "B", explanation: "Giao tiếp trên không gian mạng giúp kết nối không giới hạn địa lý, mở rộng quan hệ xã hội."
-        },
-        {
-          id: 4, topic: "HTML & CSS", grade: 12,
-          question: "Cặp thẻ HTML nào sau đây được dùng để tạo các mục của danh sách?",
-          options: { A: "<ul> </ul>", B: "<td> </td>", C: "<li> </li>", D: "<ol> </ol>" },
-          answer: "C", explanation: "Thẻ <li> (list item) dùng để khai báo từng mục bên trong danh sách."
-        },
-        {
-          id: 5, topic: "HTML & CSS", grade: 12,
-          question: "Đoạn mã CSS nào sau đây được áp dụng để định dạng đoạn văn bản theo cỡ chữ 20 pixel với đường viền bao quanh là các dấu chấm liền nhau màu đen?",
-          options: { A: "p {font-size: 20px; border-style: solid;}", B: "p {font-size: 20px; border-style: dotted;}", C: "p {font-size: 20pt; border-style: solid;}", D: "p {font-size: 20pt; border-style: dotted;}" },
-          answer: "B", explanation: "Cỡ chữ 20px là font-size: 20px; viền dấu chấm là border-style: dotted;."
-        },
-        {
-          id: 6, topic: "Đạo đức & Văn hóa số", grade: 12,
-          question: "Cách ứng xử nào sau đây thể hiện tính nhân văn khi thấy một người bạn thường xuyên chia sẻ các thông tin chưa được kiểm chứng lên mạng xã hội?",
-          options: { A: "Nhắn tin riêng phân tích và khuyên nhủ bạn.", B: "Công khai phê phán về hành động của bạn.", C: "Lập nhóm riêng với các bạn khác để bàn luận.", D: "Hủy kết nối với bạn đó trên mạng xã hội." },
-          answer: "A", explanation: "Nhắn tin riêng góp ý giúp bạn nhận ra lỗi sai mà vẫn tôn trọng danh dự của bạn."
-        },
-        {
-          id: 7, topic: "Trí tuệ nhân tạo (AI)", grade: 12,
-          question: "Hệ thống camera thông minh của một bãi gửi xe được trang bị khả năng nhận dạng biển số xe. Chức năng xử lí dữ liệu hình ảnh của camera này thuộc lĩnh vực nào sau đây của Trí tuệ nhân tạo?",
-          options: { A: "Xử lí tiếng nói.", B: "Điều khiển rô-bốt.", C: "Thị giác máy tính.", D: "Xử lí ngôn ngữ tự nhiên." },
-          answer: "C", explanation: "Thị giác máy tính (Computer Vision) giúp phân tích, nhận dạng hình ảnh."
-        },
-        {
-          id: 8, topic: "HTML & CSS", grade: 12,
-          question: "Cho đoạn mã HTML và CSS sau:",
-          codeBlock: "<html><head><style>\n.tieude {color: yellow; font-weight: bold;}\n#tieude {color: red; font-style: italic;}\n</style></head>\n<body><h2 id=\"tieude\" class=\"tieude\">Tin học</h2></body></html>",
-          questionAfter: "Khi thực hiện đoạn mã trên, dòng chữ “Tin học” sẽ được hiển thị trên trình duyệt theo định dạng nào dưới đây?",
-          options: { A: "Màu vàng, in đậm và không nghiêng.", B: "Màu đỏ, in đậm và nghiêng.", C: "Màu đỏ, in nghiêng và không đậm.", D: "Màu vàng, in đậm và nghiêng." },
-          answer: "B", explanation: "Bộ chọn ID (#tieude) ưu tiên hơn Class (.tieude) nên màu đỏ, kết hợp đậm và nghiêng."
-        },
-        {
-          id: 9, topic: "Trí tuệ nhân tạo (AI)", grade: 12,
-          question: "Ứng dụng nào sau đây là một Chatbot có sử dụng Trí tuệ nhân tạo?",
-          options: { A: "Copilot.", B: "Notepad.", C: "Geogebra.", D: "WinRAR." },
-          answer: "A", explanation: "Copilot là trợ lý Chatbot tích hợp AI tạo sinh."
-        },
-        {
-          id: 10, topic: "Lập trình Python/C++", grade: 10,
-          question: "Lựa chọn ngôn ngữ lập trình Python hoặc C++ để tìm hiểu đoạn chương trình sau:",
-          codeTable: {
-            python: "x, a, b = 1, 4, 8\nwhile (a < b):\n    if (x < a): x = x * a\n    else: x = x // a\n    a = a + 1\nprint(x)",
-            cpp: "int x = 1, a = 4, b = 8;\nwhile (a < b) {\n    if (x < a) x = x * a;\n    else x = x / a;\n    a = a + 1;\n}\ncout << x;"
-          },
-          questionAfter: "Sau khi thực hiện đoạn chương trình trên, giá trị nào sau đây được hiển thị trên màn hình?",
-          options: { A: "4.", B: "21.", C: "3.", D: "20." },
-          answer: "B", explanation: "a=4: x=4; a=5: x=20; a=6: x=3; a=7: x=21 -> in 21."
-        },
-        {
-          id: 11, topic: "Mạng máy tính", grade: 12,
-          question: "Phát biểu nào sau đây nêu đúng chức năng chính của Switch?",
-          options: { A: "Phân giải tên miền thành địa chỉ IP dưới dạng nhị phân.", B: "Định danh các máy tính có trong mạng thông qua địa chỉ IPv4.", C: "Định tuyến cho gói dữ liệu khi truyền đi giữa các mạng.", D: "Chuyển dữ liệu đến đúng thiết bị nhận thông qua địa chỉ MAC." },
-          answer: "D", explanation: "Switch chuyển tiếp khung dữ liệu đến đúng thiết bị dựa trên địa chỉ MAC."
-        },
-        {
-          id: 12, topic: "Cơ sở dữ liệu", grade: 11,
-          question: "Thành phần nào sau đây thuộc hệ cơ sở dữ liệu?",
-          options: { A: "Không gian lưu trữ đám mây.", B: "Hệ quản trị cơ sở dữ liệu.", C: "Máy chủ dữ liệu của tổ chức.", D: "Tập hợp các trang tính." },
-          answer: "B", explanation: "Hệ CSDL gồm CSDL, Hệ quản trị CSDL (DBMS) và Phần mềm ứng dụng."
-        },
-        {
-          id: 13, topic: "HTML & CSS", grade: 12,
-          question: "Một học sinh đã tạo siêu liên kết sau trong một trang web: <a href=\"#binhluan\">Bình luận</a>. Cần thực hiện đoạn mã HTML nào sau đây để khi nhấn vào liên kết này người dùng được điều hướng đến vùng nhập dữ liệu có 10 dòng 8 cột trong cùng trang web trên?",
-          options: { A: "<textarea name=\"binhluan\" rows=\"10\" cols=\"8\"></textarea>", B: "<textarea id=\"binhluan\" rows=\"8\" cols=\"10\"></textarea>", C: "<textarea name=\"binhluan\" rows=\"8\" cols=\"10\"></textarea>", D: "<textarea id=\"binhluan\" rows=\"10\" cols=\"8\"></textarea>" },
-          answer: "D", explanation: "Liên kết nội bộ trỏ tới id=\"binhluan\", với rows=\"10\" và cols=\"8\"."
-        },
-        {
-          id: 14, topic: "Mạng máy tính", grade: 12,
-          question: "Việc chia sẻ một thư mục trên máy tính với quyền sửa cho một hoặc một nhóm người dùng trên các máy tính khác trong cùng mạng LAN có các thao tác sau:\n(1) Tìm và chọn thư mục cần chia sẻ trên máy tính.\n(2) Thiết lập quyền sửa cho người dùng.\n(3) Chọn tên một hoặc nhóm người dùng cần được chia sẻ.\n(4) Mở ứng dụng quản lí tệp.\nPhương án nào sau đây nêu đúng thứ tự thực hiện các thao tác trên?",
-          options: { A: "(4), (1), (3), (2).", B: "(4), (3), (1), (2).", C: "(1), (4), (2), (3).", D: "(1), (3), (2), (4)." },
-          answer: "A", explanation: "Thứ tự đúng: Mở quản lí tệp (4) -> Chọn thư mục (1) -> Chọn người dùng (3) -> Cấp quyền sửa (2)."
-        },
-        {
-          id: 15, topic: "Trí tuệ nhân tạo (AI)", grade: 12,
-          question: "Nhận định nào sau đây phản ánh đúng một rủi ro về an toàn thông tin do ảnh hưởng của Trí tuệ nhân tạo?",
-          options: { A: "Trí tuệ nhân tạo có thể bị lợi dụng để tạo ra các nội dung giả mạo.", B: "Trí tuệ nhân tạo khiến cho tốc độ truyền dữ liệu qua Internet bị chậm lại.", C: "Dung lượng bộ nhớ trên các thiết bị lưu trữ của người dùng giảm đáng kể.", D: "Chi phí đầu tư hạ tầng mạng Internet tăng cao do yêu cầu xử lí dữ liệu lớn." },
-          answer: "A", explanation: "AI có thể bị lợi dụng tạo Deepfake, tin giả gây mất an toàn thông tin."
-        },
-        {
-          id: 16, topic: "Lập trình Python/C++", grade: 10,
-          question: "Lựa chọn ngôn ngữ lập trình Python hoặc C++ để tìm hiểu đoạn chương trình sau:",
-          codeTable: {
-            python: "n = 1\nwhile n % a != 0 and n % b != 0:\n    n = n + 1",
-            cpp: "int n = 1;\nwhile (n % a != 0 && n % b != 0)\n    n = n + 1;"
-          },
-          questionAfter: "Giả sử a và b là hai số nguyên dương khác nhau, sau khi thực hiện đoạn chương trình trên, n là số nguyên dương thỏa mãn tính chất nào sau đây?",
-          options: { A: "Nhỏ nhất và chia hết cho a hoặc b.", B: "Nhỏ nhất và chia hết cho cả a và b.", C: "Lớn nhất và là ước số của a hoặc b.", D: "Lớn nhất và là ước số của cả a và b." },
-          answer: "A", explanation: "Vòng lặp dừng ngay khi n chia hết cho a HOẶC n chia hết cho b."
-        },
-        {
-          id: 17, topic: "Trí tuệ nhân tạo (AI)", grade: 12,
-          question: "Nhiệm vụ nào sau đây thể hiện đặc trưng tạo nội dung mới của Trí tuệ nhân tạo tạo sinh?",
-          options: { A: "Chẩn đoán bệnh dựa trên việc phân loại hình ảnh chụp X-quang.", B: "Tạo ra đoạn mã chương trình từ mô tả yêu cầu bằng ngôn ngữ tự nhiên.", C: "Nhận diện và đếm số lượng phương tiện giao thông trong một bức ảnh.", D: "Dự báo lượng mưa dựa trên dữ liệu khí tượng của mười năm trước đó." },
-          answer: "B", explanation: "AI tạo sinh có khả năng tạo ra mã nguồn, văn bản, hình ảnh mới từ mô tả."
-        },
-        {
-          id: 18, topic: "HTML & CSS", grade: 12,
-          question: "Cho đoạn mã HTML và CSS sau:",
-          codeBlock: "<style> p {font-size: 25px; padding: 30px; margin: 20px;} </style>\n<body> <p>Chúc em thi tốt!</p> </body>",
-          questionAfter: "Đoạn mã trên định dạng dòng chữ “Chúc em thi tốt!” với các thuộc tính cỡ chữ, vùng lề, vùng đệm tương ứng với các giá trị nào sau đây?",
-          options: { A: "30px, 20px, 25px.", B: "25px, 20px, 30px.", C: "20px, 30px, 25px.", D: "25px, 30px, 20px." },
-          answer: "B", explanation: "Cỡ chữ 25px, vùng lề (margin) 20px, vùng đệm (padding) 30px."
-        },
-        {
-          id: 19, topic: "Cơ sở dữ liệu", grade: 11,
-          question: "Bảng dữ liệu các bộ phim được công chiếu tại một rạp chiếu phim có các cột sau: Mã phim, Tên phim, Loại phim, Thời lượng, Ngày khởi chiếu, Giá vé. Cần thực hiện khai thác dữ liệu từ bảng này trong trường hợp nào sau đây?",
-          options: { A: "Đưa ra tên các bộ phim được chiếu từ ngày 20/11/2025.", B: "Xóa khỏi bảng các bộ phim có thời lượng ít hơn 60 phút.", C: "Điều chỉnh lại giá vé của các bộ phim khoa học viễn tưởng.", D: "Bổ sung thêm các bộ phim được phát hành mới nhất." },
-          answer: "A", explanation: "Truy vấn đưa ra danh sách phim là khai thác dữ liệu."
-        },
-        {
-          id: 20, topic: "Đạo đức & Văn hóa số", grade: 12,
-          question: "Trong một buổi học trực tuyến, một bạn liên tục ngắt lời cô giáo để đặt câu hỏi. Bạn lớp trưởng nên xử lí tình huống này theo cách nào sau đây để đảm bảo mọi người trong lớp đều được tôn trọng?",
-          options: { A: "Nhắn tin kêu gọi các thành viên khác phê phán hành động đó.", B: "Bật micro và phê bình bạn đó vì đã liên tục ngắt lời cô giáo.", C: "Nhắn tin riêng giải thích và khuyên bạn không nên ngắt lời cô giáo.", D: "Khuyến khích bạn đó tiếp tục phát biểu để thể hiện tư duy phản biện." },
-          answer: "C", explanation: "Nhắn tin riêng nhắc nhở lịch sự thể hiện sự tôn trọng với cả cô giáo và bạn học."
-        },
-        {
-          id: 21, topic: "Hướng nghiệp CNTT", grade: 12,
-          question: "Kiến thức về chủ đề nào sau đây không nằm trong yêu cầu đối với người làm nghề lập trình?",
-          options: { A: "Phần mềm thiết kế đồ họa.", B: "Cấu trúc dữ liệu và giải thuật.", C: "Ngôn ngữ truy vấn SQL.", D: "Ngôn ngữ lập trình bậc cao." },
-          answer: "A", explanation: "Phần mềm thiết kế đồ họa không phải yêu cầu bắt buộc của lập trình viên."
-        },
-        {
-          id: 22, topic: "Hướng nghiệp CNTT", grade: 12,
-          question: "Người quản trị cơ sở dữ liệu cần thực hiện được công việc nào sau đây?",
-          options: { A: "Phát triển phần mềm ứng dụng cơ sở dữ liệu.", B: "Đảm bảo an toàn và bảo mật mạng máy tính.", C: "Cài đặt, cập nhật hệ quản trị cơ sở dữ liệu.", D: "Kiểm thử và đảm bảo chất lượng phần mềm." },
-          answer: "C", explanation: "Người quản trị CSDL chịu trách nhiệm cài đặt, cập nhật, sao lưu và phân quyền DBMS."
-        },
-        {
-          id: 23, topic: "Hướng nghiệp CNTT", grade: 12,
-          question: "Phương án nào sau đây nêu đúng một công việc chính của người làm nghề quản trị mạng máy tính?",
-          options: { A: "Kiểm tra và tháo lắp linh kiện phần cứng.", B: "Khắc phục lỗi và sửa chữa máy tính.", C: "Quản lí và duy trì hệ thống thông tin.", D: "Cài đặt và điều chỉnh hiệu năng mạng." },
-          answer: "D", explanation: "Quản trị mạng máy tính thực hiện cài đặt, giám sát và điều chỉnh hiệu năng mạng."
-        },
-        {
-          id: 24, topic: "Hướng nghiệp CNTT", grade: 12,
-          question: "Nghề nào sau đây thuộc nhóm nghề dịch vụ trong ngành Công nghệ thông tin?",
-          options: { A: "Bảo mật hệ thống thông tin.", B: "Sửa chữa và bảo trì máy tính.", C: "Quản trị mạng máy tính.", D: "Quản trị và bảo trì hệ thống." },
-          answer: "B", explanation: "Sửa chữa và bảo trì máy tính thuộc nhóm nghề Dịch vụ."
-        }
-      ],
-      part2: [
-        {
-          id: 1, section: "common", topic: "Mạng máy tính", grade: 12,
-          stem: "Một nhóm sinh viên của trường đại học A được cử đến một xã miền núi để thực hiện các hoạt động thiện nguyện. Xã này đã được trang bị đầy đủ hệ thống cáp quang và hạ tầng kết nối Internet. Trước ngày lên đường, Ban giám hiệu giao cho trưởng nhóm hai nhiệm vụ: (1) gửi báo cáo vào cuối mỗi ngày đến email baocao@dha.edu.vn; (2) ba ngày một lần, đăng bài viết lên website https://dha.edu.vn. Khi tìm hiểu tình huống trên, có những nhận định sau:",
-          items: [
-            { key: "a", text: "https trong địa chỉ website https://dha.edu.vn là giao thức gửi thư điện tử.", answer: false, explanation: "Sai. HTTPS là giao thức truyền tải siêu văn bản bảo mật." },
-            { key: "b", text: "Tên miền website của trường đại học A đóng vai trò là một địa chỉ thay thế cho địa chỉ IP của máy chủ web.", answer: true, explanation: "Đúng. Tên miền dễ nhớ thay thế cho địa chỉ IP." },
-            { key: "c", text: "Trong trường hợp máy chủ web của trường đại học A thay đổi địa chỉ IP, trưởng nhóm vẫn có thể đăng bài viết thành công lên website của trường.", answer: true, explanation: "Đúng. Hệ thống DNS sẽ tự động ánh xạ tên miền sang IP mới." },
-            { key: "d", text: "Trong trường hợp nơi cư trú của nhóm chỉ được trang bị hạ tầng kết nối Internet có dây, nếu trưởng nhóm muốn sử dụng máy tính xách tay qua mạng Wi-Fi thì cần lắp đặt thêm Access Point.", answer: true, explanation: "Đúng. Access Point giúp phát sóng Wi-Fi từ mạng có dây." }
-          ]
-        },
-        {
-          id: 2, section: "common", topic: "HTML & CSS", grade: 12,
-          stem: "Câu lạc bộ Thiết kế đồ họa của một trường trung học phổ thông muốn xây dựng một trang web có biểu mẫu cho học sinh đăng kí tham gia. Biểu mẫu được tạo bởi đoạn mã HTML sau:",
-          codeBlock: "<form action=\"dangki.php\">\n  <h3> Đăng kí thành viên Câu lạc bộ Thiết kế đồ họa </h3>\n  Họ tên: <input type=\"text\" name=\"ten\"> <br>\n  Ban muốn đăng kí:\n  <input type=\"radio\" name=\"optban\" value=\"thietke\"> Ban thiết kế\n  <input type=\"radio\" name=\"optban\" value=\"truyenthong\"> Ban truyền thông <br>\n  <input type=\"submit\" name=\"gui\" value=\"Gửi\">\n</form>",
-          items: [
-            { key: "a", text: "Biểu mẫu trên có sử dụng một ô nhập văn bản chỉ cho phép nhập một dòng.", answer: true, explanation: "Đúng. <input type=\"text\"> nhập văn bản một dòng." },
-            { key: "b", text: "Nhãn của nút lệnh được tạo bởi đoạn mã HTML trên là gui.", answer: false, explanation: "Sai. Nhãn hiển thị là value=\"Gửi\"." },
-            { key: "c", text: "Trong các mục chọn của biểu mẫu trên, chỉ được lựa chọn một mục để đăng kí tham gia vào một ban của câu lạc bộ.", answer: true, explanation: "Đúng. Các nút radio cùng name=\"optban\" chỉ chọn được 1." },
-            { key: "d", text: "Để dòng chữ trong thẻ <h3> hiển thị chữ màu vàng và nền đỏ thì cần khai báo: <style> h3.header{color: yellow; background-color: red;} </style>", answer: false, explanation: "Sai. Thẻ <h3> không có class=\"header\"." }
-          ]
-        },
-        {
-          id: 3, section: "khmt", topic: "Lập trình & Thuật toán (KHMT)", grade: 11,
-          stem: "Cho hàm sau đây được viết bằng ngôn ngữ lập trình Python và C++, trong đó A là một mảng gồm n số nguyên dương:",
-          codeTable: {
-            python: "def F(A, n):\n    j = 0\n    for i in range(n):\n        if A[i] % 2 == 0:\n            if A[j] % 2 != 0:\n                t = A[i]; A[i] = A[j]; A[j] = t\n            j = j + 1\n    return A[0] + A[n - 1]",
-            cpp: "int F(int A[], int n) {\n    int j = 0;\n    for (int i = 0; i < n; i++)\n        if (A[i] % 2 == 0) {\n            if (A[j] % 2 != 0) {\n                int t = A[i]; A[i] = A[j]; A[j] = t;\n            }\n            j = j + 1;\n        }\n    return A[0] + A[n - 1];\n}"
-          },
-          items: [
-            { key: "a", text: "Hàm F có đúng một tham số.", answer: false, explanation: "Sai. Hàm F có 2 tham số là A và n." },
-            { key: "b", text: "Sau khi thực hiện hàm F, mảng A không tồn tại phần tử có giá trị chẵn nào có chỉ số lớn hơn chỉ số của phần tử có giá trị lẻ.", answer: true, explanation: "Đúng. Hàm dồn toàn bộ số chẵn lên đầu mảng." },
-            { key: "c", text: "Nếu nhận vào mảng A = (5, 6, 7, 4, 2, 3, 1) và n = 7, thì hàm F trả về giá trị 7.", answer: true, explanation: "Đúng. Mảng thành [6, 4, 2, 5, 7, 3, 1], A[0]+A[6] = 6+1 = 7." },
-            { key: "d", text: "Với mảng A bất kì, nếu hoán đổi vị trí một số phần tử tạo thành mảng B thì F(A, n) luôn bằng F(B, n).", answer: false, explanation: "Sai. Hoán đổi làm thay đổi A[0] hoặc A[n-1]." }
-          ]
-        },
-        {
-          id: 4, section: "khmt", topic: "Học máy & KHDL (KHMT)", grade: 12,
-          stem: "Khoa Tim mạch của một bệnh viện lưu trữ 20 000 hồ sơ khám bệnh gồm tuổi, giới tính, triệu chứng, xét nghiệm máu, điện tâm đồ và kết luận có/không bệnh tim của bác sĩ để xây dựng hệ thống học máy tự động sàng lọc bệnh tim. Có các nhận định sau:",
-          items: [
-            { key: "a", text: "Bệnh viện nên sử dụng mô hình học máy có giám sát để xây dựng hệ thống này.", answer: true, explanation: "Đúng. Dữ liệu đã có nhãn kết luận của bác sĩ." },
-            { key: "b", text: "Kết luận chẩn đoán của bác sĩ đối với mỗi hồ sơ khám bệnh nêu trên là nhãn của dữ liệu.", answer: true, explanation: "Đúng. Kết luận có/không bệnh tim là nhãn (label)." },
-            { key: "c", text: "Sử dụng toàn bộ 20 000 hồ sơ để huấn luyện mô hình, sau đó dùng một phần tập này để đánh giá mô hình.", answer: false, explanation: "Sai. Phải tách riêng tập train và tập test." },
-            { key: "d", text: "Nếu hệ thống dự đoán có bệnh tim, bác sĩ có thể tiếp tục dùng hệ thống này để xác định loại bệnh tim cụ thể (bệnh van tim, cơ tim...).", answer: false, explanation: "Sai. Mô hình chỉ phân loại nhị phân có/không bệnh tim." }
-          ]
-        },
-        {
-          id: 5, section: "thud", topic: "Cơ sở dữ liệu & SQL (THUD)", grade: 11,
-          stem: "Một công ty vận tải quản lí CSDL gồm 3 bảng:\n• HANH_KHACH(maHK, tenHK)\n• XE(maXe, bienSo, soLuongGhe)\n• VE_XE(maVe, maHK, maXe, soGhe, ngayDi, gioDi, diemDon, diemTra)\nCó một số nhận xét về việc tạo và khai thác CSDL trên:",
-          items: [
-            { key: "a", text: "Để tạo cấu trúc bảng HANH_KHACH, cần thực hiện: Tạo bảng mới; Đặt tên bảng; Tạo và xác định kiểu dữ liệu cho các trường; Thiết lập khóa chính.", answer: true, explanation: "Đúng." },
-            { key: "b", text: "Để đảm bảo tính nhất quán dữ liệu, trước khi nhập dữ liệu cho bảng VE_XE, cần nhập dữ liệu cho bảng HANH_KHACH và XE.", answer: true, explanation: "Đúng. Vì VE_XE chứa khóa ngoại tham chiếu tới 2 bảng kia." },
-            { key: "c", text: "Trong bảng XE, không thể thiết lập bienSo làm khóa chính và tự động tăng.", answer: true, explanation: "Đúng. Biển số xe là chuỗi kí tự nên không thể tự động tăng." },
-            { key: "d", text: "Để lấy tên và số ghế hành khách đi xe biển số “10A-123.45” có điểm trả “Hà Nội”, cần liên kết HANH_KHACH với VE_XE qua maHK; và HANH_KHACH với XE qua maXe.", answer: false, explanation: "Sai. Phải liên kết VE_XE với XE qua maXe." }
-          ]
-        },
-        {
-          id: 6, section: "thud", topic: "Phần mềm tạo trang web (THUD)", grade: 12,
-          stem: "Khoa Mắt của một bệnh viện dùng phần mềm tạo trang web để giới thiệu các gói phẫu thuật mắt, gồm thư viện ảnh/video và biểu mẫu đặt lịch khám trực tuyến. Có một số nhận xét sau:",
-          items: [
-            { key: "a", text: "Để chèn hình ảnh trang thiết bị y tế vào trang web, tệp ảnh bắt buộc phải chuyển sang phần mở rộng .html.", answer: false, explanation: "Sai. Giữ nguyên định dạng ảnh (.jpg, .png...)." },
-            { key: "b", text: "Các phần mềm tạo trang web cung cấp công cụ để thiết kế được biểu mẫu đặt lịch khám với các thông tin đã nêu.", answer: true, explanation: "Đúng." },
-            { key: "c", text: "Sau khi xuất bản, nếu bổ sung thêm các video mới mà không xuất bản lại thì nội dung trang web vẫn không thay đổi.", answer: true, explanation: "Đúng. Phải xuất bản lại (Publish) mới cập nhật." },
-            { key: "d", text: "Để trang web tải nhanh ảnh trên điện thoại, nên dùng phần mềm xử lí ảnh giảm độ phân giải hợp lí trước khi tải lên.", answer: true, explanation: "Đúng." }
-          ]
-        }
-      ]
-    };
-
-    /* =========================================================================
-       2. GLOBAL STATE & STORAGE KEYS
-       ========================================================================= */
-    const GEMINI_MODELS_FALLBACK = [
-      "gemini-2.5-flash",
-      "gemini-2.0-flash",
-      "gemini-2.5-pro",
-      "gemini-1.5-flash",
-      "gemini-1.5-pro"
-    ];
-
-    const STORAGE_KEYS = {
-      API_KEY: "th2025_gemini_key",
-      FIREBASE_CFG: "th2025_firebase_cfg",
-      LOCAL_EXAMS: "th2025_local_exams",
-      LOCAL_SUBMISSIONS: "th2025_local_submissions",
-      CURRENT_EXAM: "th2025_current_exam"
-    };
-
-    let db = null;
-    let isFirebaseConnected = false;
-    let isStudentMode = false;
-
-    let currentExam = JSON.parse(JSON.stringify(SAMPLE_EXAM_0501));
-    let examBankList = [];
-    let bankFilter = "all";
-    let submissionsList = [];
-    let lastRawWordText = "";
-
-    let examState = {
-      active: false,
-      studentName: "",
-      studentClass: "",
-      track: "",
-      answersP1: {},
-      answersP2: {},
-      timeLeft: 3000,
-      timerInterval: null,
-      startTime: null
-    };
-
-    /* =========================================================================
-       3. INITIALIZATION & FIREBASE SETUP
-       ========================================================================= */
-    window.addEventListener("DOMContentLoaded", async () => {
-      loadSettingsUI();
-      initFirebaseFromStorage();
-
-      const handledStudentLink = await checkStudentEntryLink();
-      if (!handledStudentLink) {
-        const saved = localStorage.getItem(STORAGE_KEYS.CURRENT_EXAM);
-        if (saved) {
-          try { currentExam = JSON.parse(saved); } catch (e) {}
-        }
-        syncExamCode(currentExam.code);
-        switchTab("generate");
-        renderExamPreview();
-        await refreshExamBank();
-        await refreshSubmissions();
-      }
-    });
-
-    function initFirebaseFromStorage() {
-      const rawCfg = localStorage.getItem(STORAGE_KEYS.FIREBASE_CFG);
-      if (!rawCfg) {
-        updateCloudStatusUI(false);
-        return false;
-      }
-      try {
-        const cfg = JSON.parse(rawCfg);
-        if (!cfg.apiKey || !cfg.projectId) throw new Error("Thiếu apiKey hoặc projectId");
-        if (firebase.apps.length) {
-          firebase.apps.forEach(a => a.delete().catch(() => {}));
-        }
-        const app = firebase.initializeApp(cfg);
-        db = app.firestore();
-        isFirebaseConnected = true;
-        updateCloudStatusUI(true, cfg.projectId);
-        return true;
-      } catch (err) {
-        console.warn("Firebase init error:", err);
-        db = null;
-        isFirebaseConnected = false;
-        updateCloudStatusUI(false);
-        return false;
-      }
-    }
-
-    function updateCloudStatusUI(connected, projectId = "") {
-      const pill = document.getElementById("cloud-status-pill");
-      const storageBadge = document.getElementById("storage-status-badge");
-      const settingsBadge = document.getElementById("firebase-settings-badge");
-
-      if (connected) {
-        pill.className = "hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
-        pill.innerHTML = `<i class="fa-solid fa-cloud"></i> Firebase Cloud`;
-        if (storageBadge) {
-          storageBadge.textContent = "Firebase Cloud ✓";
-          storageBadge.className = "font-bold text-emerald-600";
-        }
-        if (settingsBadge) {
-          settingsBadge.textContent = `Đã kết nối Firebase (${projectId})`;
-          settingsBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
-        }
-      } else {
-        pill.className = "hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200";
-        pill.innerHTML = `<i class="fa-solid fa-hard-drive"></i> Cục bộ`;
-        if (storageBadge) {
-          storageBadge.textContent = "Bộ nhớ cục bộ";
-          storageBadge.className = "font-bold text-slate-600";
-        }
-        if (settingsBadge) {
-          settingsBadge.textContent = "Đang dùng bộ nhớ cục bộ";
-          settingsBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
-        }
-      }
-    }
-
-    async function checkStudentEntryLink() {
-      const params = new URLSearchParams(window.location.search);
-      const examId = params.get("examId");
-      const hash = window.location.hash;
-
-      if (examId) {
-        if (isFirebaseConnected && db) {
-          try {
-            const docSnap = await db.collection("exams").doc(examId).get();
-            if (docSnap.exists) {
-              currentExam = { id: docSnap.id, ...docSnap.data() };
-              enterStudentMode();
-              return true;
-            }
-          } catch (err) {
-            console.error(err);
-          }
-        }
-        // Fallback: check local exams
-        const localExams = getLocalExams();
-        const found = localExams.find(e => e.id === examId);
-        if (found) {
-          currentExam = found;
-          enterStudentMode();
-          return true;
-        }
-        showToast("Không tìm thấy đề thi theo mã link (kiểm tra lại kết nối Firebase).", "error");
-        return false;
-      }
-
-      if (hash && hash.startsWith("#exam=")) {
-        try {
-          const jsonStr = LZString.decompressFromEncodedURIComponent(hash.substring(6));
-          if (!jsonStr) throw new Error("Invalid link");
-          currentExam = JSON.parse(jsonStr);
-          enterStudentMode();
-          return true;
-        } catch (err) {
-          showToast("Đường dẫn đề thi không hợp lệ!", "error");
-        }
-      }
-      return false;
-    }
-
-    function enterStudentMode() {
-      isStudentMode = true;
-      document.getElementById("teacher-nav").classList.add("hidden");
-      document.getElementById("mobile-menu-btn").classList.add("hidden");
-      document.getElementById("student-mode-badge").classList.remove("hidden");
-      document.getElementById("student-mode-badge").classList.add("flex");
-      document.getElementById("btn-copy-link-in-exam").classList.add("hidden");
-      switchTab("exam");
-      updateExamStartScreen();
-    }
-
-    /* =========================================================================
-       4. NAVIGATION & UI HELPERS
-       ========================================================================= */
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
-      const el = document.getElementById("tab-" + tabName);
-      if (el) el.classList.remove("hidden");
-
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.classList.add("bg-white", "text-blue-700", "shadow-sm");
-          btn.classList.remove("text-slate-600");
-        } else {
-          btn.classList.remove("bg-white", "text-blue-700", "shadow-sm");
-          btn.classList.add("text-slate-600");
-        }
-      });
-
-      if (tabName === "generate") renderExamPreview();
-      if (tabName === "bank") refreshExamBank();
-      if (tabName === "exam" && !examState.active) updateExamStartScreen();
-      if (tabName === "scores") refreshSubmissions();
-    }
-
-    function toggleMobileMenu() {
-      document.getElementById("mobile-nav").classList.toggle("hidden");
-    }
-
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return "";
-      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    function showToast(msg, type = "info") {
-      const c = document.getElementById("toast-container");
-      const styles = {
-        success: "bg-emerald-600 text-white",
-        error: "bg-red-600 text-white",
-        warning: "bg-amber-500 text-white",
-        info: "bg-slate-800 text-white"
-      };
-      const t = document.createElement("div");
-      t.className = `${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 transition-all`;
-      t.innerHTML = `<span>${escapeHtml(msg)}</span>`;
-      c.appendChild(t);
-      setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 300); }, 3500);
-    }
-
-    function openModal(title, bodyHtml, footerHtml = "") {
-      document.getElementById("modal-title").textContent = title;
-      document.getElementById("modal-body").innerHTML = bodyHtml;
-      document.getElementById("modal-footer").innerHTML = footerHtml || `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-sm">Đóng</button>`;
-      const m = document.getElementById("custom-modal");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-    }
-
-    function closeModal() {
-      const m = document.getElementById("custom-modal");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    }
-
-    function copyToClipboard(text, msg = "Đã sao chép!") {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.left = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast(msg, "success");
-      } catch (e) {
-        showToast("Không thể copy tự động.", "error");
-      }
-      document.body.removeChild(ta);
-    }
-
-    /* =========================================================================
-       5. SETTINGS & FIREBASE TEST
-       ========================================================================= */
-    function loadSettingsUI() {
-      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || "";
-      const fbCfg = localStorage.getItem(STORAGE_KEYS.FIREBASE_CFG) || "";
-      document.getElementById("setting-api-key").value = apiKey;
-      document.getElementById("setting-firebase-config").value = fbCfg;
-
-      const badge = document.getElementById("api-status-badge");
-      if (apiKey) {
-        badge.textContent = "Đã cấu hình ✓";
-        badge.className = "font-bold text-emerald-600";
-      } else {
-        badge.textContent = "Chưa cấu hình";
-        badge.className = "font-bold text-amber-600";
-      }
-    }
-
-    function saveSettings() {
-      const apiKey = document.getElementById("setting-api-key").value.trim();
-      const fbRaw = document.getElementById("setting-firebase-config").value.trim();
-
-      localStorage.setItem(STORAGE_KEYS.API_KEY, apiKey);
-      if (fbRaw) {
-        try {
-          JSON.parse(fbRaw);
-          localStorage.setItem(STORAGE_KEYS.FIREBASE_CFG, fbRaw);
-          initFirebaseFromStorage();
-        } catch (e) {
-          showToast("Firebase Config không đúng định dạng JSON!", "error");
-          return;
-        }
-      } else {
-        localStorage.removeItem(STORAGE_KEYS.FIREBASE_CFG);
-        db = null;
-        isFirebaseConnected = false;
-        updateCloudStatusUI(false);
-      }
-      loadSettingsUI();
-      showToast("Đã lưu cấu hình!", "success");
-    }
-
-    async function testFirebaseConnection() {
-      saveSettings();
-      if (!isFirebaseConnected || !db) {
-        showToast("Chưa có cấu hình Firebase hợp lệ.", "warning");
-        return;
-      }
-      try {
-        await db.collection("exams").limit(1).get();
-        showToast("Kết nối Firebase Firestore thành công!", "success");
-      } catch (err) {
-        openModal("Lỗi kết nối Firebase Firestore", `<p class="text-red-600 font-bold">${escapeHtml(err.message)}</p><p class="text-xs text-slate-500 mt-2">Hãy kiểm tra lại Rules của Firestore (cho phép read/write trong chế độ test hoặc đã cấu hình quyền phù hợp).</p>`);
-      }
-    }
-
-    function disconnectFirebase() {
-      localStorage.removeItem(STORAGE_KEYS.FIREBASE_CFG);
-      document.getElementById("setting-firebase-config").value = "";
-      db = null;
-      isFirebaseConnected = false;
-      updateCloudStatusUI(false);
-      showToast("Đã ngắt kết nối Firebase, chuyển sang bộ nhớ cục bộ.", "info");
-    }
-
-    /* =========================================================================
-       6. GEMINI API WITH AUTO-FALLBACK ACROSS 5 MODELS
-       ========================================================================= */
-    async function callGeminiWithFallback(prompt, logElementId) {
-      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || "";
-      if (!apiKey) throw new Error("Vui lòng nhập Gemini API Key trong tab Cài đặt!");
-
-      const logEl = document.getElementById(logElementId);
-      if (logEl) {
-        logEl.classList.remove("hidden");
-        logEl.innerHTML = "";
-      }
-      const addLog = (text) => {
-        if (logEl) {
-          const line = document.createElement("div");
-          line.textContent = `> ${text}`;
-          logEl.appendChild(line);
-          logEl.scrollTop = logEl.scrollHeight;
-        }
-      };
-
-      let lastErr = null;
-      for (let i = 0; i < GEMINI_MODELS_FALLBACK.length; i++) {
-        const model = GEMINI_MODELS_FALLBACK[i];
-        addLog(`Đang thử kết nối model: ${model}...`);
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-            })
-          });
-
-          if (!res.ok) {
-            const errJson = await res.json().catch(() => ({}));
-            const msg = errJson.error?.message || `HTTP ${res.status}`;
-            throw new Error(msg);
-          }
-
-          const data = await res.json();
-          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!rawText) throw new Error("Phản hồi rỗng từ model.");
-
-          // Strip accidental markdown fences if any
-          const cleanJson = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-          const parsed = JSON.parse(cleanJson);
-          addLog(`Thành công với model ${model}!`);
-          return parsed;
-        } catch (err) {
-          lastErr = err;
-          const nextModel = GEMINI_MODELS_FALLBACK[i + 1];
-          if (nextModel) {
-            addLog(`Model ${model} gặp lỗi (${err.message.slice(0, 60)}), đang tự động chuyển sang ${nextModel}...`);
-          } else {
-            addLog(`Model ${model} gặp lỗi (${err.message.slice(0, 60)}). Đã hết model dự phòng.`);
-          }
-        }
-      }
-      throw new Error(`Tất cả 5 model Gemini đều gặp lỗi. Lỗi cuối: ${lastErr?.message || "Không xác định"}`);
-    }
-
-    function syncExamCode(val) {
-      const code = (val || "0501").trim();
-      currentExam.code = code;
-      document.getElementById("gen-exam-code").value = code;
-      document.getElementById("preview-exam-code").textContent = code;
-      localStorage.setItem(STORAGE_KEYS.CURRENT_EXAM, JSON.stringify(currentExam));
-    }
-
-    function randomizeExamCode() {
-      const rand = String(Math.floor(1000 + Math.random() * 9000));
-      syncExamCode(rand);
-      showToast(`Đã đổi Mã đề thành ${rand}`, "info");
-    }
-
-    function toggleGenMode() {
-      const mode = document.querySelector('input[name="genMode"]:checked').value;
-      document.getElementById("topic-selection-panel").classList.toggle("hidden", mode !== "topic");
-    }
-
-    function selectAllTopics(checked) {
-      document.querySelectorAll(".topic-cb").forEach(cb => cb.checked = checked);
-    }
-
-    function loadSampleExam0501() {
-      currentExam = JSON.parse(JSON.stringify(SAMPLE_EXAM_0501));
-      syncExamCode("0501");
-      renderExamPreview();
-      showToast("Đã nạp Đề mẫu chính thức Mã 0501!", "success");
-    }
-
-    async function generateExamWithAI() {
-      const mode = document.querySelector('input[name="genMode"]:checked').value;
-      const code = document.getElementById("gen-exam-code").value.trim() || String(Math.floor(1000 + Math.random() * 9000));
-      const extra = document.getElementById("gen-extra-prompt").value.trim();
-
-      let topicInst = "Tổng hợp đầy đủ kiến thức chuẩn cấu trúc đề thi Tốt nghiệp THPT 2025 môn Tin học.";
-      if (mode === "topic") {
-        const topics = Array.from(document.querySelectorAll(".topic-cb:checked")).map(c => c.value);
-        if (!topics.length) {
-          showToast("Vui lòng chọn ít nhất 1 chủ đề SGK!", "warning");
-          return;
-        }
-        topicInst = `CHỈ ra câu hỏi bám sát các chủ đề SGK Tin học sau:\n- ${topics.join("\n- ")}`;
-      }
-
-      const prompt = `Bạn là chuyên gia khảo thí Bộ GD&ĐT Việt Nam môn Tin học. Hãy biên soạn 1 đề thi Tốt nghiệp THPT môn Tin học chuẩn cấu trúc 2025 (Mã đề: ${code}).
-${topicInst}
-${extra ? "Yêu cầu bổ sung: " + extra : ""}
-
-Cấu trúc bắt buộc:
-- Phần I: Đúng 24 câu trắc nghiệm 4 lựa chọn (A, B, C, D). Nếu có code Python/C++, dùng "codeTable": {"python": "...", "cpp": "..."}. Nếu có HTML/CSS, dùng "codeBlock": "...".
-- Phần II: Đúng 6 câu Đúng/Sai: Câu 1, 2 (section="common"); Câu 3, 4 (section="khmt"); Câu 5, 6 (section="thud"). Mỗi câu 4 ý a,b,c,d với đáp án boolean và giải thích.
-
-Trả về DUY NHẤT JSON hợp lệ theo schema:
-{
-  "code": "${code}",
-  "title": "ĐỀ THI TỐT NGHIỆP TRUNG HỌC PHỔ THÔNG MÔN TIN HỌC",
-  "duration": 50,
-  "part1": [{"id":1,"topic":"...","grade":12,"question":"...","codeBlock":"","codeTable":null,"questionAfter":"","options":{"A":"...","B":"...","C":"...","D":"..."},"answer":"A","explanation":"..."}],
-  "part2": [{"id":1,"section":"common","topic":"...","grade":12,"stem":"...","codeBlock":"","codeTable":null,"items":[{"key":"a","text":"...","answer":true,"explanation":"..."}]}]
-}`;
-
-      const btn = document.getElementById("btn-generate-ai");
-      btn.disabled = true;
-      btn.classList.add("opacity-60");
-
-      try {
-        const parsed = await callGeminiWithFallback(prompt, "ai-fallback-log");
-        if (!parsed.part1 || !parsed.part2) throw new Error("Cấu trúc JSON trả về không đủ Phần I / Phần II.");
-
-        parsed.id = "ai_" + Date.now();
-        parsed.code = code;
-        parsed.sourceType = "gemini";
-        parsed.createdAt = new Date().toISOString();
-
-        currentExam = parsed;
-        syncExamCode(code);
-        renderExamPreview();
-        await saveExamToBank(currentExam);
-        showToast(`Sinh đề Mã ${code} thành công & đã lưu vào Kho đề!`, "success");
-      } catch (err) {
-        openModal("Lỗi sinh đề AI", `<p class="text-red-600 font-semibold">${escapeHtml(err.message)}</p>`);
-      } finally {
-        btn.disabled = false;
-        btn.classList.remove("opacity-60");
-      }
-    }
-
-    /* =========================================================================
-       7. EXAM BANK (FIRESTORE + LOCALSTORAGE + WORD UPLOAD)
-       ========================================================================= */
-    function getLocalExams() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOCAL_EXAMS) || "[]");
-        if (!arr.some(e => e.id === "sample_0501")) arr.unshift(SAMPLE_EXAM_0501);
-        return arr;
-      } catch (e) {
-        return [SAMPLE_EXAM_0501];
-      }
-    }
-
-    function setLocalExams(arr) {
-      localStorage.setItem(STORAGE_KEYS.LOCAL_EXAMS, JSON.stringify(arr));
-    }
-
-    async function saveExamToBank(examObj) {
-      const toSave = JSON.parse(JSON.stringify(examObj));
-      if (!toSave.id) toSave.id = "exam_" + Date.now();
-      if (!toSave.createdAt) toSave.createdAt = new Date().toISOString();
-
-      // Save locally first
-      const locals = getLocalExams().filter(e => e.id !== toSave.id);
-      locals.unshift(toSave);
-      setLocalExams(locals);
-
-      // Sync to Firebase if connected
-      if (isFirebaseConnected && db) {
-        try {
-          await db.collection("exams").doc(toSave.id).set(toSave);
-        } catch (err) {
-          console.error("Firestore save exam error:", err);
-          showToast("Đã lưu cục bộ (lỗi đồng bộ Firebase: " + err.message + ")", "warning");
-        }
-      }
-      await refreshExamBank();
-    }
-
-    async function saveCurrentExamToBank() {
-      await saveExamToBank(currentExam);
-      showToast(`Đã lưu Mã đề ${currentExam.code} vào Kho đề!`, "success");
-    }
-
-    async function refreshExamBank() {
-      let list = getLocalExams();
-      if (isFirebaseConnected && db) {
-        try {
-          const snap = await db.collection("exams").get();
-          const cloudExams = [];
-          snap.forEach(doc => cloudExams.push({ id: doc.id, ...doc.data() }));
-          // Merge cloud + sample_0501
-          const map = new Map();
-          list.forEach(e => map.set(e.id, e));
-          cloudExams.forEach(e => map.set(e.id, e));
-          list = Array.from(map.values());
-        } catch (err) {
-          console.warn("Load cloud exams failed:", err);
-        }
-      }
-      list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-      examBankList = list;
-      renderExamBankGrid();
-    }
-
-    function setBankFilter(f) {
-      bankFilter = f;
-      document.querySelectorAll(".bank-filter-btn").forEach(b => {
-        if (b.dataset.filter === f) {
-          b.className = "bank-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white";
-        } else {
-          b.className = "bank-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700";
-        }
-      });
-      renderExamBankGrid();
-    }
-
-    function renderExamBankGrid() {
-      const grid = document.getElementById("exam-bank-grid");
-      const filtered = examBankList.filter(e => bankFilter === "all" || e.sourceType === bankFilter);
-
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400 text-sm">Chưa có đề thi nào trong mục này.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(e => {
-        const badge = e.sourceType === "gemini"
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700"><i class="fa-solid fa-sparkles mr-1"></i>Gemini AI</span>`
-          : e.sourceType === "word"
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700"><i class="fa-solid fa-file-word mr-1"></i>Tải từ Word</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-star mr-1"></i>Đề mẫu Bộ GD</span>`;
-
-        return `
-          <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 hover:bg-white hover:shadow-md transition flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider">Mã ${escapeHtml(e.code)}</span>
-                ${badge}
-              </div>
-              <h4 class="font-bold text-sm text-slate-900 line-clamp-2">${escapeHtml(e.title)}</h4>
-              <div class="text-xs text-slate-500">
-                ${(e.part1 || []).length} câu P1 • ${(e.part2 || []).length} câu P2 • ${e.createdAt ? new Date(e.createdAt).toLocaleDateString("vi-VN") : ""}
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-200/70">
-              <button onclick="openExamFromBank('${e.id}', 'generate')" class="px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">
-                <i class="fa-solid fa-eye mr-1"></i>Xem & Word
-              </button>
-              <button onclick="copyLinkFromBank('${e.id}')" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
-                <i class="fa-solid fa-link mr-1"></i>Copy Link
-              </button>
-              <button onclick="openExamFromBank('${e.id}', 'exam')" class="px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
-                <i class="fa-solid fa-play mr-1"></i>Thi thử ngay
-              </button>
-              <button onclick="deleteExamFromBank('${e.id}')" class="px-2.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">
-                <i class="fa-solid fa-trash mr-1"></i>Xóa đề
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openExamFromBank(id, targetTab) {
-      const found = examBankList.find(e => e.id === id);
-      if (!found) return;
-      currentExam = JSON.parse(JSON.stringify(found));
-      syncExamCode(currentExam.code);
-      switchTab(targetTab);
-      if (targetTab === "generate") {
-        document.getElementById("preview-anchor")?.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-
-    function copyLinkFromBank(id) {
-      const found = examBankList.find(e => e.id === id);
-      if (found) copyStudentExamLink(found);
-    }
-
-    async function deleteExamFromBank(id) {
-      if (id === "sample_0501") {
-        showToast("Không thể xóa Đề mẫu mặc định 0501.", "warning");
-        return;
-      }
-      const locals = getLocalExams().filter(e => e.id !== id);
-      setLocalExams(locals);
-      if (isFirebaseConnected && db) {
-        try { await db.collection("exams").doc(id).delete(); } catch (e) {}
-      }
-      await refreshExamBank();
-      showToast("Đã xóa đề khỏi Kho đề.", "info");
-    }
-
-    /* ----- WORD (.docx) UPLOAD & PARSING ----- */
-    function handleWordFileSelect(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const result = await mammoth.extractRawText({ arrayBuffer: e.target.result });
-          lastRawWordText = result.value || "";
-          const parsed = basicParseWordText(lastRawWordText);
-          document.getElementById("word-parse-area").classList.remove("hidden");
-          document.getElementById("word-parse-status").textContent = `Đã đọc file "${file.name}" (${parsed.part1.length} câu P1, ${parsed.part2.length} câu P2).`;
-          document.getElementById("word-json-preview").value = JSON.stringify(parsed, null, 2);
-        } catch (err) {
-          showToast("Không thể đọc file Word (.docx): " + err.message, "error");
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function basicParseWordText(rawText) {
-      const code = document.getElementById("word-exam-code").value.trim() || "0502";
-      const title = document.getElementById("word-exam-title").value.trim() || "ĐỀ THI TỐT NGHIỆP THPT MÔN TIN HỌC";
-      const text = rawText.replace(/\r/g, "");
-      const p2Idx = text.search(/PHẦN\s*II/i);
-      const p1Text = p2Idx > -1 ? text.slice(0, p2Idx) : text;
-      const p2Text = p2Idx > -1 ? text.slice(p2Idx) : "";
-
-      const part1 = [];
-      const qBlocks = p1Text.split(/(?=Câu\s+\d+[\.:])/i).filter(b => /^Câu\s+\d+/i.test(b.trim()));
-      qBlocks.forEach((blk, idx) => {
-        const clean = blk.replace(/^Câu\s+\d+[\.:]\s*/i, "").trim();
-        const optMatch = clean.match(/([\s\S]*?)A\.\s*([\s\S]*?)B\.\s*([\s\S]*?)C\.\s*([\s\S]*?)D\.\s*([\s\S]*)/);
-        if (optMatch) {
-          part1.push({
-            id: idx + 1, topic: "Tổng hợp", grade: 12,
-            question: optMatch[1].trim(),
-            options: { A: optMatch[2].trim(), B: optMatch[3].trim(), C: optMatch[4].trim(), D: optMatch[5].trim() },
-            answer: "A", explanation: ""
-          });
-        }
-      });
-
-      const part2 = [];
-      const p2Blocks = p2Text.split(/(?=Câu\s+\d+[\.:])/i).filter(b => /^Câu\s+\d+/i.test(b.trim()));
-      p2Blocks.forEach((blk, idx) => {
-        const id = idx + 1;
-        const section = id <= 2 ? "common" : id <= 4 ? "khmt" : "thud";
-        const clean = blk.replace(/^Câu\s+\d+[\.:]\s*/i, "").trim();
-        const itemMatch = clean.match(/([\s\S]*?)a\)\s*([\s\S]*?)b\)\s*([\s\S]*?)c\)\s*([\s\S]*?)d\)\s*([\s\S]*)/i);
-        if (itemMatch) {
-          part2.push({
-            id, section, topic: "Tổng hợp", grade: 12,
-            stem: itemMatch[1].trim(),
-            items: [
-              { key: "a", text: itemMatch[2].trim(), answer: true, explanation: "" },
-              { key: "b", text: itemMatch[3].trim(), answer: false, explanation: "" },
-              { key: "c", text: itemMatch[4].trim(), answer: true, explanation: "" },
-              { key: "d", text: itemMatch[5].trim(), answer: false, explanation: "" }
-            ]
-          });
-        }
-      });
-
-      return { id: "word_" + Date.now(), code, title, sourceType: "word", duration: 50, createdAt: new Date().toISOString(), part1, part2 };
-    }
-
-    async function parseWordWithGeminiAI() {
-      if (!lastRawWordText.trim()) {
-        showToast("Vui lòng chọn file Word (.docx) trước!", "warning");
-        return;
-      }
-      const code = document.getElementById("word-exam-code").value.trim() || "0502";
-      const title = document.getElementById("word-exam-title").value.trim() || "ĐỀ THI TỐT NGHIỆP THPT MÔN TIN HỌC";
-      const prompt = `Hãy bóc tách văn bản đề thi Tin học THPT sau đây thành JSON chuẩn cấu trúc 2025 (Mã đề: ${code}, Tên: ${title}). Tự động suy luận đáp án đúng nếu trong văn bản chưa đánh dấu rõ.
-Văn bản thô:
-"""
-${lastRawWordText.slice(0, 18000)}
-"""
-Trả về DUY NHẤT JSON:
-{"code":"${code}","title":"${title}","duration":50,"part1":[{"id":1,"topic":"...","grade":12,"question":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"answer":"A","explanation":"..."}],"part2":[{"id":1,"section":"common","topic":"...","grade":12,"stem":"...","items":[{"key":"a","text":"...","answer":true,"explanation":"..."}]}]}`;
-
-      const btn = document.getElementById("btn-ai-parse-word");
-      btn.disabled = true;
-      try {
-        const parsed = await callGeminiWithFallback(prompt, "word-ai-log");
-        parsed.id = "word_" + Date.now();
-        parsed.sourceType = "word";
-        parsed.createdAt = new Date().toISOString();
-        document.getElementById("word-json-preview").value = JSON.stringify(parsed, null, 2);
-        showToast("Gemini AI đã bóc tách đề từ Word thành công!", "success");
-      } catch (err) {
-        showToast("Lỗi bóc tách AI: " + err.message, "error");
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function saveParsedWordToBank() {
-      try {
-        const parsed = JSON.parse(document.getElementById("word-json-preview").value);
-        parsed.code = document.getElementById("word-exam-code").value.trim() || parsed.code;
-        parsed.title = document.getElementById("word-exam-title").value.trim() || parsed.title;
-        parsed.sourceType = "word";
-        if (!parsed.id) parsed.id = "word_" + Date.now();
-        await saveExamToBank(parsed);
-        document.getElementById("word-parse-area").classList.add("hidden");
-        showToast(`Đã lưu đề Word Mã ${parsed.code} vào Kho đề!`, "success");
-      } catch (err) {
-        showToast("JSON không hợp lệ, vui lòng kiểm tra lại!", "error");
-      }
-    }
-
-    /* =========================================================================
-       8. EXAM PREVIEW RENDERING
-       ========================================================================= */
-    function renderCodeHelpers(q) {
-      let html = "";
-      if (q.codeBlock && q.codeBlock.trim()) {
-        html += `<pre class="code-pre my-2"><code>${escapeHtml(q.codeBlock)}</code></pre>`;
-      }
-      if (q.codeTable && (q.codeTable.python || q.codeTable.cpp)) {
-        html += `
-          <div class="overflow-x-auto my-2 rounded-xl border border-slate-200">
-            <table class="code-table">
-              <thead><tr><th class="w-1/2">Python</th><th class="w-1/2">C++</th></tr></thead>
-              <tbody><tr>
-                <td><pre class="whitespace-pre-wrap m-0">${escapeHtml(q.codeTable.python || "")}</pre></td>
-                <td><pre class="whitespace-pre-wrap m-0">${escapeHtml(q.codeTable.cpp || "")}</pre></td>
-              </tr></tbody>
-            </table>
-          </div>`;
-      }
-      if (q.questionAfter && q.questionAfter.trim()) {
-        html += `<p class="mt-1.5 font-medium">${escapeHtml(q.questionAfter)}</p>`;
-      }
-      return html;
-    }
-
-    function renderExamPreview() {
-      const showAns = document.getElementById("toggle-show-answers").checked;
-      document.getElementById("preview-exam-code").textContent = currentExam.code;
-      document.getElementById("preview-exam-title").textContent = currentExam.title || "ĐỀ THI TỐT NGHIỆP THPT MÔN TIN HỌC";
-      document.getElementById("preview-exam-meta").textContent = `Thời gian: ${currentExam.duration || 50} phút • ${(currentExam.part1 || []).length} câu Phần I + ${(currentExam.part2 || []).length} câu Phần II`;
-
-      const container = document.getElementById("exam-preview-container");
-      let html = `
-        <div class="border-b-2 border-slate-300 pb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div>
-            <div class="text-xs font-bold uppercase text-slate-600">BỘ GIÁO DỤC VÀ ĐÀO TẠO • ĐỀ THI CHUẨN 2025</div>
-            <h4 class="text-lg font-bold text-slate-900">${escapeHtml(currentExam.title)}</h4>
-          </div>
-          <div class="border-2 border-slate-900 px-4 py-1 font-bold text-sm">Mã đề: ${escapeHtml(currentExam.code)}</div>
-        </div>
-        <div class="font-bold text-blue-900 bg-blue-50 px-3.5 py-2 rounded-lg">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (${currentExam.part1.length} câu)</div>
-      `;
-
-      currentExam.part1.forEach((q, idx) => {
-        html += `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40 space-y-1.5">
-            <div><strong class="text-blue-800">Câu ${q.id || idx + 1}.</strong> <span class="whitespace-pre-line">${escapeHtml(q.question)}</span></div>
-            ${renderCodeHelpers(q)}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-sm">
-              ${["A", "B", "C", "D"].map(opt => {
-                const isRight = showAns && q.answer === opt;
-                return `<div class="p-2 rounded-lg border ${isRight ? "bg-emerald-50 border-emerald-400 font-bold" : "bg-white border-slate-200"}">
-                  <span class="${isRight ? "underline font-bold" : "font-bold"}">${opt}.</span> ${escapeHtml(q.options?.[opt] || "")}
-                </div>`;
-              }).join("")}
-            </div>
-          </div>
-        `;
-      });
-
-      html += `<div class="font-bold text-indigo-900 bg-indigo-50 px-3.5 py-2 rounded-lg mt-4">PHẦN II. Câu trắc nghiệm đúng sai (${currentExam.part2.length} câu)</div>`;
-      [
-        { key: "common", label: "A. Phần chung dành cho tất cả thí sinh" },
-        { key: "khmt", label: "B1. Phần riêng - Khoa học máy tính (KHMT)" },
-        { key: "thud", label: "B2. Phần riêng - Tin học ứng dụng (THUD)" }
-      ].forEach(sec => {
-        const list = currentExam.part2.filter(q => q.section === sec.key);
-        if (!list.length) return;
-        html += `<div class="font-bold text-sm text-slate-800 pt-1">${sec.label}</div>`;
-        list.forEach(q => {
-          html += `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40 space-y-2">
-              <div><strong class="text-indigo-800">Câu ${q.id}.</strong> <span class="whitespace-pre-line">${escapeHtml(q.stem)}</span></div>
-              ${renderCodeHelpers(q)}
-              <div class="space-y-1 text-sm">
-                ${(q.items || []).map(it => `
-                  <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-slate-200">
-                    <div><strong>${it.key})</strong> ${escapeHtml(it.text)}</div>
-                    ${showAns ? `<span class="shrink-0 px-2 py-0.5 rounded text-xs font-bold ${it.answer ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}">${it.answer ? "Đúng" : "Sai"}</span>` : ""}
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          `;
-        });
-      });
-
-      container.innerHTML = html;
-    }
-
-    /* =========================================================================
-       9. 3 WORD EXPORT MODES (.doc)
-       ========================================================================= */
-    function downloadDocFile(htmlContent, fileName) {
-      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Đã tải xuống ${fileName}`, "success");
-    }
-
-    // 1) Xuất Đề chuẩn Bộ GD&ĐT
-    function exportWordStandard() {
-      let body = `
-        <table style="width:100%; border:none; margin-bottom:6px;">
-          <tr>
-            <td style="width:46%; text-align:center; vertical-align:top; border:none;">
-              <b>BỘ GIÁO DỤC VÀ ĐÀO TẠO</b><br/>
-              <b>ĐỀ THI CHÍNH THỨC</b><br/>
-              <i>(Đề thi có 04 trang)</i>
-            </td>
-            <td style="width:54%; text-align:center; vertical-align:top; border:none;">
-              <b>KỲ THI TỐT NGHIỆP TRUNG HỌC PHỔ THÔNG</b><br/>
-              <b>Môn thi: TIN HỌC</b><br/>
-              <i>Thời gian làm bài: ${currentExam.duration || 50} phút, không kể thời gian phát đề</i>
-            </td>
-          </tr>
-        </table>
-        <table style="width:100%; border:none; margin-bottom:10px;">
-          <tr>
-            <td style="width:75%; border:none; vertical-align:middle;">
-              <b>Họ, tên thí sinh:</b> ..........................................................................<br/>
-              <b>Số báo danh:</b> ...............................................................................
-            </td>
-            <td style="width:25%; border:none; text-align:right; vertical-align:middle;">
-              <div style="border:1.5pt solid #000; padding:4px 10px; display:inline-block; font-weight:bold; font-size:12pt;">Mã đề: ${escapeHtml(currentExam.code)}</div>
-            </td>
-          </tr>
-        </table>
-        <p style="font-weight:bold; margin:8px 0 4px 0;">PHẦN I. Thí sinh trả lời từ câu 1 đến câu ${currentExam.part1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</p>
-      `;
-
-      currentExam.part1.forEach((q, idx) => {
-        body += `<p style="margin:4px 0 2px 0;"><b>Câu ${q.id || idx + 1}.</b> ${escapeHtml(q.question).replace(/\n/g, "<br/>")}</p>`;
-        if (q.codeBlock) body += `<pre style="font-family:'Courier New',monospace; font-size:10pt; background:#f7f7f7; padding:5px; border:1px solid #999; margin:3px 0;">${escapeHtml(q.codeBlock)}</pre>`;
-        if (q.codeTable && (q.codeTable.python || q.codeTable.cpp)) {
-          body += `<table style="width:100%; border-collapse:collapse; font-family:'Courier New',monospace; font-size:9.5pt; margin:4px 0;">
-            <tr><th style="border:1px solid #000; padding:3px;">Python</th><th style="border:1px solid #000; padding:3px;">C++</th></tr>
-            <tr><td style="border:1px solid #000; padding:3px; vertical-align:top;"><pre style="margin:0;">${escapeHtml(q.codeTable.python || "")}</pre></td>
-                <td style="border:1px solid #000; padding:3px; vertical-align:top;"><pre style="margin:0;">${escapeHtml(q.codeTable.cpp || "")}</pre></td></tr>
-          </table>`;
-        }
-        if (q.questionAfter) body += `<p style="margin:2px 0;">${escapeHtml(q.questionAfter)}</p>`;
-        body += `<table style="width:100%; border:none; margin:2px 0 4px 0;">
-          <tr><td style="width:50%; border:none; padding:1px 4px;"><b>A.</b> ${escapeHtml(q.options?.A || "")}</td><td style="width:50%; border:none; padding:1px 4px;"><b>B.</b> ${escapeHtml(q.options?.B || "")}</td></tr>
-          <tr><td style="width:50%; border:none; padding:1px 4px;"><b>C.</b> ${escapeHtml(q.options?.C || "")}</td><td style="width:50%; border:none; padding:1px 4px;"><b>D.</b> ${escapeHtml(q.options?.D || "")}</td></tr>
-        </table>`;
-      });
-
-      body += `<p style="font-weight:bold; margin:10px 0 4px 0;">PHẦN II. Thí sinh trả lời 4 câu hỏi. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</p>`;
-      [
-        { key: "common", title: "A. Phần chung dành cho tất cả các thí sinh" },
-        { key: "khmt", title: "B. Phần riêng — B1. Khoa học máy tính (Thí sinh chỉ chọn B1 hoặc B2)" },
-        { key: "thud", title: "B2. Tin học ứng dụng" }
-      ].forEach(s => {
-        const qs = currentExam.part2.filter(q => q.section === s.key);
-        if (!qs.length) return;
-        body += `<p style="font-weight:bold; margin:6px 0 2px 0;">${s.title}</p>`;
-        qs.forEach(q => {
-          body += `<p style="margin:4px 0 2px 0;"><b>Câu ${q.id}.</b> ${escapeHtml(q.stem).replace(/\n/g, "<br/>")}</p>`;
-          if (q.codeBlock) body += `<pre style="font-family:'Courier New',monospace; font-size:10pt; background:#f7f7f7; padding:5px; border:1px solid #999; margin:3px 0;">${escapeHtml(q.codeBlock)}</pre>`;
-          if (q.codeTable && (q.codeTable.python || q.codeTable.cpp)) {
-            body += `<table style="width:100%; border-collapse:collapse; font-family:'Courier New',monospace; font-size:9.5pt; margin:4px 0;">
-              <tr><th style="border:1px solid #000; padding:3px;">Python</th><th style="border:1px solid #000; padding:3px;">C++</th></tr>
-              <tr><td style="border:1px solid #000; padding:3px; vertical-align:top;"><pre style="margin:0;">${escapeHtml(q.codeTable.python || "")}</pre></td>
-                  <td style="border:1px solid #000; padding:3px; vertical-align:top;"><pre style="margin:0;">${escapeHtml(q.codeTable.cpp || "")}</pre></td></tr>
-            </table>`;
-          }
-          (q.items || []).forEach(it => {
-            body += `<p style="margin:1px 0 1px 14px;"><b>${it.key})</b> ${escapeHtml(it.text)}</p>`;
-          });
-        });
-      });
-
-      body += `<p style="text-align:center; font-weight:bold; margin-top:12px;">--- HẾT ---</p>`;
-      const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset='utf-8'><style>@page{size:A4;margin:1.8cm 1.5cm 1.8cm 2cm;} body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.3;}</style></head>
-        <body>${body}</body></html>`;
-      downloadDocFile(docHtml, `De_ChuanBoGD_TinHoc_${currentExam.code}.doc`);
-    }
-
-    // 2) Xuất Đáp án Siêu gọn - Tiết kiệm giấy (Nửa trang A4, lề hẹp, 10pt)
-    function exportWordCompactKey() {
-      const p1 = currentExam.part1 || [];
-      const row1 = p1.slice(0, 12);
-      const row2 = p1.slice(12, 24);
-      const p2 = currentExam.part2 || [];
-
-      const buildP1Row = (arr, startIdx) => `
-        <tr style="background:#f0f0f0; font-weight:bold;">
-          ${Array.from({ length: 12 }, (_, i) => `<td style="border:1px solid #000; padding:2px; text-align:center;">C${startIdx + i + 1}</td>`).join("")}
-        </tr>
-        <tr>
-          ${Array.from({ length: 12 }, (_, i) => `<td style="border:1px solid #000; padding:2px; text-align:center; font-weight:bold;">${arr[i] ? arr[i].answer : "-"}</td>`).join("")}
-        </tr>
-      `;
-
-      const p2Cols = p2.slice(0, 6);
-      const body = `
-        <div style="text-align:center; font-weight:bold; font-size:11pt; margin-bottom:4px;">
-          ĐÁP ÁN ĐỀ THI TỐT NGHIỆP THPT MÔN TIN HỌC — MÃ ĐỀ: ${escapeHtml(currentExam.code)}
-        </div>
-        <div style="font-weight:bold; margin:4px 0 2px 0;">PHẦN I. Trắc nghiệm nhiều lựa chọn (0,25 điểm/câu)</div>
-        <table style="width:100%; border-collapse:collapse; font-size:10pt; margin-bottom:6px;">
-          ${buildP1Row(row1, 0)}
-          ${row2.length ? buildP1Row(row2, 12) : ""}
-        </table>
-
-        <div style="font-weight:bold; margin:4px 0 2px 0;">PHẦN II. Trắc nghiệm đúng sai (Đ = Đúng, S = Sai)</div>
-        <table style="width:100%; border-collapse:collapse; font-size:10pt; margin-bottom:4px;">
-          <tr style="background:#f0f0f0; font-weight:bold;">
-            <td style="border:1px solid #000; padding:2px; text-align:center; width:10%;">Ý</td>
-            ${p2Cols.map(q => `<td style="border:1px solid #000; padding:2px; text-align:center;">Câu ${q.id} (${q.section === 'common' ? 'Chung' : q.section.toUpperCase()})</td>`).join("")}
-          </tr>
-          ${["a", "b", "c", "d"].map(k => `
-            <tr>
-              <td style="border:1px solid #000; padding:2px; text-align:center; font-weight:bold;">${k})</td>
-              ${p2Cols.map(q => {
-                const it = (q.items || []).find(x => x.key === k);
-                return `<td style="border:1px solid #000; padding:2px; text-align:center; font-weight:bold;">${it ? (it.answer ? "Đ" : "S") : "-"}</td>`;
-              }).join("")}
-            </tr>
-          `).join("")}
-        </table>
-        <div style="font-size:9.5pt; font-style:italic;">
-          * Quy tắc tính điểm Phần II (chuẩn 2025): Đúng 1 ý = 0,1đ • Đúng 2 ý = 0,25đ • Đúng 3 ý = 0,5đ • Đúng 4 ý = 1,0đ.
-        </div>
-      `;
-
-      const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset='utf-8'><style>@page{size:A4;margin:1cm 1.2cm;} body{font-family:"Times New Roman",serif;font-size:10pt;line-height:1.15;}</style></head>
-        <body>${body}</body></html>`;
-      downloadDocFile(docHtml, `DapAn_TietKiemGiay_Ma_${currentExam.code}.doc`);
-    }
-
-    // 3) Xuất Đề chuẩn Azota (Gạch chân duy nhất chữ cái đáp án đúng ở Phần I)
-    function exportWordAzota() {
-      let body = `<p><b>ĐỀ THI TỐT NGHIỆP THPT MÔN TIN HỌC - MÃ ĐỀ ${escapeHtml(currentExam.code)} (CHUẨN AZOTA)</b></p>
-        <p><b>PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn</b></p>`;
-
-      currentExam.part1.forEach((q, idx) => {
-        body += `<p style="margin:4px 0 2px 0;"><b>Câu ${q.id || idx + 1}.</b> ${escapeHtml(q.question).replace(/\n/g, "<br/>")}</p>`;
-        if (q.codeBlock) body += `<pre style="font-family:'Courier New',monospace; font-size:10pt;">${escapeHtml(q.codeBlock)}</pre>`;
-        if (q.codeTable && (q.codeTable.python || q.codeTable.cpp)) {
-          body += `<table style="width:100%; border-collapse:collapse; font-family:'Courier New',monospace; font-size:10pt;">
-            <tr><th style="border:1px solid #000; padding:3px;">Python</th><th style="border:1px solid #000; padding:3px;">C++</th></tr>
-            <tr><td style="border:1px solid #000; padding:3px;"><pre style="margin:0;">${escapeHtml(q.codeTable.python || "")}</pre></td>
-                <td style="border:1px solid #000; padding:3px;"><pre style="margin:0;">${escapeHtml(q.codeTable.cpp || "")}</pre></td></tr>
-          </table>`;
-        }
-        if (q.questionAfter) body += `<p style="margin:2px 0;">${escapeHtml(q.questionAfter)}</p>`;
-        ["A", "B", "C", "D"].forEach(opt => {
-          const prefix = q.answer === opt ? `<u>${opt}.</u>` : `${opt}.`;
-          body += `<p style="margin:1px 0 1px 12px;">${prefix} ${escapeHtml(q.options?.[opt] || "")}</p>`;
-        });
-      });
-
-      body += `<p style="margin-top:10px;"><b>PHẦN II. Câu trắc nghiệm đúng sai</b></p>`;
-      currentExam.part2.forEach(q => {
-        body += `<p style="margin:4px 0 2px 0;"><b>Câu ${q.id}.</b> ${escapeHtml(q.stem).replace(/\n/g, "<br/>")}</p>`;
-        if (q.codeBlock) body += `<pre style="font-family:'Courier New',monospace; font-size:10pt;">${escapeHtml(q.codeBlock)}</pre>`;
-        (q.items || []).forEach(it => {
-          const mark = it.answer ? "<u>Đúng</u>" : "Sai";
-          body += `<p style="margin:1px 0 1px 12px;">${it.key}) ${escapeHtml(it.text)} [${mark}]</p>`;
-        });
-      });
-
-      const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset='utf-8'><style>@page{size:A4;margin:2cm;} body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.35;}</style></head>
-        <body>${body}</body></html>`;
-      downloadDocFile(docHtml, `De_Azota_TinHoc_${currentExam.code}.doc`);
-    }
-
-    /* =========================================================================
-       10. COPY STUDENT LINK (SHORT ?examId=... OR FALLBACK #exam=...)
-       ========================================================================= */
-    async function copyStudentExamLink(examObj) {
-      const target = examObj || currentExam;
-      const baseUrl = window.location.href.split("?")[0].split("#")[0];
-
-      if (isFirebaseConnected && db) {
-        if (!target.id) target.id = "exam_" + Date.now();
-        await saveExamToBank(target);
-        const shortLink = `${baseUrl}?examId=${encodeURIComponent(target.id)}`;
-        copyToClipboard(shortLink, "Đã copy Link ngắn (Firebase)! Học sinh làm bài điểm sẽ tự đổ về bảng điểm.");
-      } else {
-        const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(target));
-        const hashLink = `${baseUrl}#exam=${compressed}`;
-        copyToClipboard(hashLink, "Đã copy Link phòng thi (chế độ cục bộ)!");
-      }
-    }
-
-    /* =========================================================================
-       11. ONLINE EXAM ENGINE & AUTO-GRADING
-       ========================================================================= */
-    function updateExamStartScreen() {
-      document.getElementById("start-exam-subtitle").innerHTML = `Môn Tin học - Mã đề <strong class="text-blue-700">${escapeHtml(currentExam.code)}</strong> • Thời gian: ${currentExam.duration || 50} phút`;
-      document.getElementById("exam-start-screen").classList.remove("hidden");
-      document.getElementById("exam-active-screen").classList.add("hidden");
-      document.getElementById("exam-result-screen").classList.add("hidden");
-    }
-
-    function startOnlineExam() {
-      const name = document.getElementById("student-name-input").value.trim();
-      const cls = document.getElementById("student-class-input").value.trim();
-      if (!name || !cls) {
-        showToast("Vui lòng nhập đầy đủ Họ tên và Lớp!", "warning");
-        return;
-      }
-
-      examState = {
-        active: true,
-        studentName: name,
-        studentClass: cls,
-        track: "",
-        answersP1: {},
-        answersP2: {},
-        timeLeft: (currentExam.duration || 50) * 60,
-        timerInterval: null,
-        startTime: Date.now()
-      };
-
-      document.getElementById("exam-start-screen").classList.add("hidden");
-      document.getElementById("exam-result-screen").classList.add("hidden");
-      document.getElementById("exam-active-screen").classList.remove("hidden");
-      document.getElementById("active-exam-code").textContent = currentExam.code;
-      document.getElementById("active-student-info").textContent = `${name} (${cls})`;
-
-      renderActiveExamQuestions();
-      renderPalette();
-      startExamTimer();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function startExamTimer() {
-      clearInterval(examState.timerInterval);
-      const tick = () => {
-        const m = String(Math.floor(examState.timeLeft / 60)).padStart(2, "0");
-        const s = String(examState.timeLeft % 60).padStart(2, "0");
-        document.getElementById("exam-timer").textContent = `${m}:${s}`;
-      };
-      tick();
-      examState.timerInterval = setInterval(() => {
-        examState.timeLeft--;
-        tick();
-        if (examState.timeLeft <= 0) {
-          clearInterval(examState.timerInterval);
-          submitOnlineExam();
-        }
-      }, 1000);
-    }
-
-    function selectTrack(track) {
-      examState.track = track;
-      currentExam.part2.forEach(q => {
-        if (q.section !== "common" && q.section !== track) delete examState.answersP2[q.id];
-      });
-      renderActiveExamQuestions();
-      renderPalette();
-    }
-
-    function selectP1Answer(qId, opt) {
-      examState.answersP1[qId] = opt;
-      renderPalette();
-    }
-
-    function selectP2Answer(qId, key, val) {
-      if (!examState.answersP2[qId]) examState.answersP2[qId] = {};
-      examState.answersP2[qId][key] = val;
-      renderPalette();
-    }
-
-    function renderActiveExamQuestions() {
-      const area = document.getElementById("exam-questions-area");
-      let html = `<div class="bg-blue-700 text-white px-5 py-3 rounded-2xl font-bold text-sm sm:text-base">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (${currentExam.part1.length} câu)</div>`;
-
-      currentExam.part1.forEach((q, idx) => {
-        const qId = q.id || idx + 1;
-        const chosen = examState.answersP1[qId];
-        html += `
-          <div id="q-p1-${qId}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 scroll-mt-36">
-            <div class="font-extrabold text-blue-700">Câu ${qId}.</div>
-            <p class="text-sm sm:text-base text-slate-900 whitespace-pre-line font-medium">${escapeHtml(q.question)}</p>
-            ${renderCodeHelpers(q)}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              ${["A", "B", "C", "D"].map(opt => `
-                <label class="cursor-pointer flex items-start gap-2.5 p-3 rounded-xl border-2 transition ${chosen === opt ? "border-blue-600 bg-blue-50" : "border-slate-200 hover:border-blue-300"}">
-                  <input type="radio" name="p1_${qId}" value="${opt}" ${chosen === opt ? "checked" : ""}
-                    onchange="selectP1Answer(${qId}, '${opt}'); this.closest('.grid').querySelectorAll('label').forEach(l=>l.className='cursor-pointer flex items-start gap-2.5 p-3 rounded-xl border-2 transition border-slate-200 hover:border-blue-300'); this.closest('label').className='cursor-pointer flex items-start gap-2.5 p-3 rounded-xl border-2 transition border-blue-600 bg-blue-50';"
-                    class="mt-1 text-blue-600" />
-                  <span class="text-sm"><strong class="mr-1">${opt}.</strong> ${escapeHtml(q.options?.[opt] || "")}</span>
-                </label>
-              `).join("")}
-            </div>
-          </div>
-        `;
-      });
-
-      html += `<div class="bg-indigo-700 text-white px-5 py-3 rounded-2xl font-bold text-sm sm:text-base mt-6">PHẦN II. Câu trắc nghiệm đúng sai</div>
-               <div class="text-sm font-extrabold text-slate-700 px-1">A. Phần chung</div>`;
-
-      currentExam.part2.filter(q => q.section === "common").forEach(q => { html += renderP2Card(q); });
-
-      html += `
-        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 space-y-3">
-          <div class="font-extrabold text-amber-900">B. Phần riêng (Chọn 1 trong 2 định hướng)</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button type="button" onclick="selectTrack('khmt')" class="p-3.5 rounded-xl border-2 font-bold text-sm transition ${examState.track === "khmt" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-800 border-slate-300"}">
-              <i class="fa-solid fa-microchip mr-1.5"></i>Khoa học máy tính (KHMT)
-            </button>
-            <button type="button" onclick="selectTrack('thud')" class="p-3.5 rounded-xl border-2 font-bold text-sm transition ${examState.track === "thud" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-800 border-slate-300"}">
-              <i class="fa-solid fa-database mr-1.5"></i>Tin học ứng dụng (THUD)
-            </button>
-          </div>
-        </div>
-      `;
-
-      if (examState.track) {
-        currentExam.part2.filter(q => q.section === examState.track).forEach(q => { html += renderP2Card(q); });
-      }
-      area.innerHTML = html;
-    }
-
-    function renderP2Card(q) {
-      const saved = examState.answersP2[q.id] || {};
-      return `
-        <div id="q-p2-${q.id}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 scroll-mt-36">
-          <div class="font-extrabold text-indigo-700">Câu ${q.id}.</div>
-          <p class="text-sm sm:text-base text-slate-900 whitespace-pre-line font-medium">${escapeHtml(q.stem)}</p>
-          ${renderCodeHelpers(q)}
-          <div class="space-y-2 pt-1">
-            ${(q.items || []).map(it => {
-              const val = saved[it.key];
-              return `
-                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div class="text-sm"><strong>${it.key})</strong> ${escapeHtml(it.text)}</div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <label class="cursor-pointer">
-                      <input type="radio" name="p2_${q.id}_${it.key}" ${val === true ? "checked" : ""} onchange="selectP2Answer(${q.id}, '${it.key}', true)" class="peer sr-only" />
-                      <span class="px-3.5 py-1.5 rounded-lg border text-xs font-bold inline-block peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 bg-white text-slate-700 border-slate-300">Đúng</span>
-                    </label>
-                    <label class="cursor-pointer">
-                      <input type="radio" name="p2_${q.id}_${it.key}" ${val === false ? "checked" : ""} onchange="selectP2Answer(${q.id}, '${it.key}', false)" class="peer sr-only" />
-                      <span class="px-3.5 py-1.5 rounded-lg border text-xs font-bold inline-block peer-checked:bg-red-600 peer-checked:text-white peer-checked:border-red-600 bg-white text-slate-700 border-slate-300">Sai</span>
-                    </label>
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderPalette() {
-      const p1Div = document.getElementById("palette-p1");
-      const p2Div = document.getElementById("palette-p2");
-      let doneCount = 0;
-
-      p1Div.innerHTML = currentExam.part1.map((q, idx) => {
-        const qId = q.id || idx + 1;
-        const done = !!examState.answersP1[qId];
-        if (done) doneCount++;
-        return `<button onclick="document.getElementById('q-p1-${qId}')?.scrollIntoView({behavior:'smooth'})" class="h-8 rounded-lg text-xs font-bold ${done ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"}">${qId}</button>`;
-      }).join("");
-
-      const activeP2 = currentExam.part2.filter(q => q.section === "common" || q.section === examState.track);
-      p2Div.innerHTML = activeP2.map(q => {
-        const c = Object.keys(examState.answersP2[q.id] || {}).length;
-        if (c === 4) doneCount++;
-        return `<button onclick="document.getElementById('q-p2-${q.id}')?.scrollIntoView({behavior:'smooth'})" class="h-9 rounded-lg text-xs font-bold ${c === 4 ? "bg-indigo-600 text-white" : c > 0 ? "bg-amber-200 text-amber-900" : "bg-slate-100 text-slate-700"}">C${q.id} (${c}/4)</button>`;
-      }).join("");
-
-      document.getElementById("palette-progress").textContent = `${doneCount}/${currentExam.part1.length + 4}`;
-    }
-
-    function confirmSubmitExam() {
-      openModal(
-        "Xác nhận nộp bài",
-        `<p>Bạn có chắc chắn muốn nộp bài thi ngay bây giờ?</p>`,
-        `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 font-bold text-sm">Hủy</button>
-         <button onclick="closeModal(); submitOnlineExam()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm">Nộp bài ngay</button>`
-      );
-    }
-
-    async function submitOnlineExam() {
-      clearInterval(examState.timerInterval);
-      examState.active = false;
-
-      const elapsedSec = Math.max(1, Math.round((Date.now() - examState.startTime) / 1000));
-      const elapsedStr = `${Math.floor(elapsedSec / 60)}p ${elapsedSec % 60}s`;
-
-      const topicStats = {};
-      const addStat = (topic, ok, ref) => {
-        const t = topic || "Tổng hợp";
-        if (!topicStats[t]) topicStats[t] = { correct: 0, total: 0, wrongRefs: [] };
-        topicStats[t].total++;
-        if (ok) topicStats[t].correct++;
-        else topicStats[t].wrongRefs.push(ref);
-      };
-
-      const p1Unit = 6.0 / (currentExam.part1.length || 24);
-      let p1Ok = 0;
-      currentExam.part1.forEach((q, idx) => {
-        const qId = q.id || idx + 1;
-        const ok = examState.answersP1[qId] === q.answer;
-        if (ok) p1Ok++;
-        addStat(q.topic, ok, `P1-C${qId}`);
-      });
-      const part1Score = +(p1Ok * p1Unit).toFixed(2);
-
-      const activeP2 = currentExam.part2.filter(q => q.section === "common" || q.section === examState.track);
-      const p2Scale = { 0: 0, 1: 0.1, 2: 0.25, 3: 0.5, 4: 1.0 };
-      let part2Score = 0;
-      activeP2.forEach(q => {
-        let okCount = 0;
-        const ans = examState.answersP2[q.id] || {};
-        (q.items || []).forEach(it => {
-          const ok = ans[it.key] === it.answer;
-          if (ok) okCount++;
-          addStat(q.topic, ok, `P2-C${q.id}${it.key}`);
-        });
-        part2Score += (p2Scale[okCount] || 0);
-      });
-      part2Score = +part2Score.toFixed(2);
-      const score = +(part1Score + part2Score).toFixed(2);
-
-      const topicList = Object.entries(topicStats).map(([name, s]) => ({
-        name, correct: s.correct, total: s.total, pct: Math.round((s.correct / s.total) * 100), wrongRefs: s.wrongRefs
-      })).sort((a, b) => a.pct - b.pct);
-
-      const weak = topicList.filter(t => t.pct < 75);
-      const weakTopics = weak.length ? weak.slice(0, 3).map(t => `${t.name} (${t.pct}%)`).join(", ") : "Nắm vững các chủ đề";
-
-      const submission = {
-        id: "sub_" + Date.now(),
-        studentName: examState.studentName,
-        studentClass: examState.studentClass,
-        examCode: currentExam.code,
-        examId: currentExam.id || "sample_0501",
-        branch: examState.track === "khmt" ? "KHMT" : examState.track === "thud" ? "THUD" : "Chưa chọn",
-        score, part1Score, part2Score,
-        weakTopics,
-        topicList,
-        elapsedStr,
-        submittedAt: new Date().toISOString(),
-        submittedLabel: new Date().toLocaleString("vi-VN")
-      };
-
-      // Save local
-      const locals = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOCAL_SUBMISSIONS) || "[]");
-      locals.unshift(submission);
-      localStorage.setItem(STORAGE_KEYS.LOCAL_SUBMISSIONS, JSON.stringify(locals));
-
-      // Save Firebase
-      if (isFirebaseConnected && db) {
-        try {
-          await db.collection("submissions").doc(submission.id).set(submission);
-        } catch (err) {
-          console.error("Save submission to Firebase failed:", err);
-        }
-      }
-
-      renderResultScreen(submission);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function renderResultScreen(sub) {
-      document.getElementById("exam-active-screen").classList.add("hidden");
-      const screen = document.getElementById("exam-result-screen");
-      screen.classList.remove("hidden");
-
-      const weak = sub.topicList.filter(t => t.pct < 75);
-      screen.innerHTML = `
-        <div class="bg-gradient-to-r from-blue-700 to-indigo-800 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
-          <div>
-            <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">Mã đề ${escapeHtml(sub.examCode)} • Nhánh ${sub.branch}</span>
-            <h2 class="text-2xl font-extrabold mt-2">${escapeHtml(sub.studentName)} - Lớp ${escapeHtml(sub.studentClass)}</h2>
-            <p class="text-blue-100 text-sm">Thời gian làm bài: ${sub.elapsedStr}</p>
-          </div>
-          <div class="flex items-center gap-4">
-            <div class="bg-white text-slate-900 rounded-2xl px-6 py-3 text-center shadow">
-              <div class="text-xs font-bold text-slate-500 uppercase">Tổng điểm</div>
-              <div class="text-4xl font-extrabold ${sub.score >= 5 ? "text-emerald-600" : "text-red-600"}">${sub.score.toFixed(2)}</div>
-            </div>
-            <div class="text-sm space-y-1.5">
-              <div class="bg-white/15 px-3 py-1 rounded-lg">P1: <strong>${sub.part1Score.toFixed(2)}/6.00</strong></div>
-              <div class="bg-white/15 px-3 py-1 rounded-lg">P2: <strong>${sub.part2Score.toFixed(2)}/4.00</strong></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-            <h3 class="font-extrabold text-slate-900"><i class="fa-solid fa-chart-bar text-blue-600 mr-1.5"></i>Tỷ lệ đúng theo Chủ đề</h3>
-            ${sub.topicList.map(t => `
-              <div class="space-y-1">
-                <div class="flex justify-between text-xs font-bold">
-                  <span>${escapeHtml(t.name)}</span>
-                  <span class="${t.pct < 50 ? "text-red-600" : t.pct <= 75 ? "text-amber-600" : "text-emerald-600"}">${t.correct}/${t.total} (${t.pct}%)</span>
-                </div>
-                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div class="h-full ${t.pct < 50 ? "bg-red-500" : t.pct <= 75 ? "bg-amber-500" : "bg-emerald-500"}" style="width:${t.pct}%"></div>
-                </div>
-              </div>
-            `).join("")}
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-            <h3 class="font-extrabold text-slate-900"><i class="fa-solid fa-bullseye text-red-500 mr-1.5"></i>Phần kiến thức còn yếu & Lộ trình cải thiện</h3>
-            ${weak.length === 0 ? `<div class="p-4 rounded-xl bg-emerald-50 text-emerald-800 text-sm font-semibold">Tuyệt vời! Bạn đã nắm vững tất cả các chủ đề trong đề thi này.</div>` : weak.map(t => `
-              <div class="p-3 rounded-xl border ${t.pct < 50 ? "bg-red-50 border-red-200" : "bg-amber-50 border-amber-200"} text-xs space-y-1">
-                <div class="font-extrabold ${t.pct < 50 ? "text-red-800" : "text-amber-900"}">${escapeHtml(t.name)} (Đạt ${t.pct}%)</div>
-                <div><strong>Câu làm sai:</strong> ${t.wrongRefs.join(", ")}</div>
-                <div class="text-slate-600"><strong>Lộ trình:</strong> Ôn lại lý thuyết và làm thêm bài tập trọng tâm chủ đề <em>${escapeHtml(t.name)}</em>.</div>
-              </div>
-            `).join("")}
-            <div class="pt-2">
-              <button onclick="updateExamStartScreen()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">Làm lại đề này</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    /* =========================================================================
-       12. SCORES SUMMARY (FIREBASE + LOCALSTORAGE + CSV)
-       ========================================================================= */
-    async function refreshSubmissions() {
-      let list = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOCAL_SUBMISSIONS) || "[]");
-      if (isFirebaseConnected && db) {
-        try {
-          const snap = await db.collection("submissions").get();
-          const map = new Map();
-          list.forEach(s => map.set(s.id, s));
-          snap.forEach(doc => map.set(doc.id, { id: doc.id, ...doc.data() }));
-          list = Array.from(map.values());
-        } catch (err) {
-          console.warn("Load cloud submissions failed:", err);
-        }
-      }
-      list.sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
-      submissionsList = list;
-      renderScoresTable();
-    }
-
-    function renderScoresTable() {
-      const q = (document.getElementById("score-filter-input")?.value || "").toLowerCase().trim();
-      const filtered = submissionsList.filter(r =>
-        !q ||
-        (r.studentName || "").toLowerCase().includes(q) ||
-        (r.studentClass || "").toLowerCase().includes(q) ||
-        String(r.examCode || "").toLowerCase().includes(q)
-      );
-
-      document.getElementById("stat-total").textContent = filtered.length;
-      if (filtered.length) {
-        const sum = filtered.reduce((a, b) => a + Number(b.score || 0), 0);
-        const max = Math.max(...filtered.map(r => Number(r.score || 0)));
-        const pass = filtered.filter(r => Number(r.score || 0) >= 5).length;
-        document.getElementById("stat-avg").textContent = (sum / filtered.length).toFixed(2);
-        document.getElementById("stat-max").textContent = max.toFixed(2);
-        document.getElementById("stat-pass").textContent = Math.round((pass / filtered.length) * 100) + "%";
-      } else {
-        document.getElementById("stat-avg").textContent = "0.00";
-        document.getElementById("stat-max").textContent = "0.00";
-        document.getElementById("stat-pass").textContent = "0%";
-      }
-
-      const tbody = document.getElementById("scores-table-body");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-slate-400">Chưa có dữ liệu điểm.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(r => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(r.studentName)}</td>
-          <td class="py-3 px-3">${escapeHtml(r.studentClass)}</td>
-          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-xs">${escapeHtml(r.examCode)}</span></td>
-          <td class="py-3 px-3 text-xs font-semibold">${escapeHtml(r.branch)}</td>
-          <td class="py-3 px-3 text-center">${Number(r.part1Score || 0).toFixed(2)}</td>
-          <td class="py-3 px-3 text-center">${Number(r.part2Score || 0).toFixed(2)}</td>
-          <td class="py-3 px-3 text-center font-extrabold ${r.score >= 5 ? "text-emerald-600" : "text-red-600"}">${Number(r.score || 0).toFixed(2)}</td>
-          <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate" title="${escapeHtml(r.weakTopics)}">${escapeHtml(r.weakTopics)}</td>
-          <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(r.submittedLabel || "")}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap">
-            <button onclick="viewSubmissionDetail('${r.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">Chi tiết</button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function viewSubmissionDetail(id) {
-      const r = submissionsList.find(x => x.id === id);
-      if (!r) return;
-      const body = `
-        <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm">
-          <div><strong>Họ tên:</strong> ${escapeHtml(r.studentName)}</div>
-          <div><strong>Lớp:</strong> ${escapeHtml(r.studentClass)}</div>
-          <div><strong>Mã đề:</strong> ${escapeHtml(r.examCode)}</div>
-          <div><strong>Nhánh:</strong> ${escapeHtml(r.branch)}</div>
-          <div><strong>Điểm P1:</strong> ${Number(r.part1Score || 0).toFixed(2)}</div>
-          <div><strong>Điểm P2:</strong> ${Number(r.part2Score || 0).toFixed(2)}</div>
-          <div><strong>Tổng điểm:</strong> <span class="font-extrabold text-blue-700">${Number(r.score || 0).toFixed(2)}</span></div>
-          <div><strong>Thời gian:</strong> ${escapeHtml(r.elapsedStr || "---")}</div>
-        </div>
-        <div class="space-y-1.5 pt-2">
-          <div class="font-bold text-slate-900">Chi tiết theo Chủ đề:</div>
-          ${(r.topicList || []).map(t => `
-            <div class="flex justify-between text-xs p-2 rounded-lg bg-white border border-slate-200">
-              <span class="font-semibold">${escapeHtml(t.name)}</span>
-              <span class="font-bold ${t.pct < 50 ? "text-red-600" : t.pct <= 75 ? "text-amber-600" : "text-emerald-600"}">${t.correct}/${t.total} (${t.pct}%)</span>
-            </div>
-          `).join("")}
-        </div>
-      `;
-      openModal(`Chi tiết bài làm - ${r.studentName}`, body);
-    }
-
-    function confirmClearLocalScores() {
-      openModal(
-        "Xóa điểm trong bộ nhớ cục bộ?",
-        `<p>Hành động này sẽ xóa danh sách điểm lưu trên trình duyệt này (dữ liệu trên Firebase Cloud vẫn giữ nguyên).</p>`,
-        `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 font-bold text-sm">Hủy</button>
-         <button onclick="localStorage.removeItem(STORAGE_KEYS.LOCAL_SUBMISSIONS); closeModal(); refreshSubmissions(); showToast('Đã xóa bộ nhớ cục bộ', 'info');" class="px-4 py-2 rounded-xl bg-red-600 text-white font-bold text-sm">Xóa</button>`
-      );
-    }
-
-    function exportScoresCSV() {
-      if (!submissionsList.length) {
-        showToast("Chưa có dữ liệu điểm để xuất!", "warning");
-        return;
-      }
-      const headers = ["Họ tên", "Lớp", "Mã đề", "Nhánh", "Điểm P1", "Điểm P2", "Tổng điểm", "Chủ đề cần cải thiện", "Thời gian nộp"];
-      const rows = submissionsList.map(r => [
-        r.studentName, r.studentClass, r.examCode, r.branch,
-        r.part1Score, r.part2Score, r.score, r.weakTopics, r.submittedLabel
-      ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
-
-      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `BangDiem_TinHoc_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("Đã xuất bảng điểm Excel (.csv)!", "success");
-    }
-  </script>
-</body>
-</html>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:
