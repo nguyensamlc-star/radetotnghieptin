@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THPT BẢO THẮNG 2 • Hệ Thống Luyện Đề & Sinh Đề AI Tốt Nghiệp THPT Môn Tin Học</title>
+  <title>THPT Số 2 Bảo Thắng • Hệ Thống Luyện Đề & Sinh Đề AI Tốt Nghiệp THPT Môn Tin Học</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -97,7 +97,7 @@
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="font-extrabold tracking-tight text-base sm:text-lg text-white">NTC-THPTBT2 • ÔN THI TỐT NGHIỆP THPT</span>
+            <span class="font-extrabold tracking-tight text-base sm:text-lg text-white">THPT SỐ 2 BẢO THẮNG • ÔN THI TỐT NGHIỆP THPT</span>
             <span class="bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-semibold px-2.5 py-0.5 rounded-full">
               <i class="fa-solid fa-award mr-1"></i>Chuẩn Cấu Trúc Thi Tốt Nghiệp THPT
             </span>
@@ -849,7 +849,7 @@
   <!-- FOOTER -->
   <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-6 border-t border-slate-800 mt-10">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div>NTC-THPTBT2 • Hệ Thống Luyện Đề &amp; Sinh Đề AI Môn Tin Học (Chuẩn Cấu Trúc Đề Thi Tốt Nghiệp THPT)</div>
+      <div>THPT Số 2 Bảo Thắng • Hệ Thống Luyện Đề &amp; Sinh Đề AI Môn Tin Học (Chuẩn Cấu Trúc Đề Thi Tốt Nghiệp THPT)</div>
       <div>Triển khai tĩnh 100% trên GitHub Pages • Tích hợp Gemini AI Auto-Fallback &amp; Firebase Realtime</div>
     </div>
   </footer>
@@ -3190,10 +3190,10 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
               <td class="py-2.5 px-3 text-center font-bold ${passPct >= 50 ? 'text-emerald-700' : 'text-rose-700'}">${passPct}% (${passCount}/${scores.length})</td>
               <td class="py-2.5 px-3 text-rose-700 max-w-[200px] truncate" title="${escapeHtml(weakText)}">${escapeHtml(weakText)}</td>
               <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1">
-                <button onclick="selectExamForGradebook('${g.key.replace(/'/g, "\'")}')" class="bg-teal-700 hover:bg-teal-600 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">
+                <button onclick="selectExamForGradebook('${g.key.replace(/'/g, "\\'")}')" class="bg-teal-700 hover:bg-teal-600 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">
                   Xem điểm
                 </button>
-                <button onclick="exportResultsCSV('${g.key.replace(/'/g, "\'")}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]" title="Xuất file Excel bảng điểm đề này">
+                <button onclick="exportResultsCSV('${g.key.replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]" title="Xuất file Excel bảng điểm đề này">
                   <i class="fa-solid fa-file-excel"></i>
                 </button>
               </td>
@@ -3361,8 +3361,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         `"${(s.weaknessSummary || '').replace(/"/g, '""')}"`,
         `"${s.submittedAt || ''}"`
       ]);
-      const csvContent = "﻿" + [headers.join(","), ...rows.map(r => r.join(","))].join("
-");
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const codeSuffix = targetKey === "ALL" ? "Tat_Ca_De" : `Ma_${targetKey.split("::")[0]}`;
       saveAs(blob, `Bang_Diem_Tin_Hoc_${codeSuffix}_${new Date().toISOString().slice(0, 10)}.csv`);
