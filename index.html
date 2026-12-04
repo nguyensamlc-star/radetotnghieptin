@@ -83,12 +83,32 @@
     ::-webkit-scrollbar-track { background: #e2e8f0; }
     ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* PURE STUDENT EXAM MODE: hide entire teacher website chrome */
+    html.student-only-mode #teacherHeader,
+    html.student-only-mode #teacherHero,
+    html.student-only-mode #teacherFooter,
+    html.student-only-mode .teacher-only-control {
+      display: none !important;
+    }
+    html.student-only-mode #studentMinimalHeader {
+      display: block !important;
+    }
   </style>
+  <script>
+    (function () {
+      var s = window.location.search || "";
+      var h = window.location.hash || "";
+      if (s.indexOf("examId=") !== -1 || h.indexOf("#exam=") === 0) {
+        document.documentElement.classList.add("student-only-mode");
+      }
+    })();
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- TOP BAR DARK HEADER -->
-  <header class="bg-[#0f172a] text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+  <header id="teacherHeader" class="bg-[#0f172a] text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3">
@@ -155,19 +175,26 @@
     </div>
   </header>
 
-  <!-- STUDENT MODE BANNER (Visible when opened via shared student link) -->
-  <div id="studentSharedBanner" class="hidden bg-indigo-900 text-white px-4 py-2.5 text-xs sm:text-sm shadow">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="bg-amber-400 text-slate-950 font-bold px-2 py-0.5 rounded text-xs">CHẾ ĐỘ HỌC SINH THI ONLINE</span>
-        <span>Bạn đang làm bài thi trực tuyến được giao bởi giáo viên. Hãy nhập Họ tên, Lớp trước khi nộp bài!</span>
+  <!-- MINIMAL STUDENT-ONLY HEADER (Visible ONLY when student opens shared exam link) -->
+  <div id="studentMinimalHeader" class="hidden bg-[#0f172a] text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0">12</div>
+        <div>
+          <div class="font-extrabold text-sm sm:text-base tracking-tight text-white">THPT SỐ 2 BẢO THẮNG • PHÒNG THI TRỰC TUYẾN</div>
+          <div class="text-[11px] text-teal-300" id="studentHeaderExamMeta">Bài thi môn Tin học • Thời gian 50 phút</div>
+        </div>
       </div>
-      <button onclick="exitStudentMode()" class="text-xs underline text-indigo-200 hover:text-white">Chuyển sang giao diện Giáo viên</button>
+      <div class="bg-white text-slate-800 rounded-full px-2.5 py-1 flex items-center gap-1.5 text-xs font-semibold shadow-sm">
+        <span class="text-slate-500 text-[11px] px-1">Cỡ chữ:</span>
+        <button type="button" onclick="adjustFontScale(-0.08)" class="w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center font-bold" title="Thu nhỏ chữ">−</button>
+        <button type="button" onclick="adjustFontScale(0.08)" class="w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center font-bold" title="Phóng to chữ">+</button>
+      </div>
     </div>
   </div>
 
   <!-- HERO BANNER -->
-  <section class="hero-gradient text-white shadow-md">
+  <section id="teacherHero" class="hero-gradient text-white shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
       <div class="space-y-2.5 max-w-3xl">
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -212,6 +239,13 @@
     <!-- ===================================================================== -->
     <div id="view-exam" class="space-y-5">
 
+      <!-- STUDENT LOADING STATE (Shown briefly while fetching exam from Firebase) -->
+      <div id="studentLoadingBox" class="hidden max-w-xl mx-auto bg-white rounded-3xl shadow-lg border border-slate-200 p-8 text-center my-8 space-y-3">
+        <i class="fa-solid fa-spinner fa-spin text-3xl text-teal-600"></i>
+        <div class="font-extrabold text-slate-800 text-base">Đang tải đề thi trực tuyến...</div>
+        <div class="text-xs text-slate-500">Vui lòng chờ trong giây lát.</div>
+      </div>
+
       <!-- MANDATORY STUDENT ENTRY GATE (Shown when student opens shared link) -->
       <div id="studentEntryGate" class="hidden max-w-2xl mx-auto bg-white rounded-3xl shadow-xl border-2 border-teal-600 overflow-hidden my-4">
         <div class="bg-gradient-to-r from-teal-800 to-emerald-800 text-white px-6 py-5">
@@ -240,13 +274,13 @@
               <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1.5">
                 Họ và tên thí sinh <span class="text-rose-600">*</span>
               </label>
-              <input type="text" id="gateStudentName" placeholder="Nhập đầy đủ họ tên (VD: Nguyễn Văn An)" class="w-full border-2 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
+              <input type="text" id="gateStudentName" onkeydown="if(event.key==='Enter'){document.getElementById('gateStudentClass').focus();}" placeholder="Nhập đầy đủ họ tên (VD: Nguyễn Văn An)" class="w-full border-2 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
             </div>
             <div>
               <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1.5">
                 Lớp <span class="text-rose-600">*</span>
               </label>
-              <input type="text" id="gateStudentClass" placeholder="VD: 12A1" class="w-full border-2 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
+              <input type="text" id="gateStudentClass" onkeydown="if(event.key==='Enter'){confirmStudentGateAndStart();}" placeholder="VD: 12A1" class="w-full border-2 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
             </div>
           </div>
 
@@ -319,15 +353,15 @@
             </div>
           </div>
 
-          <button onclick="openShareLinkModal()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5" title="Copy link gửi học sinh làm bài online">
+          <button type="button" onclick="openShareLinkModal()" class="teacher-only-control bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5" title="Copy link gửi học sinh làm bài online">
             <i class="fa-solid fa-link"></i>Copy Link HS
           </button>
 
-          <button onclick="saveCurrentExamToBank('AI')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5">
+          <button type="button" onclick="saveCurrentExamToBank('AI')" class="teacher-only-control bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5">
             <i class="fa-regular fa-floppy-disk"></i>Lưu Kho đề
           </button>
 
-          <button onclick="resetExamAttempt()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5">
+          <button type="button" onclick="resetExamAttempt()" class="teacher-only-control bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5">
             <i class="fa-solid fa-rotate-right"></i>Làm lại
           </button>
 
@@ -343,6 +377,7 @@
           <div>
             <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2.5 py-0.5 rounded uppercase">Kết quả &amp; Chẩn đoán năng lực</span>
             <h2 class="text-xl font-extrabold mt-1" id="reportStudentHeader">Thí sinh: ... • Mã đề: 0501</h2>
+            <p class="text-xs text-emerald-100 mt-1" id="reportSaveStatus"><i class="fa-solid fa-cloud-check mr-1"></i>Kết quả đã được tự động ghi nhận vào bảng điểm!</p>
           </div>
           <div class="flex items-center gap-4 bg-white/15 px-5 py-2.5 rounded-xl border border-white/25">
             <div class="text-center">
@@ -377,7 +412,7 @@
               <h3 class="font-bold text-amber-900 flex items-center gap-2 text-base">
                 <i class="fa-solid fa-stethoscope text-rose-600"></i>2. Phân tích phần còn yếu &amp; Lộ trình cải thiện
               </h3>
-              <button onclick="generateAIStudyAdvice()" id="btnAiAdvice" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1">
+              <button type="button" onclick="generateAIStudyAdvice()" id="btnAiAdvice" class="teacher-only-control bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1">
                 <i class="fa-solid fa-robot"></i>Nhận xét sâu bằng Gemini AI
               </button>
             </div>
@@ -417,6 +452,16 @@
               </span>
             </div>
             <div id="part2QuestionsContainer" class="space-y-6 mt-4"></div>
+          </div>
+
+          <!-- BOTTOM SUBMIT BUTTON -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-xs text-slate-600">
+              <i class="fa-solid fa-circle-info text-teal-600 mr-1"></i>Hãy kiểm tra lại toàn bộ đáp án Phần I và Phần II trên phiếu OMR trước khi nộp bài.
+            </div>
+            <button type="button" id="submitExamBtnBottom" onclick="submitExam()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i>Nộp Bài &amp; Chấm Điểm
+            </button>
           </div>
         </div>
 
@@ -847,7 +892,7 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-6 border-t border-slate-800 mt-10">
+  <footer id="teacherFooter" class="bg-slate-900 text-slate-400 text-xs py-4 px-6 border-t border-slate-800 mt-10">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <div>THPT Số 2 Bảo Thắng • Hệ Thống Luyện Đề &amp; Sinh Đề AI Môn Tin Học (Chuẩn Cấu Trúc Đề Thi Tốt Nghiệp THPT)</div>
       <div>Triển khai tĩnh 100% trên GitHub Pages • Tích hợp Gemini AI Auto-Fallback &amp; Firebase Realtime</div>
@@ -857,7 +902,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 1: CÀI ĐẶT GEMINI API KEY & FIREBASE DATABASE                   -->
   <!-- ===================================================================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
         <h3 class="font-extrabold text-base flex items-center gap-2">
@@ -905,7 +950,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 2: GIAO ĐỀ & COPY LINK CHO HỌC SINH                             -->
   <!-- ===================================================================== -->
-  <div id="shareLinkModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+  <div id="shareLinkModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-teal-800 text-white px-6 py-4 flex items-center justify-between">
         <h3 class="font-extrabold text-base flex items-center gap-2">
@@ -939,8 +984,11 @@
           <div>• Nếu chưa cấu hình Firebase, hệ thống tự động mã hóa toàn bộ đề thi ngay trong đường link để học sinh vẫn mở đề và nhận chấm điểm + phân tích điểm yếu bình thường!</div>
         </div>
       </div>
-      <div class="bg-slate-100 px-6 py-3 flex justify-end border-t border-slate-200">
-        <button onclick="closeShareLinkModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">Đóng</button>
+      <div class="bg-slate-100 px-6 py-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200">
+        <button type="button" onclick="previewStudentLink()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>Mở Thử Giao Diện Học Sinh
+        </button>
+        <button type="button" onclick="closeShareLinkModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">Đóng</button>
       </div>
     </div>
   </div>
@@ -948,7 +996,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: XEM CHI TIẾT BÀI LÀM CỦA 1 LẦN THI                           -->
   <!-- ===================================================================== -->
-  <div id="attemptDetailModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+  <div id="attemptDetailModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
         <h3 class="font-extrabold text-base" id="attemptModalTitle">Chi tiết bài làm học sinh</h3>
@@ -1391,10 +1439,17 @@
       "gemini-2.5-pro"
     ];
 
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key) || ""; } catch (e) { return ""; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
     let state = {
       fontScale: 1,
-      geminiKey: localStorage.getItem("ntc_gemini_key") || "",
-      firebaseConfigRaw: localStorage.getItem("ntc_firebase_cfg") || "",
+      geminiKey: safeGetStorage("ntc_gemini_key"),
+      firebaseConfigRaw: safeGetStorage("ntc_firebase_cfg"),
       firebaseApp: null,
       firebaseDb: null,
       firebaseConnected: false,
@@ -1419,21 +1474,38 @@
     // 4. INITIALIZATION
     // =========================================================================
     window.addEventListener("DOMContentLoaded", async () => {
-      initExamBank();
-      loadSubmissionsLocal();
-      renderCurriculumGrade("12");
-      updateSettingsUI();
+      try {
+        initExamBank();
+        loadSubmissionsLocal();
+        renderCurriculumGrade("12");
+        updateSettingsUI();
 
-      if (state.firebaseConfigRaw) {
-        initFirebase(state.firebaseConfigRaw, false);
+        const isSharedLink = (window.location.search || "").indexOf("examId=") !== -1 ||
+                             (window.location.hash || "").indexOf("#exam=") === 0;
+
+        if (isSharedLink) {
+          document.documentElement.classList.add("student-only-mode");
+          document.getElementById("studentLoadingBox").classList.remove("hidden");
+          document.getElementById("studentEntryGate").classList.add("hidden");
+          document.getElementById("examWorkspaceContainer").classList.add("hidden");
+        } else if (state.firebaseConfigRaw) {
+          initFirebase(state.firebaseConfigRaw, false);
+        }
+
+        // Check URL parameters for Shared Exam Link (?examId=... or #exam=...)
+        const loadedShared = await checkUrlSharedExam();
+
+        if (!loadedShared) {
+          document.documentElement.classList.remove("student-only-mode");
+          document.getElementById("studentLoadingBox").classList.add("hidden");
+          loadExamIntoWorkspace(state.currentExam);
+        }
+
+        renderExamBank();
+        renderResultsTable();
+      } catch (err) {
+        console.error("Init error:", err);
       }
-
-      // Check URL parameters for Shared Exam Link (?examId=... or #exam=...)
-      await checkUrlSharedExam();
-
-      loadExamIntoWorkspace(state.currentExam);
-      renderExamBank();
-      renderResultsTable();
     });
 
     function adjustFontScale(delta) {
@@ -1547,6 +1619,12 @@
       const cfg = parseFirebaseConfig(rawConfig);
       if (!cfg || !cfg.databaseURL) {
         if (notifyUser) alert("Không tìm thấy 'databaseURL' hợp lệ trong cấu hình Firebase! Vui lòng nhập URL Realtime Database (https://...-rtdb.firebaseio.com).");
+        state.firebaseConnected = false;
+        updateSettingsUI();
+        return;
+      }
+      if (typeof firebase === "undefined") {
+        if (notifyUser) alert("Không tải được thư viện Firebase (kiểm tra kết nối mạng).");
         state.firebaseConnected = false;
         updateSettingsUI();
         return;
@@ -2103,8 +2181,18 @@ Yêu cầu:
         `<i class="fa-solid fa-file-lines mr-1"></i>Đề hiện tại: <span class="underline">${escapeHtml(state.currentExam.title)}</span>`;
 
       document.getElementById("examResultReport").classList.add("hidden");
-      document.getElementById("submitExamBtn").disabled = false;
-      document.getElementById("submitExamBtn").classList.remove("opacity-50");
+      ["submitExamBtn", "submitExamBtnBottom"].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.disabled = false;
+          b.classList.remove("opacity-50");
+          b.innerHTML = `<i class="fa-solid fa-circle-check"></i>Nộp Bài &amp; Chấm Điểm`;
+        }
+      });
+      const stuMeta = document.getElementById("studentHeaderExamMeta");
+      if (stuMeta) {
+        stuMeta.textContent = `Mã đề: ${state.currentExam.code || "0501"} • ${state.currentExam.title || "Bài thi môn Tin học"}`;
+      }
 
       if (state.isStudentSharedMode && !state.studentGatePassed) {
         if (state.timerInterval) clearInterval(state.timerInterval);
@@ -2586,8 +2674,20 @@ Yêu cầu:
       state.lastSubmission = submissionRecord;
       await saveSubmissionRecord(submissionRecord);
 
-      document.getElementById("submitExamBtn").disabled = true;
-      document.getElementById("submitExamBtn").classList.add("opacity-50");
+      ["submitExamBtn", "submitExamBtnBottom"].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.disabled = true;
+          b.classList.add("opacity-50");
+          b.innerHTML = `<i class="fa-solid fa-check-double"></i>Đã Nộp Bài`;
+        }
+      });
+      const saveStatusEl = document.getElementById("reportSaveStatus");
+      if (saveStatusEl) {
+        saveStatusEl.innerHTML = state.firebaseConnected
+          ? `<i class="fa-solid fa-cloud-arrow-up mr-1"></i>Đã tự động gửi điểm về Bảng Điểm của giáo viên (Mã đề ${escapeHtml(state.currentExam.code)})!`
+          : `<i class="fa-solid fa-circle-check mr-1"></i>Đã chấm điểm và lưu kết quả trên thiết bị này.`;
+      }
 
       renderExamQuestions();
       renderOMR();
@@ -2940,17 +3040,17 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       document.getElementById("shareExamCode").textContent = exam.code;
       document.getElementById("copySuccessMsg").classList.add("hidden");
 
-      const baseUrl = window.location.origin + window.location.pathname;
+      const baseUrl = window.location.origin && window.location.origin !== "null"
+        ? (window.location.origin + window.location.pathname)
+        : window.location.href.split("#")[0].split("?")[0];
       let shareUrl = "";
 
       if (state.firebaseConnected && state.firebaseDb) {
-        // Ensure exam exists in Firebase
         saveExamObjectToBank(exam);
         const fbEncoded = btoa(encodeURIComponent(state.firebaseConfigRaw));
         shareUrl = `${baseUrl}?examId=${encodeURIComponent(exam.id)}&fb=${encodeURIComponent(fbEncoded)}`;
         document.getElementById("shareModeTag").textContent = "Link Ngắn Firebase Cloud";
       } else {
-        // Compress exam payload directly into URL hash
         const payload = JSON.stringify({
           id: exam.id,
           code: exam.code,
@@ -2958,7 +3058,9 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           part1: exam.part1,
           part2: exam.part2
         });
-        const compressed = LZString.compressToEncodedURIComponent(payload);
+        const compressed = (typeof LZString !== "undefined")
+          ? LZString.compressToEncodedURIComponent(payload)
+          : ("b64_" + btoa(unescape(encodeURIComponent(payload))));
         shareUrl = `${baseUrl}#exam=${compressed}`;
         document.getElementById("shareModeTag").textContent = "Link Độc Lập (Không cần Server)";
       }
@@ -2971,13 +3073,26 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       document.getElementById("shareLinkModal").classList.add("hidden");
     }
 
+    function previewStudentLink() {
+      const url = document.getElementById("generatedShareUrl").value;
+      if (url) window.open(url, "_blank");
+    }
+
     function copyShareUrl() {
       const input = document.getElementById("generatedShareUrl");
+      input.focus();
       input.select();
       input.setSelectionRange(0, 99999);
-      navigator.clipboard.writeText(input.value).then(() => {
+      const showDone = () => {
         document.getElementById("copySuccessMsg").classList.remove("hidden");
-      });
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(showDone).catch(() => {
+          try { document.execCommand("copy"); showDone(); } catch (e) {}
+        });
+      } else {
+        try { document.execCommand("copy"); showDone(); } catch (e) {}
+      }
     }
 
     async function checkUrlSharedExam() {
@@ -3001,52 +3116,61 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           if (snap.val()) {
             state.currentExam = snap.val();
             enterStudentSharedMode();
-            return;
+            return true;
           }
         } catch (e) {
           console.error("Error loading shared Firebase exam:", e);
         }
       }
 
+      // Fallback: check local exam bank if examId exists locally
+      if (examId) {
+        const localFound = state.examBank.find(e => e.id === examId);
+        if (localFound) {
+          state.currentExam = JSON.parse(JSON.stringify(localFound));
+          enterStudentSharedMode();
+          return true;
+        }
+      }
+
       if (window.location.hash && window.location.hash.startsWith("#exam=")) {
         try {
           const comp = window.location.hash.slice(6);
-          const jsonStr = LZString.decompressFromEncodedURIComponent(comp);
+          let jsonStr = "";
+          if (comp.startsWith("b64_")) {
+            jsonStr = decodeURIComponent(escape(atob(comp.slice(4))));
+          } else if (typeof LZString !== "undefined") {
+            jsonStr = LZString.decompressFromEncodedURIComponent(comp);
+          }
           if (jsonStr) {
             state.currentExam = JSON.parse(jsonStr);
             enterStudentSharedMode();
+            return true;
           }
         } catch (e) {
           console.error("Error decompressing shared exam:", e);
         }
       }
+
+      // If URL explicitly had examId but could not be found
+      if (examId) {
+        document.getElementById("studentLoadingBox").innerHTML = `
+          <i class="fa-solid fa-triangle-exclamation text-3xl text-rose-500"></i>
+          <div class="font-extrabold text-slate-800 text-base">Không tìm thấy đề thi được chia sẻ!</div>
+          <div class="text-xs text-slate-600">Đề thi có thể đã bị xóa hoặc kết nối Firebase chưa mở quyền đọc. Em hãy báo lại cho giáo viên nhé.</div>
+        `;
+        return true;
+      }
+
+      return false;
     }
 
     function enterStudentSharedMode() {
       state.isStudentSharedMode = true;
       state.studentGatePassed = false;
-      document.getElementById("studentSharedBanner").classList.remove("hidden");
-      // Hide teacher-only tabs for clean student experience
-      ["generator", "bank", "export", "results"].forEach(t => {
-        document.getElementById("tab-btn-" + t).classList.add("hidden");
-      });
+      document.documentElement.classList.add("student-only-mode");
+      document.getElementById("studentLoadingBox").classList.add("hidden");
       switchTab("exam");
-      loadExamIntoWorkspace(state.currentExam);
-    }
-
-    function exitStudentMode() {
-      state.isStudentSharedMode = false;
-      state.studentGatePassed = true;
-      document.getElementById("studentSharedBanner").classList.add("hidden");
-      const topName = document.getElementById("studentNameInput");
-      const topClass = document.getElementById("studentClassInput");
-      topName.readOnly = false;
-      topClass.readOnly = false;
-      topName.classList.remove("bg-slate-100", "text-slate-700");
-      topClass.classList.remove("bg-slate-100", "text-slate-700");
-      ["generator", "bank", "export", "results"].forEach(t => {
-        document.getElementById("tab-btn-" + t).classList.remove("hidden");
-      });
       loadExamIntoWorkspace(state.currentExam);
     }
 
