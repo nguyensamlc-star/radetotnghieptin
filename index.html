@@ -12,8 +12,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <style>
     :root {
@@ -93,6 +91,67 @@
     }
     html.student-only-mode #studentMinimalHeader {
       display: block !important;
+    }
+    /* STUDENT ACTIVE EXAM LOCKDOWN (Prevent text selection & copying) */
+    body.exam-lockdown-active {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    body.exam-lockdown-active input,
+    body.exam-lockdown-active textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    /* DUAL COLUMN PYTHON / C++ CODE GRID */
+    .dual-code-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    @media (min-width: 768px) {
+      .dual-code-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .code-panel {
+      background: #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+    }
+    .code-panel-header {
+      padding: 5px 12px;
+      font-size: 0.78em;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .code-panel-python .code-panel-header {
+      background: #0f766e;
+      color: #f0fdfa;
+    }
+    .code-panel-cpp .code-panel-header {
+      background: #1d4ed8;
+      color: #eff6ff;
+    }
+    .code-panel pre {
+      margin: 0;
+      padding: 10px 12px;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      line-height: 1.48;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      flex: 1;
     }
   </style>
   <script>
@@ -185,10 +244,15 @@
           <div class="text-[11px] text-teal-300" id="studentHeaderExamMeta">Bài thi môn Tin học • Thời gian 50 phút</div>
         </div>
       </div>
-      <div class="bg-white text-slate-800 rounded-full px-2.5 py-1 flex items-center gap-1.5 text-xs font-semibold shadow-sm">
-        <span class="text-slate-500 text-[11px] px-1">Cỡ chữ:</span>
-        <button type="button" onclick="adjustFontScale(-0.08)" class="w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center font-bold" title="Thu nhỏ chữ">−</button>
-        <button type="button" onclick="adjustFontScale(0.08)" class="w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center font-bold" title="Phóng to chữ">+</button>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="studentAntiCheatBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">
+          <i class="fa-solid fa-shield-halved mr-1"></i>Giám sát thi • Vi phạm: <span id="studentCheatCountText">0</span>/3
+        </span>
+        <div class="bg-white text-slate-800 rounded-full px-2.5 py-1 flex items-center gap-1.5 text-xs font-semibold shadow-sm">
+          <span class="text-slate-500 text-[11px] px-1">Cỡ chữ:</span>
+          <button type="button" onclick="adjustFontScale(-0.08)" class="w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center font-bold" title="Thu nhỏ chữ">−</button>
+          <button type="button" onclick="adjustFontScale(0.08)" class="w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center font-bold" title="Phóng to chữ">+</button>
+        </div>
       </div>
     </div>
   </div>
@@ -263,9 +327,12 @@
 
         <div class="p-6 sm:p-8 space-y-5">
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 flex items-start gap-2.5">
-            <i class="fa-solid fa-circle-exclamation text-amber-600 text-base mt-0.5"></i>
-            <div>
-              <b>Yêu cầu bắt buộc:</b> Em phải điền đầy đủ <b>Họ và tên</b> và <b>Lớp</b> bên dưới thì đề thi mới mở khóa và bắt đầu tính giờ làm bài.
+            <i class="fa-solid fa-shield-halved text-amber-600 text-base mt-0.5"></i>
+            <div class="space-y-1">
+              <div><b>Quy chế phòng thi trực tuyến:</b></div>
+              <div>• Em bắt buộc nhập đầy đủ <b>Họ và tên</b> và <b>Lớp</b> để mở đề thi.</div>
+              <div>• Khi bắt đầu thi, hệ thống sẽ chuyển sang <b>Toàn màn hình</b>, <b>khóa chuột phải / sao chép</b> và <b>chặn chuyển tab / rời màn hình thi</b> cho đến khi em ấn <b>Nộp bài</b>.</div>
+              <div>• Nếu rời khỏi màn hình thi hoặc thoát toàn màn hình quá <b>3 lần</b>, hệ thống sẽ <b>tự động nộp bài</b> và ghi nhận vào bảng điểm giáo viên.</div>
             </div>
           </div>
 
@@ -361,8 +428,8 @@
             <i class="fa-regular fa-floppy-disk"></i>Lưu Kho đề
           </button>
 
-          <button type="button" onclick="resetExamAttempt()" class="teacher-only-control bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1.5">
-            <i class="fa-solid fa-rotate-right"></i>Làm lại
+          <button type="button" id="redoExamBtnTop" onclick="resetExamAttempt()" class="bg-white hover:bg-amber-50 text-slate-800 border border-slate-300 hover:border-amber-400 font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-right text-amber-600"></i>Làm lại
           </button>
 
           <button id="submitExamBtn" onclick="submitExam()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
@@ -377,7 +444,15 @@
           <div>
             <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2.5 py-0.5 rounded uppercase">Kết quả &amp; Chẩn đoán năng lực</span>
             <h2 class="text-xl font-extrabold mt-1" id="reportStudentHeader">Thí sinh: ... • Mã đề: 0501</h2>
-            <p class="text-xs text-emerald-100 mt-1" id="reportSaveStatus"><i class="fa-solid fa-cloud-check mr-1"></i>Kết quả đã được tự động ghi nhận vào bảng điểm!</p>
+            <p class="text-xs text-emerald-100 mt-1" id="reportSaveStatus"><i class="fa-solid fa-circle-check mr-1"></i>Kết quả đã được tự động ghi nhận vào bảng điểm!</p>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <button type="button" onclick="resetExamAttempt()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3.5 py-1.5 rounded-lg shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate-right"></i>Làm lại bài thi này
+              </button>
+              <button type="button" id="btnRetryCloudSync" onclick="retryLastSubmissionCloudSync()" class="hidden bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-cloud-arrow-up"></i>Gửi lại điểm lên máy giáo viên
+              </button>
+            </div>
           </div>
           <div class="flex items-center gap-4 bg-white/15 px-5 py-2.5 rounded-xl border border-white/25">
             <div class="text-center">
@@ -459,9 +534,14 @@
             <div class="text-xs text-slate-600">
               <i class="fa-solid fa-circle-info text-teal-600 mr-1"></i>Hãy kiểm tra lại toàn bộ đáp án Phần I và Phần II trên phiếu OMR trước khi nộp bài.
             </div>
-            <button type="button" id="submitExamBtnBottom" onclick="submitExam()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-paper-plane"></i>Nộp Bài &amp; Chấm Điểm
-            </button>
+            <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+              <button type="button" id="redoExamBtnBottom" onclick="resetExamAttempt()" class="flex-1 sm:flex-none bg-slate-100 hover:bg-amber-50 text-slate-800 border border-slate-300 hover:border-amber-400 font-bold text-sm px-5 py-3 rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-rotate-right text-amber-600"></i>Làm lại
+              </button>
+              <button type="button" id="submitExamBtnBottom" onclick="submitExam()" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i>Nộp Bài &amp; Chấm Điểm
+              </button>
+            </div>
           </div>
         </div>
 
@@ -535,11 +615,11 @@
 
           <div onclick="setGenMode('by_lesson')" id="genModeCardLesson" class="cursor-pointer rounded-xl p-4 border-2 border-slate-200 bg-white hover:border-teal-400 transition">
             <div class="flex items-center justify-between">
-              <span class="font-extrabold text-slate-800 text-sm sm:text-base"><i class="fa-solid fa-book-open mr-2 text-amber-500"></i>Chế độ 2: Ra Đề Theo Bài / Chủ Đề SGK Lớp 10, 11, 12</span>
+              <span class="font-extrabold text-slate-800 text-sm sm:text-base"><i class="fa-solid fa-book-open mr-2 text-amber-500"></i>Chế độ 2: Ôn Tập Theo Bài SGK Lớp 10, 11, 12 (Bám Sát 100% SGK)</span>
               <i class="fa-regular fa-circle text-slate-400 text-lg" id="genModeIconLesson"></i>
             </div>
             <p class="text-xs text-slate-600 mt-1.5">
-              Vẫn giữ nguyên cấu trúc đề thi của Bộ (Phần I ABCD + Phần II Đúng/Sai), nhưng chỉ tập trung vào các <b>Bài / Chủ đề SGK Kết nối tri thức</b> mà thầy/cô tick chọn bên dưới!
+              Dành riêng cho học sinh <b>ôn tập củng cố từng bài học</b>: đề sinh ra <b>chỉ sử dụng kiến thức, khái niệm và ví dụ trong SGK Tin học (Kết nối tri thức)</b> thuộc các bài đã tick chọn, không ra kiến thức ngoài SGK.
             </p>
           </div>
         </div>
@@ -586,8 +666,8 @@
             <label class="block text-xs font-bold text-slate-700 mb-1">Cấu trúc số lượng câu hỏi</label>
             <select id="genStructureOption" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium bg-white">
               <option value="full_30">Chuẩn Bộ GD&amp;ĐT: 24 câu P.I + 6 câu P.II (2 Chung, 2 CS, 2 ICT)</option>
-              <option value="compact_16">Đề kiểm tra 45p theo bài: 16 câu P.I + 4 câu P.II (2 Chung, 1 CS, 1 ICT)</option>
-              <option value="mini_12">Đề luyện tập nhanh: 12 câu P.I + 2 câu P.II Đúng/Sai</option>
+              <option value="compact_16">Đề ôn tập chủ đề (45 phút): 16 câu P.I + 4 câu P.II (2 Chung, 1 CS, 1 ICT)</option>
+              <option value="mini_12">Đề ôn tập theo bài SGK: 12 câu P.I + 2 câu P.II Chung (100% nội dung SGK)</option>
             </select>
           </div>
           <div>
@@ -792,6 +872,16 @@
           </div>
         </div>
 
+        <!-- SYNC STATUS BANNER -->
+        <div id="resultsSyncBanner" class="rounded-xl p-3.5 text-xs flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 text-amber-900">
+          <div id="resultsSyncBannerText">
+            <i class="fa-solid fa-circle-info text-amber-600 mr-1.5"></i>Đang hiển thị điểm lưu trên trình duyệt này. Để tự động tổng hợp điểm từ máy/điện thoại học sinh gửi về, hãy kết nối <b>Firebase Realtime Database</b> trước khi copy link gửi học sinh.
+          </div>
+          <button type="button" onclick="openSettingsModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">
+            <i class="fa-solid fa-gear mr-1"></i>Cài đặt Firebase
+          </button>
+        </div>
+
         <!-- PART A: SUMMARY TABLE GROUPED BY EXAM -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
@@ -877,6 +967,7 @@
                   <th class="py-3 px-3 font-bold text-right">Điểm P.I</th>
                   <th class="py-3 px-3 font-bold text-right">Điểm P.II</th>
                   <th class="py-3 px-3 font-bold text-right">Tổng điểm</th>
+                  <th class="py-3 px-3 font-bold text-center">Chuyển tab / Vi phạm</th>
                   <th class="py-3 px-3 font-bold">Phần còn yếu cần cải thiện</th>
                   <th class="py-3 px-3 font-bold">Thời gian nộp</th>
                   <th class="py-3 px-3 font-bold text-center">Chi tiết</th>
@@ -934,9 +1025,15 @@
           </label>
           <p class="text-slate-600">Dán <b>Firebase Realtime Database URL</b> (ví dụ: <code>https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app</code>) hoặc dán nguyên đoạn <code>firebaseConfig</code> JSON của bạn:</p>
           <textarea id="inputFirebaseConfig" rows="4" placeholder='https://your-project-default-rtdb.firebaseio.com  (hoặc dán JSON {"apiKey": "...", "databaseURL": "..."})' class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono text-xs bg-white outline-none focus:border-indigo-600"></textarea>
-          <p class="text-[11px] text-slate-500">
-            <i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i>Khi liên kết Firebase, link gửi cho học sinh sẽ tự động kèm cấu hình để điểm của học sinh tự động đổ về máy giáo viên!
-          </p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] text-slate-500">
+              <i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i>Lưu ý mở quyền đọc/ghi trong mục <b>Rules</b> của Firebase Realtime Database: <code>{ "rules": { ".read": true, ".write": true } }</code>
+            </p>
+            <button type="button" onclick="testFirebaseConnection()" id="btnTestFirebase" class="bg-indigo-700 hover:bg-indigo-600 text-white font-bold px-3.5 py-1.5 rounded-lg whitespace-nowrap">
+              <i class="fa-solid fa-plug-circle-check mr-1"></i>Kiểm tra kết nối Firebase
+            </button>
+          </div>
+          <div id="firebaseTestResult" class="hidden font-mono text-[11px] bg-slate-900 text-emerald-300 p-2.5 rounded-lg"></div>
         </div>
       </div>
 
@@ -1003,6 +1100,31 @@
         <button onclick="document.getElementById('attemptDetailModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="attemptModalBody" class="p-6 max-h-[75vh] overflow-y-auto text-xs space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: KHÓA MÀN HÌNH CHỐNG CHUYỂN TAB / THOÁT TOÀN MÀN HÌNH         -->
+  <!-- ===================================================================== -->
+  <div id="examLockOverlay" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border-4 border-rose-600 overflow-hidden text-center">
+      <div class="bg-rose-600 text-white px-6 py-5 space-y-1">
+        <i class="fa-solid fa-triangle-exclamation text-4xl text-amber-300"></i>
+        <h3 class="font-extrabold text-xl uppercase tracking-wide mt-1">Cảnh Báo Vi Phạm Quy Chế Thi!</h3>
+        <p class="text-xs text-rose-100">Hệ thống đã phát hiện thao tác rời khỏi màn hình làm bài</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-sm font-bold text-rose-900" id="examLockReasonText">
+          Bạn vừa chuyển tab hoặc thoát chế độ toàn màn hình!
+        </div>
+        <div class="text-xs text-slate-600 leading-relaxed">
+          Số lần vi phạm đã ghi nhận: <span id="examLockCountDisplay" class="font-extrabold text-rose-600 text-base">1 / 3</span>.<br />
+          Trong thời gian thi, em <b>không được chuyển tab, không nhấn chuột phải và không thoát toàn màn hình</b>. Nếu vi phạm đủ <b>3 lần</b>, bài thi sẽ tự động nộp ngay lập tức!
+        </div>
+        <button type="button" onclick="resumeFullscreenAfterWarning()" class="w-full bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-600 hover:to-emerald-500 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-expand"></i>Quay Lại Toàn Màn Hình &amp; Tiếp Tục Làm Bài
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1153,7 +1275,7 @@
         createdAt: "2026-12-01 08:00",
         part1: [
           { q: "Một tệp video bài giảng Tin học có dung lượng 2 GB. Theo quy ước chuẩn nhị phân trong tin học (1 GB = 1024 MB), dung lượng của tệp video này tương đương với bao nhiêu Megabyte (MB)?", options: ["1024 MB", "2000 MB", "2048 MB", "4096 MB"], ans: 2, grade: "10", topic: "Lớp 10 - Bài 1: Thông tin và xử lí thông tin", level: "Nhận biết", explain: "1 GB = 1024 MB nên 2 GB = 2 × 1024 = 2048 MB." },
-          { q: "Cho đoạn chương trình Python sau:\n```python\ns = 0\nfor i in range(1, 6):\n    if i % 2 == 1:\n        s += i\nprint(s)\n```\nKết quả in ra màn hình là bao nhiêu?", options: ["6", "9", "15", "4"], ans: 1, grade: "10", topic: "Lớp 10 - Bài 20-23: Câu lệnh lặp for, while", level: "Thông hiểu", explain: "Các số lẻ trong range(1, 6) là 1, 3, 5. Tổng s = 1 + 3 + 5 = 9." },
+          { q: "Cho đoạn chương trình sau (viết bằng ngôn ngữ Python và C++):\n```python\ns = 0\nfor i in range(1, 6):\n    if i % 2 == 1:\n        s += i\nprint(s)\n```\n```cpp\nint s = 0;\nfor (int i = 1; i < 6; i++) {\n    if (i % 2 == 1)\n        s += i;\n}\ncout << s;\n```\nKết quả in ra màn hình là bao nhiêu?", options: ["6", "9", "15", "4"], ans: 1, grade: "10", topic: "Lớp 10 - Bài 20-23: Câu lệnh lặp for, while", level: "Thông hiểu", explain: "Các số lẻ từ 1 đến 5 là 1, 3, 5. Tổng s = 1 + 3 + 5 = 9." },
           { q: "Hành vi nào sau đây vi phạm pháp luật và đạo đức trong môi trường số?", options: ["Chia sẻ đường link bài giảng công khai của thầy cô lên nhóm lớp.", "Sử dụng phần mềm mã nguồn mở miễn phí để học tập.", "Tự ý đăng tải thông tin cá nhân, số điện thoại của người khác lên mạng xã hội mà chưa được đồng ý.", "Trích dẫn rõ nguồn tác giả khi sử dụng tài liệu tham khảo."], ans: 2, grade: "10", topic: "Lớp 10 - Bài 11: Ứng xử trên môi trường số", level: "Nhận biết", explain: "Phát tán dữ liệu cá nhân của người khác trái phép là hành vi vi phạm pháp luật về an ninh mạng và quyền riêng tư." },
           { q: "Trong cơ sở dữ liệu quan hệ, thuộc tính (hoặc nhóm thuộc tính) dùng để xác định duy nhất mỗi bản ghi trong một bảng được gọi là gì?", options: ["Khóa ngoài (Foreign Key)", "Khóa chính (Primary Key)", "Trường dữ liệu (Field)", "Chỉ mục (Index)"], ans: 1, grade: "11", topic: "Lớp 11 - Bài 13: Cơ sở dữ liệu quan hệ", level: "Nhận biết", explain: "Khóa chính (Primary Key) dùng để định danh duy nhất mỗi bộ (bản ghi) trong bảng." },
           { q: "Câu lệnh SQL nào sau đây dùng để lấy danh sách họ tên (HoTen) của các học sinh có điểm Tin (DiemTin) lớn hơn hoặc bằng 8.0 từ bảng HOCSINH?", options: ["SELECT HoTen FROM HOCSINH WHERE DiemTin >= 8.0;", "GET HoTen IN HOCSINH IF DiemTin >= 8.0;", "SELECT * FROM HOCSINH ORDER BY DiemTin >= 8.0;", "UPDATE HOCSINH SET HoTen WHERE DiemTin >= 8.0;"], ans: 0, grade: "11", topic: "Lớp 11 - Bài 14: SQL – Ngôn ngữ truy vấn có cấu trúc", level: "Thông hiểu", explain: "Cú pháp truy vấn có điều kiện trong SQL là SELECT <cột> FROM <bảng> WHERE <điều kiện>;." },
@@ -1202,7 +1324,7 @@
           },
           {
             id: 3, group: "CS",
-            stem: "Cho thuật toán tìm kiếm nhị phân (Binary Search) viết bằng ngôn ngữ Python để tìm vị trí của phần tử `x` trong danh sách `A` đã được sắp xếp tăng dần:\n```python\ndef binary_search(A, x):\n    left, right = 0, len(A) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if A[mid] == x:\n            return mid\n        elif A[mid] < x:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n```",
+            stem: "Cho thuật toán tìm kiếm nhị phân (Binary Search) viết bằng ngôn ngữ Python và C++ để tìm vị trí của phần tử `x` trong dãy `A` gồm $n$ phần tử đã được sắp xếp tăng dần:\n```python\ndef binary_search(A, x):\n    left, right = 0, len(A) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if A[mid] == x:\n            return mid\n        elif A[mid] < x:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n```\n```cpp\nint binary_search(int A[], int n, int x) {\n    int left = 0, right = n - 1;\n    while (left <= right) {\n        int mid = (left + right) / 2;\n        if (A[mid] == x)\n            return mid;\n        else if (A[mid] < x)\n            left = mid + 1;\n        else\n            right = mid - 1;\n    }\n    return -1;\n}\n```",
             topic: "Lớp 11 - CS: Thuật toán tìm kiếm nhị phân & Độ phức tạp",
             items: [
               { text: "Thuật toán tìm kiếm nhị phân có thể áp dụng trực tiếp và luôn cho kết quả đúng trên một danh sách chưa được sắp xếp.", ans: false, explain: "Sai: Điều kiện tiên quyết của tìm kiếm nhị phân là danh sách phải được sắp xếp theo thứ tự." },
@@ -1254,7 +1376,7 @@
         createdAt: "2026-12-02 09:30",
         part1: [
           { q: "Hệ nhị phân sử dụng bao nhiêu chữ số cơ bản để biểu diễn mọi thông tin số trong máy tính?", options: ["2 chữ số (0 và 1)", "8 chữ số (từ 0 đến 7)", "10 chữ số (từ 0 đến 9)", "16 chữ số"], ans: 0, grade: "10", topic: "Lớp 10 - Bài 4: Hệ nhị phân và dữ liệu số nguyên", level: "Nhận biết", explain: "Hệ nhị phân dùng 2 kí hiệu 0 và 1 (bit)." },
-          { q: "Trong Python, hàm `len(\"Tin hoc 12\")` trả về giá trị nào sau đây?", options: ["8", "9", "10", "11"], ans: 2, grade: "10", topic: "Lớp 10 - Bài 24-27: Xâu kí tự (String)", level: "Thông hiểu", explain: "Chuỗi 'Tin hoc 12' có 10 kí tự tính cả 2 dấu cách." },
+          { q: "Cho đoạn chương trình xử lí xâu kí tự sau (bằng Python và C++):\n```python\ns = \"Tin hoc 12\"\nprint(len(s))\n```\n```cpp\nstring s = \"Tin hoc 12\";\ncout << s.length();\n```\nKết quả in ra màn hình là giá trị nào sau đây?", options: ["8", "9", "10", "11"], ans: 2, grade: "10", topic: "Lớp 10 - Bài 24-27: Xâu kí tự (String)", level: "Thông hiểu", explain: "Xâu 'Tin hoc 12' có đúng 10 kí tự tính cả 2 dấu cách." },
           { q: "Bộ mã Unicode ra đời nhằm khắc phục hạn chế lớn nhất nào của bảng mã ASCII?", options: ["Không biểu diễn được các chữ số thập phân.", "Chỉ có 128 hoặc 256 kí tự nên không biểu diễn đủ kí tự của nhiều ngôn ngữ trên thế giới như tiếng Việt có dấu.", "Chiếm quá nhiều dung lượng bộ nhớ RAM.", "Không dùng được trên mạng Internet."], ans: 1, grade: "10", topic: "Lớp 10 - Bài 3: Dữ liệu văn bản", level: "Nhận biết", explain: "Unicode hỗ trợ hàng trăm nghìn kí tự của hầu hết các ngôn ngữ trên thế giới." },
           { q: "Phần mềm nguồn mở (Open Source Software) có đặc điểm nổi bật nào sau đây?", options: ["Người dùng được cung cấp mã nguồn để nghiên cứu, sửa đổi và phân phối lại theo giấy phép quy định.", "Luôn bắt buộc phải trả phí bản quyền hàng tháng mới được cài đặt.", "Không bao giờ chạy được trên hệ điều hành Linux.", "Chỉ do một cá nhân duy nhất phát triển và cấm chia sẻ."], ans: 0, grade: "11", topic: "Lớp 11 - Bài 3: Phần mềm nguồn mở", level: "Nhận biết", explain: "Phần mềm nguồn mở công khai mã nguồn theo các giấy phép như GNU GPL." },
           { q: "Trong mô hình CSDL quan hệ, mỗi hàng của một bảng được gọi là gì?", options: ["Thuộc tính (Attribute)", "Bản ghi / Bộ (Record / Tuple)", "Miền giá trị (Domain)", "Khung nhìn (View)"], ans: 1, grade: "11", topic: "Lớp 11 - Bài 13: Cơ sở dữ liệu quan hệ", level: "Nhận biết", explain: "Mỗi hàng là một bản ghi (bộ), mỗi cột là một trường (thuộc tính)." },
@@ -1303,7 +1425,7 @@
           },
           {
             id: 3, group: "CS",
-            stem: "Cho đoạn chương trình Python thực hiện thuật toán sắp xếp nổi bọt (Bubble Sort) trên một danh sách số nguyên `a`:\n```python\ndef bubble_sort(a):\n    n = len(a)\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if a[j] > a[j + 1]:\n                a[j], a[j + 1] = a[j + 1], a[j]\n    return a\n```",
+            stem: "Cho đoạn chương trình thực hiện thuật toán sắp xếp nổi bọt (Bubble Sort) trên một dãy số nguyên `a` gồm $n$ phần tử (viết bằng Python và C++):\n```python\ndef bubble_sort(a):\n    n = len(a)\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if a[j] > a[j + 1]:\n                a[j], a[j + 1] = a[j + 1], a[j]\n    return a\n```\n```cpp\nvoid bubble_sort(int a[], int n) {\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = 0; j < n - 1 - i; j++) {\n            if (a[j] > a[j + 1]) {\n                swap(a[j], a[j + 1]);\n            }\n        }\n    }\n}\n```",
             topic: "Lớp 11 - CS: Thuật toán sắp xếp & Độ phức tạp",
             items: [
               { text: "Hàm `bubble_sort` sắp xếp danh sách `a` theo thứ tự không giảm (tăng dần).", ans: true, explain: "Đúng: Khi `a[j] > a[j+1]` thì hoán đổi, đưa phần tử lớn dần về cuối danh sách." },
@@ -1358,9 +1480,9 @@
         // Lớp 10
         { q: "Trong hệ nhị phân, số $13_{10}$ (hệ thập phân) được biểu diễn thành dãy bit nào sau đây?", options: ["1011", "1101", "1110", "1001"], ans: 1, grade: "10", topic: "Lớp 10 - Bài 4: Hệ nhị phân và dữ liệu số nguyên", level: "Thông hiểu", explain: "13 = 8 + 4 + 0 + 1 = 1×2³ + 1×2² + 0×2¹ + 1×2⁰ = 1101₂." },
         { q: "Phép toán lôgic `True and (not False)` cho kết quả là giá trị nào?", options: ["True", "False", "0", "Lỗi cú pháp"], ans: 0, grade: "10", topic: "Lớp 10 - Bài 5: Dữ liệu lôgic", level: "Nhận biết", explain: "not False là True; True and True cho kết quả True." },
-        { q: "Trong Python, đoạn lệnh sau in ra kết quả gì?\n```python\na = [10, 20, 30, 40]\nprint(a[1] + a[-1])\n```", options: ["50", "60", "30", "70"], ans: 1, grade: "10", topic: "Lớp 10 - Bài 24-27: Kiểu dữ liệu danh sách (List)", level: "Thông hiểu", explain: "a[1] = 20, a[-1] = 40 nên tổng bằng 60." },
+        { q: "Cho đoạn chương trình thao tác trên dãy số sau (bằng Python và C++):\n```python\na = [10, 20, 30, 40]\nprint(a[1] + a[3])\n```\n```cpp\nint a[] = {10, 20, 30, 40};\ncout << a[1] + a[3];\n```\nKết quả in ra màn hình là bao nhiêu?", options: ["50", "60", "30", "70"], ans: 1, grade: "10", topic: "Lớp 10 - Bài 24-27: Kiểu dữ liệu danh sách (List)", level: "Thông hiểu", explain: "Chỉ số đánh từ 0 nên a[1] = 20, a[3] = 40; tổng bằng 60." },
         { q: "Giấy phép công cộng phổ biến nào cho phép người dùng tự do sử dụng, sao chép, sửa đổi mã nguồn với điều kiện các phiên bản phái sinh cũng phải mở mã nguồn?", options: ["GNU GPL", "Copyright độc quyền thương mại", "Trialware 30 ngày", "Shareware đóng mã"], ans: 0, grade: "10", topic: "Lớp 10 - Bài 11: Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", level: "Nhận biết", explain: "GNU General Public License (GPL) là giấy phép phần mềm tự do nguồn mở tiêu biểu." },
-        { q: "Để định nghĩa một hàm có tên `tinh_tong` nhận hai tham số `x, y` trong Python, dòng tiêu đề hàm nào đúng cú pháp?", options: ["`def tinh_tong(x, y):`", "`function tinh_tong(x, y):`", "`func tinh_tong(x, y)`", "`define tinh_tong(x, y):`"], ans: 0, grade: "10", topic: "Lớp 10 - Bài 28-32: Hàm (Function) trong Python", level: "Nhận biết", explain: "Python dùng từ khóa `def` và dấu hai chấm `:` cuối dòng khai báo hàm." },
+        { q: "Cho hàm tính giá trị biểu thức sau (viết bằng Python và C++):\n```python\ndef tinh(x, y):\n    return x * 2 + y\nprint(tinh(3, 4))\n```\n```cpp\nint tinh(int x, int y) {\n    return x * 2 + y;\n}\ncout << tinh(3, 4);\n```\nKết quả in ra màn hình là bao nhiêu?", options: ["10", "11", "14", "7"], ans: 0, grade: "10", topic: "Lớp 10 - Bài 28-32: Hàm (Function) trong Python", level: "Nhận biết", explain: "Với x = 3, y = 4 thì x * 2 + y = 3 * 2 + 4 = 10." },
         // Lớp 11
         { q: "Cổng lôgic nào cho đầu ra bằng `1` khi và chỉ khi **tất cả** các đầu vào đều bằng `1`?", options: ["Cổng OR", "Cổng AND", "Cổng NOT", "Cổng XOR"], ans: 1, grade: "11", topic: "Lớp 11 - Bài 4: Bên trong máy tính (CPU, RAM, cổng logic)", level: "Nhận biết", explain: "Cổng AND (phép nhân lôgic) chỉ cho kết quả 1 khi mọi đầu vào đều là 1." },
         { q: "Trong quản trị cơ sở dữ liệu, việc sao lưu (Backup) dữ liệu định kỳ nhằm mục đích chính nào sau đây?", options: ["Tăng tốc độ xung nhịp của CPU.", "Khôi phục lại dữ liệu khi hệ thống gặp sự cố hỏng phần cứng, virus hoặc thao tác xóa nhầm.", "Tự động chuẩn hóa tất cả bảng về dạng chuẩn 3NF.", "Thay thế hoàn toàn việc phân quyền người dùng."], ans: 1, grade: "11", topic: "Lớp 11 - Bài 15: Bảo mật và an toàn hệ cơ sở dữ liệu", level: "Nhận biết", explain: "Sao lưu dự phòng đảm bảo an toàn và khả năng phục hồi dữ liệu sau sự cố." },
@@ -1402,7 +1524,7 @@
         },
         {
           id: 103, group: "CS",
-          stem: "Cho hàm Python tính tổng các phần tử chẵn trong một danh sách số nguyên `A`:\n```python\ndef tong_chan(A):\n    s = 0\n    for x in A:\n        if x % 2 == 0:\n            s = s + x\n    return s\n```",
+          stem: "Cho hàm tính tổng các phần tử chẵn trong một dãy số nguyên `A` gồm $n$ phần tử (viết bằng Python và C++):\n```python\ndef tong_chan(A):\n    s = 0\n    for x in A:\n        if x % 2 == 0:\n            s = s + x\n    return s\n```\n```cpp\nint tong_chan(int A[], int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++) {\n        if (A[i] % 2 == 0)\n            s = s + A[i];\n    }\n    return s;\n}\n```",
           topic: "Lớp 10-11 - CS: Hàm, Danh sách & Đánh giá thuật toán",
           items: [
             { text: "Với `A = [3, 4, 7, 8, 10]`, lời gọi `tong_chan(A)` trả về giá trị `22`.", ans: true, explain: "Đúng: Các phần tử chẵn là 4, 8, 10; tổng = 4 + 8 + 10 = 22." },
@@ -1450,9 +1572,12 @@
       fontScale: 1,
       geminiKey: safeGetStorage("ntc_gemini_key"),
       firebaseConfigRaw: safeGetStorage("ntc_firebase_cfg"),
-      firebaseApp: null,
-      firebaseDb: null,
+      firebaseDbUrl: "",
       firebaseConnected: false,
+      resultsPollInterval: null,
+      cheatWarnings: 0,
+      cheatLogs: [],
+      lastCheatEventAt: 0,
       currentExam: JSON.parse(JSON.stringify(BUILTIN_SAMPLE_EXAMS[0])),
       selectedTrack: "CS", // "CS" or "ICT"
       userAnswersP1: {}, // { 0: 2, ... }
@@ -1508,6 +1633,17 @@
       }
     });
 
+    // Cross-tab realtime sync via localStorage
+    window.addEventListener("storage", (e) => {
+      if (e.key === "ntc_submissions") {
+        loadSubmissionsLocal();
+        renderResultsTable();
+      } else if (e.key === "ntc_exam_bank") {
+        initExamBank();
+        renderExamBank();
+      }
+    });
+
     function adjustFontScale(delta) {
       state.fontScale = Math.min(1.3, Math.max(0.8, +(state.fontScale + delta).toFixed(2)));
       document.documentElement.style.setProperty("--font-scale", state.fontScale);
@@ -1535,8 +1671,25 @@
           btn.classList.add("nav-tab-inactive");
         }
       });
-      if (tabName === "bank") renderExamBank();
-      if (tabName === "results") renderResultsTable();
+      if (state.resultsPollInterval) {
+        clearInterval(state.resultsPollInterval);
+        state.resultsPollInterval = null;
+      }
+      if (tabName === "bank") {
+        initExamBank();
+        renderExamBank();
+        if (state.firebaseConnected) syncBankFromFirebase(false);
+      }
+      if (tabName === "results") {
+        loadSubmissionsLocal();
+        renderResultsTable();
+        if (state.firebaseConnected) {
+          syncSubmissionsFromFirebase(false);
+          state.resultsPollInterval = setInterval(() => {
+            syncSubmissionsFromFirebase(false);
+          }, 8000);
+        }
+      }
       if (tabName === "export") {
         document.getElementById("exportCurrentExamInfo").textContent = `Mã ${state.currentExam.code} - ${state.currentExam.title}`;
       }
@@ -1555,21 +1708,21 @@
       document.getElementById("settingsModal").classList.add("hidden");
     }
 
-    function saveSettings() {
+    async function saveSettings() {
       const key = document.getElementById("inputGeminiKey").value.trim();
       const fbRaw = document.getElementById("inputFirebaseConfig").value.trim();
 
       state.geminiKey = key;
-      localStorage.setItem("ntc_gemini_key", key);
+      safeSetStorage("ntc_gemini_key", key);
 
       state.firebaseConfigRaw = fbRaw;
-      localStorage.setItem("ntc_firebase_cfg", fbRaw);
+      safeSetStorage("ntc_firebase_cfg", fbRaw);
 
       if (fbRaw) {
-        initFirebase(fbRaw, true);
+        await initFirebase(fbRaw, true);
       } else {
         state.firebaseConnected = false;
-        state.firebaseDb = null;
+        state.firebaseDbUrl = "";
       }
 
       updateSettingsUI();
@@ -1578,86 +1731,148 @@
 
     function updateSettingsUI() {
       const keyBadge = document.getElementById("apiKeyStatusBadge");
-      if (state.geminiKey) {
-        keyBadge.className = "text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold cursor-pointer";
-        keyBadge.innerHTML = `<i class="fa-solid fa-key mr-1"></i>API Key: Sẵn sàng`;
-      } else {
-        keyBadge.className = "text-xs px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 font-medium cursor-pointer";
-        keyBadge.innerHTML = `<i class="fa-solid fa-key mr-1"></i>Chưa có Key`;
+      if (keyBadge) {
+        if (state.geminiKey) {
+          keyBadge.className = "text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold cursor-pointer";
+          keyBadge.innerHTML = `<i class="fa-solid fa-key mr-1"></i>API Key: Sẵn sàng`;
+        } else {
+          keyBadge.className = "text-xs px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 font-medium cursor-pointer";
+          keyBadge.innerHTML = `<i class="fa-solid fa-key mr-1"></i>Chưa có Key`;
+        }
       }
 
       const fbBadge = document.getElementById("firebaseStatusBadge");
-      if (state.firebaseConnected) {
-        fbBadge.className = "text-xs px-2.5 py-1.5 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/40 font-semibold cursor-pointer";
-        fbBadge.innerHTML = `<i class="fa-solid fa-cloud mr-1"></i>Firebase Connected`;
-      } else {
-        fbBadge.className = "text-xs px-2.5 py-1.5 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 font-medium cursor-pointer";
-        fbBadge.innerHTML = `<i class="fa-solid fa-database mr-1"></i>Local Storage`;
+      if (fbBadge) {
+        if (state.firebaseConnected) {
+          fbBadge.className = "text-xs px-2.5 py-1.5 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/40 font-semibold cursor-pointer";
+          fbBadge.innerHTML = `<i class="fa-solid fa-cloud mr-1"></i>Firebase Connected`;
+        } else {
+          fbBadge.className = "text-xs px-2.5 py-1.5 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 font-medium cursor-pointer";
+          fbBadge.innerHTML = `<i class="fa-solid fa-database mr-1"></i>Local Storage`;
+        }
+      }
+
+      const resBanner = document.getElementById("resultsSyncBanner");
+      const resBannerText = document.getElementById("resultsSyncBannerText");
+      if (resBanner && resBannerText) {
+        if (state.firebaseConnected && state.firebaseDbUrl) {
+          resBanner.className = "rounded-xl p-3.5 text-xs flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 text-emerald-900";
+          resBannerText.innerHTML = `<i class="fa-solid fa-cloud-arrow-down text-emerald-600 mr-1.5"></i><b>Đã kết nối Firebase Cloud:</b> Điểm học sinh làm bài từ link chia sẻ sẽ tự động đồng bộ về bảng điểm này mỗi 8 giây (hoặc bấm <b>Làm mới từ Firebase</b>).`;
+        } else {
+          resBanner.className = "rounded-xl p-3.5 text-xs flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 text-amber-900";
+          resBannerText.innerHTML = `<i class="fa-solid fa-circle-info text-amber-600 mr-1.5"></i>Đang hiển thị điểm lưu trên trình duyệt này. Để tự động tổng hợp điểm từ máy/điện thoại học sinh gửi về, hãy kết nối <b>Firebase Realtime Database</b> trước khi copy link gửi học sinh.`;
+        }
       }
     }
 
-    function parseFirebaseConfig(raw) {
-      if (!raw) return null;
-      if (raw.startsWith("http://") || raw.startsWith("https://")) {
-        return { databaseURL: raw.replace(/\/$/, "") };
+    function extractFirebaseDatabaseUrl(raw) {
+      if (!raw) return "";
+      const cleaned = raw.trim();
+      const urlMatch = cleaned.match(/https?:\/\/[a-zA-Z0-9._-]+(?:firebaseio\.com|firebasedatabase\.app)(?:\/[^\s"'`,}]*)?/i);
+      if (urlMatch) {
+        return urlMatch[0].replace(/\/+$/, "");
       }
-      try {
-        const match = raw.match(/\{[\s\S]*\}/);
-        if (match) {
-          let jsonStr = match[0]
-            .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-            .replace(/'/g, '"');
-          return JSON.parse(jsonStr);
-        }
-      } catch (e) {
-        console.error("Parse Firebase config error:", e);
+      const projMatch = cleaned.match(/["']?projectId["']?\s*:\s*["']([a-zA-Z0-9_-]+)["']/i);
+      if (projMatch) {
+        return `https://${projMatch[1]}-default-rtdb.firebaseio.com`;
       }
-      return null;
+      return "";
     }
 
-    function initFirebase(rawConfig, notifyUser = false) {
-      const cfg = parseFirebaseConfig(rawConfig);
-      if (!cfg || !cfg.databaseURL) {
-        if (notifyUser) alert("Không tìm thấy 'databaseURL' hợp lệ trong cấu hình Firebase! Vui lòng nhập URL Realtime Database (https://...-rtdb.firebaseio.com).");
-        state.firebaseConnected = false;
-        updateSettingsUI();
-        return;
+    async function fbRestGet(path) {
+      if (!state.firebaseDbUrl) throw new Error("Chưa cấu hình Firebase Database URL.");
+      const url = `${state.firebaseDbUrl}/${path.replace(/^\/+/, "")}.json`;
+      const resp = await fetch(url, { method: "GET", cache: "no-store" });
+      if (!resp.ok) {
+        let detail = `HTTP ${resp.status}`;
+        try {
+          const j = await resp.json();
+          if (j && j.error) detail = j.error;
+        } catch (e) {}
+        throw new Error(detail);
       }
-      if (typeof firebase === "undefined") {
-        if (notifyUser) alert("Không tải được thư viện Firebase (kiểm tra kết nối mạng).");
-        state.firebaseConnected = false;
-        updateSettingsUI();
-        return;
+      return await resp.json();
+    }
+
+    async function fbRestPut(path, payload) {
+      if (!state.firebaseDbUrl) throw new Error("Chưa cấu hình Firebase Database URL.");
+      const url = `${state.firebaseDbUrl}/${path.replace(/^\/+/, "")}.json`;
+      const resp = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) {
+        let detail = `HTTP ${resp.status}`;
+        try {
+          const j = await resp.json();
+          if (j && j.error) detail = j.error;
+        } catch (e) {}
+        throw new Error(detail);
       }
+      return await resp.json();
+    }
+
+    async function fbRestDelete(path) {
+      if (!state.firebaseDbUrl) return;
+      const url = `${state.firebaseDbUrl}/${path.replace(/^\/+/, "")}.json`;
+      await fetch(url, { method: "DELETE" });
+    }
+
+    async function initFirebase(rawConfig, notifyUser = false) {
+      const dbUrl = extractFirebaseDatabaseUrl(rawConfig);
+      if (!dbUrl) {
+        if (notifyUser) alert("Không tìm thấy đường dẫn Firebase Realtime Database hợp lệ (dạng https://...-rtdb.firebaseio.com hoặc .firebasedatabase.app)!");
+        state.firebaseConnected = false;
+        state.firebaseDbUrl = "";
+        updateSettingsUI();
+        return false;
+      }
+
+      state.firebaseDbUrl = dbUrl;
+      state.firebaseConnected = true;
+      updateSettingsUI();
+
       try {
-        if (firebase.apps.length) {
-          firebase.apps.forEach(app => app.delete());
-        }
-        state.firebaseApp = firebase.initializeApp(cfg);
-        state.firebaseDb = firebase.database();
-        state.firebaseConnected = true;
-        updateSettingsUI();
-        syncBankFromFirebase(false);
-        syncSubmissionsFromFirebase(false);
-        // Real-time listener for incoming student submissions
-        state.firebaseDb.ref("submissions").on("value", (snap) => {
-          const val = snap.val();
-          if (val) {
-            const cloudList = Object.values(val);
-            const map = new Map();
-            state.submissions.forEach(s => map.set(s.id, s));
-            cloudList.forEach(s => map.set(s.id, s));
-            state.submissions = Array.from(map.values()).sort((a, b) => (b.id > a.id ? 1 : -1));
-            localStorage.setItem("ntc_submissions", JSON.stringify(state.submissions));
-            renderResultsTable();
-          }
-        });
-        if (notifyUser) alert("Kết nối Firebase Realtime Database thành công!");
+        await Promise.all([
+          syncBankFromFirebase(false),
+          syncSubmissionsFromFirebase(false)
+        ]);
+        if (notifyUser) alert(`Kết nối Firebase Realtime Database thành công!\nURL: ${dbUrl}`);
+        return true;
       } catch (err) {
         console.error("Firebase init error:", err);
-        state.firebaseConnected = false;
-        updateSettingsUI();
-        if (notifyUser) alert("Lỗi khởi tạo Firebase: " + err.message);
+        if (notifyUser) {
+          alert(`Đã lưu URL Firebase nhưng gặp lỗi truy cập (${err.message}).\nHãy kiểm tra mục Rules trong Firebase Realtime Database đã đặt ".read": true và ".write": true chưa!`);
+        }
+        return false;
+      }
+    }
+
+    async function testFirebaseConnection() {
+      const raw = document.getElementById("inputFirebaseConfig").value.trim();
+      const box = document.getElementById("firebaseTestResult");
+      box.classList.remove("hidden");
+      const dbUrl = extractFirebaseDatabaseUrl(raw);
+      if (!dbUrl) {
+        box.innerHTML = `<span class="text-rose-400">❌ Không tìm thấy databaseURL hợp lệ (ví dụ: https://du-an-default-rtdb.asia-southeast1.firebasedatabase.app).</span>`;
+        return;
+      }
+      box.innerHTML = `🔄 Đang kiểm tra quyền Đọc &amp; Ghi tới: ${escapeHtml(dbUrl)} ...`;
+      const prevUrl = state.firebaseDbUrl;
+      state.firebaseDbUrl = dbUrl;
+      try {
+        await fbRestPut("_connection_test", { ok: true, time: new Date().toISOString() });
+        const check = await fbRestGet("_connection_test");
+        if (check && check.ok) {
+          box.innerHTML = `<span class="text-emerald-300 font-bold">✅ KẾT NỐI THÀNH CÔNG! Quyền Đọc &amp; Ghi Firebase hoạt động tốt. Điểm học sinh sẽ tự động đổ về bảng điểm!</span>`;
+        } else {
+          box.innerHTML = `<span class="text-amber-300">⚠️ Ghi thành công nhưng không đọc lại được dữ liệu kiểm tra.</span>`;
+        }
+      } catch (e) {
+        box.innerHTML = `<span class="text-rose-400 font-bold">❌ LỖI KẾT NỐI (${escapeHtml(e.message)}).</span><br><span class="text-amber-200">Hãy mở Firebase Console → Realtime Database → Rules và đặt:<br>{ "rules": { ".read": true, ".write": true } } rồi bấm Publish.</span>`;
+      } finally {
+        state.firebaseDbUrl = prevUrl;
       }
     }
 
@@ -1838,18 +2053,28 @@
       const iconLes = document.getElementById("genModeIconLesson");
       const panel = document.getElementById("lessonSelectorPanel");
 
+      const structSel = document.getElementById("genStructureOption");
+      const titleInput = document.getElementById("genExamTitle");
       if (mode === "standard") {
         cardStd.className = "cursor-pointer rounded-xl p-4 border-2 border-teal-600 bg-teal-50/70 transition";
         iconStd.className = "fa-solid fa-circle-check text-teal-600 text-lg";
         cardLes.className = "cursor-pointer rounded-xl p-4 border-2 border-slate-200 bg-white hover:border-teal-400 transition";
         iconLes.className = "fa-regular fa-circle text-slate-400 text-lg";
         panel.classList.add("hidden");
+        if (structSel) structSel.value = "full_30";
+        if (titleInput && titleInput.value.includes("Ôn Tập Theo Bài SGK")) {
+          titleInput.value = "Đề Luyện Thi Tốt Nghiệp THPT Môn Tin Học";
+        }
       } else {
         cardLes.className = "cursor-pointer rounded-xl p-4 border-2 border-teal-600 bg-teal-50/70 transition";
         iconLes.className = "fa-solid fa-circle-check text-teal-600 text-lg";
         cardStd.className = "cursor-pointer rounded-xl p-4 border-2 border-slate-200 bg-white hover:border-teal-400 transition";
         iconStd.className = "fa-regular fa-circle text-slate-400 text-lg";
         panel.classList.remove("hidden");
+        if (structSel) structSel.value = "mini_12";
+        if (titleInput && titleInput.value === "Đề Luyện Thi Tốt Nghiệp THPT Môn Tin Học") {
+          titleInput.value = "Đề Ôn Tập Theo Bài SGK Môn Tin Học";
+        }
       }
     }
 
@@ -2079,8 +2304,10 @@
       else if (struct === "mini_12") { p1Count = 12; p2Count = 2; }
 
       const scopeInstruction = state.genMode === "standard"
-        ? "Phân bổ kiến thức chuẩn cấu trúc đề thi Tốt nghiệp THPT của Bộ GD&ĐT: khoảng 10% kiến thức Tin học 10, 20% kiến thức Tin học 11, 70% kiến thức Tin học 12 (sách Kết nối tri thức với cuộc sống)."
-        : `CHỈ RA CÂU HỎI BÁM SÁT CÁC BÀI HỌC / CHỦ ĐỀ SAU TRONG SGK TIN HỌC (KẾT NỐI TRI THỨC VỚI CUỘC SỐNG):\n- ${state.selectedLessons.join("\n- ")}\nVẫn giữ nguyên cấu trúc đề thi của Bộ GD&ĐT (Phần I trắc nghiệm 4 lựa chọn A,B,C,D và Phần II trắc nghiệm Đúng/Sai 4 ý a,b,c,d).`;
+        ? "Phân bổ kiến thức chuẩn cấu trúc đề thi Tốt nghiệp THPT của Bộ GD&ĐT: khoảng 10% kiến thức Tin học 10, 20% kiến thức Tin học 11, 70% kiến thức Tin học 12 (bộ sách Kết nối tri thức với cuộc sống)."
+        : `MỤC ĐÍCH: ĐỀ ÔN TẬP THEO BÀI TRONG SÁCH GIÁO KHOA.\nCHỈ ĐƯỢC RA CÂU HỎI BÁM SÁT 100% NỘI DUNG, KHÁI NIỆM, QUY TẮC, VÍ DỤ VÀ BÀI TẬP TRONG SÁCH GIÁO KHOA TIN HỌC (BỘ KẾT NỐI TRI THỨC VỚI CUỘC SỐNG) thuộc ĐÚNG các bài học sau:\n- ${state.selectedLessons.join("\n- ")}\nTUYỆT ĐỐI KHÔNG đưa kiến thức nâng cao ngoài SGK, không hỏi kiến thức của bài khác chưa chọn, tập trung giúp học sinh củng cố vững kiến thức cốt lõi trong SGK.`;
+
+      const dualCodeRule = `QUY TẮC BẮT BUỘC VỀ MÃ NGUỒN (CHUẨN ĐỀ BỘ GD&ĐT): Bất cứ câu hỏi nào có đoạn mã lập trình/thuật toán Python, BẮT BUỘC phải viết ĐỒNG THỜI 2 khối mã liên tiếp nhau — khối Python trước và khối C++ tương đương ngay liền sau theo đúng định dạng:\n\`\`\`python\n...\n\`\`\`\n\`\`\`cpp\n...\n\`\`\`\nĐể hệ thống tự động chia 2 cột (trái Python, phải C++) giúp cả học sinh học Python và học sinh học C++ đều làm được đề!`;
 
       const p2GroupDesc = p2Count === 6
         ? "Gồm đúng 6 câu Phần II: Câu 1 và Câu 2 có group=\"CHUNG\"; Câu 3 và Câu 4 có group=\"CS\" (Định hướng Khoa học máy tính); Câu 5 và Câu 6 có group=\"ICT\" (Định hướng Tin học ứng dụng)."
@@ -2088,21 +2315,23 @@
         ? "Gồm đúng 4 câu Phần II: Câu 1, 2 có group=\"CHUNG\"; Câu 3 có group=\"CS\"; Câu 4 có group=\"ICT\"."
         : "Gồm đúng 2 câu Phần II đều có group=\"CHUNG\".";
 
-      const promptPart1 = `Bạn là chuyên gia khảo thí môn Tin học THPT Việt Nam. Hãy tạo PHẦN I (trắc nghiệm 4 lựa chọn A, B, C, D) cho đề thi Tốt nghiệp THPT môn Tin học (Mã đề: ${code}).
+      const promptPart1 = `Bạn là chuyên gia khảo thí môn Tin học THPT Việt Nam. Hãy tạo PHẦN I (trắc nghiệm 4 lựa chọn A, B, C, D) cho đề thi Tin học (Mã đề: ${code}).
 Yêu cầu:
 1. ${scopeInstruction}
-2. Mức độ phân hóa: ${diff}. ${customNote ? "Lưu ý bổ sung: " + customNote : ""}
-3. Trả về JSON có khóa "part1" là mảng gồm ĐÚNG ${p1Count} câu hỏi, mỗi phần tử dạng:
-   {"q": "Nội dung câu hỏi (nếu có code bọc trong \\n\`\`\`html hoặc \`\`\`python ... \`\`\`)", "options": ["Lựa chọn A", "Lựa chọn B", "Lựa chọn C", "Lựa chọn D"], "ans": 0, "grade": "12", "topic": "Lớp - Tên bài học SGK", "level": "Nhận biết|Thông hiểu|Vận dụng|Vận dụng cao", "explain": "Giải thích ngắn gọn 1 câu"}
+2. ${dualCodeRule}
+3. Mức độ phân hóa: ${state.genMode === "by_lesson" ? "Bám sát 100% SGK (chủ yếu Nhận biết và Thông hiểu, có câu Vận dụng trong phạm vi SGK)" : diff}. ${customNote ? "Lưu ý bổ sung: " + customNote : ""}
+4. Trả về JSON có khóa "part1" là mảng gồm ĐÚNG ${p1Count} câu hỏi, mỗi phần tử dạng:
+   {"q": "Nội dung câu hỏi (nếu có code lập trình bắt buộc ghi đủ cả \\n\`\`\`python...\`\`\`\\n\`\`\`cpp...\`\`\`; nếu là HTML/CSS thì bọc trong \`\`\`html hoặc \`\`\`css)", "options": ["Lựa chọn A", "Lựa chọn B", "Lựa chọn C", "Lựa chọn D"], "ans": 0, "grade": "12", "topic": "Lớp - Tên bài học SGK", "level": "Nhận biết|Thông hiểu|Vận dụng|Vận dụng cao", "explain": "Giải thích ngắn gọn 1 câu bám sát SGK"}
    (ans là số nguyên 0, 1, 2 hoặc 3). CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
-      const promptPart2 = `Bạn là chuyên gia khảo thí môn Tin học THPT Việt Nam. Hãy tạo PHẦN II (trắc nghiệm Đúng/Sai 4 ý a, b, c, d) cho đề thi Tốt nghiệp THPT môn Tin học (Mã đề: ${code}).
+      const promptPart2 = `Bạn là chuyên gia khảo thí môn Tin học THPT Việt Nam. Hãy tạo PHẦN II (trắc nghiệm Đúng/Sai 4 ý a, b, c, d) cho đề thi Tin học (Mã đề: ${code}).
 Yêu cầu:
 1. ${scopeInstruction}
 2. ${p2GroupDesc}
-3. Mức độ phân hóa: ${diff}. ${customNote ? "Lưu ý bổ sung: " + customNote : ""}
-4. Trả về JSON có khóa "part2" là mảng gồm ĐÚNG ${p2Count} câu hỏi, mỗi phần tử dạng:
-   {"id": 1, "group": "CHUNG|CS|ICT", "stem": "Đoạn dẫn tình huống / bảng dữ liệu / đoạn mã nguồn", "topic": "Lớp - Tên bài học SGK", "items": [{"text": "Nội dung ý a", "ans": true, "explain": "Giải thích ngắn"}, {"text": "Nội dung ý b", "ans": false, "explain": "Giải thích ngắn"}, {"text": "Nội dung ý c", "ans": true, "explain": "Giải thích ngắn"}, {"text": "Nội dung ý d", "ans": false, "explain": "Giải thích ngắn"}]}
+3. ${dualCodeRule}
+4. Mức độ phân hóa: ${state.genMode === "by_lesson" ? "Bám sát 100% nội dung SGK của bài học đã chọn" : diff}. ${customNote ? "Lưu ý bổ sung: " + customNote : ""}
+5. Trả về JSON có khóa "part2" là mảng gồm ĐÚNG ${p2Count} câu hỏi, mỗi phần tử dạng:
+   {"id": 1, "group": "CHUNG|CS|ICT", "stem": "Đoạn dẫn tình huống / bảng dữ liệu / đoạn mã nguồn (nếu có code thuật toán bắt buộc ghi đủ cả khối python và khối cpp liên tiếp)", "topic": "Lớp - Tên bài học SGK", "items": [{"text": "Nội dung ý a", "ans": true, "explain": "Giải thích ngắn"}, {"text": "Nội dung ý b", "ans": false, "explain": "Giải thích ngắn"}, {"text": "Nội dung ý c", "ans": true, "explain": "Giải thích ngắn"}, {"text": "Nội dung ý d", "ans": false, "explain": "Giải thích ngắn"}]}
    CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
       const logConsole = document.getElementById("aiLogConsole");
@@ -2273,8 +2502,173 @@ Yêu cầu:
       resetExamTimer();
       renderExamQuestions();
       renderOMR();
+      enableStudentExamLockdown();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    // =========================================================================
+    // 8B. CHẾ ĐỘ KHÓA PHÒNG THI HỌC SINH (CHẶN CHUỘT PHẢI, CHUYỂN TAB, FULLSCREEN)
+    // =========================================================================
+    function isExamLockdownEnforced() {
+      return state.isStudentSharedMode && state.studentGatePassed && !state.isSubmitted;
+    }
+
+    function requestExamFullscreen() {
+      const el = document.documentElement;
+      try {
+        if (el.requestFullscreen) {
+          const p = el.requestFullscreen();
+          if (p && p.catch) p.catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        } else if (el.msRequestFullscreen) {
+          el.msRequestFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    function exitExamFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    function updateAntiCheatBadgeUI() {
+      const badge = document.getElementById("studentAntiCheatBadge");
+      const countEl = document.getElementById("studentCheatCountText");
+      if (!badge || !countEl) return;
+      if (state.isStudentSharedMode && state.studentGatePassed) {
+        badge.classList.remove("hidden");
+        countEl.textContent = String(state.cheatWarnings);
+        if (state.cheatWarnings > 0) {
+          badge.className = "text-xs px-2.5 py-1 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/50 font-bold";
+        } else {
+          badge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold";
+        }
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function enableStudentExamLockdown() {
+      if (!state.isStudentSharedMode) return;
+      state.cheatWarnings = 0;
+      state.cheatLogs = [];
+      state.lastCheatEventAt = 0;
+      document.body.classList.add("exam-lockdown-active");
+      const overlay = document.getElementById("examLockOverlay");
+      if (overlay) overlay.classList.add("hidden");
+      updateAntiCheatBadgeUI();
+      requestExamFullscreen();
+    }
+
+    function disableStudentExamLockdown() {
+      document.body.classList.remove("exam-lockdown-active");
+      const overlay = document.getElementById("examLockOverlay");
+      if (overlay) overlay.classList.add("hidden");
+      updateAntiCheatBadgeUI();
+      exitExamFullscreen();
+    }
+
+    function triggerCheatViolation(reason) {
+      if (!isExamLockdownEnforced()) return;
+      const now = Date.now();
+      if (now - state.lastCheatEventAt < 1200) return;
+      state.lastCheatEventAt = now;
+
+      state.cheatWarnings += 1;
+      const timeStamp = new Date().toLocaleTimeString("vi-VN");
+      state.cheatLogs.push(`[${timeStamp}] ${reason}`);
+      updateAntiCheatBadgeUI();
+
+      if (state.cheatWarnings >= 3) {
+        const overlay = document.getElementById("examLockOverlay");
+        if (overlay) overlay.classList.add("hidden");
+        alert(`Em đã vi phạm quy chế phòng thi 3 lần (${reason}). Hệ thống tự động nộp bài và ghi nhận kết quả!`);
+        submitExam(true);
+        return;
+      }
+
+      const reasonEl = document.getElementById("examLockReasonText");
+      const countDisp = document.getElementById("examLockCountDisplay");
+      if (reasonEl) reasonEl.textContent = `Cảnh báo: ${reason}`;
+      if (countDisp) countDisp.textContent = `${state.cheatWarnings} / 3`;
+      const overlay = document.getElementById("examLockOverlay");
+      if (overlay) overlay.classList.remove("hidden");
+    }
+
+    function resumeFullscreenAfterWarning() {
+      requestExamFullscreen();
+      const overlay = document.getElementById("examLockOverlay");
+      if (overlay) overlay.classList.add("hidden");
+    }
+
+    // Global lockdown event listeners (active ONLY during student exam before submit)
+    document.addEventListener("contextmenu", (e) => {
+      if (isExamLockdownEnforced()) {
+        e.preventDefault();
+      }
+    });
+
+    ["copy", "cut", "paste", "dragstart", "selectstart"].forEach((evtName) => {
+      document.addEventListener(evtName, (e) => {
+        if (isExamLockdownEnforced()) {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+          if (tag !== "INPUT" && tag !== "TEXTAREA") {
+            e.preventDefault();
+          }
+        }
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!isExamLockdownEnforced()) return;
+      const k = (e.key || "").toLowerCase();
+      const ctrlOrMeta = e.ctrlKey || e.metaKey;
+      if (
+        e.key === "F12" || e.key === "F5" || e.key === "F11" ||
+        (ctrlOrMeta && ["c", "v", "x", "a", "u", "p", "s", "f", "r", "t", "w", "n", "tab"].includes(k)) ||
+        (ctrlOrMeta && e.shiftKey && ["i", "j", "c", "k"].includes(k)) ||
+        (e.altKey && k === "tab")
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && isExamLockdownEnforced()) {
+        triggerCheatViolation("Phát hiện chuyển sang tab khác hoặc thu nhỏ trình duyệt!");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (isExamLockdownEnforced()) {
+        setTimeout(() => {
+          if (!document.hasFocus() && isExamLockdownEnforced()) {
+            triggerCheatViolation("Phát hiện rời khỏi cửa sổ làm bài sang ứng dụng khác!");
+          }
+        }, 250);
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && isExamLockdownEnforced()) {
+        triggerCheatViolation("Phát hiện thoát khỏi chế độ toàn màn hình trước khi nộp bài!");
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (isExamLockdownEnforced()) {
+        e.preventDefault();
+        e.returnValue = "Em chưa nộp bài thi! Em phải hoàn thành và nộp bài trước khi rời trang.";
+        return e.returnValue;
+      }
+    });
 
     function selectTrack(track) {
       if (state.isSubmitted) return;
@@ -2303,14 +2697,73 @@ Yêu cầu:
 
     function formatQuestionText(raw) {
       if (!raw) return "";
-      // Handle fenced code blocks ```lang ... ```
-      let html = escapeHtml(raw);
-      html = html.replace(/```([a-zA-Z0-9]*)\n([\s\S]*?)```/g, (_, lang, code) => {
-        return `<pre class="code-snippet"><code>${code.trim()}</code></pre>`;
+      const placeholders = [];
+      const stash = (blockHtml) => {
+        const token = `%%CODEBLOCK_${placeholders.length}%%`;
+        placeholders.push(blockHtml);
+        return token;
+      };
+
+      let text = String(raw);
+
+      // 1. Paired Python + C++ blocks -> 2-column side-by-side grid (Left: Python, Right: C++)
+      text = text.replace(/```python\s*\n([\s\S]*?)```\s*```(?:cpp|c\+\+)\s*\n([\s\S]*?)```/gi, (_, pyCode, cppCode) => {
+        return stash(`
+          <div class="dual-code-grid">
+            <div class="code-panel code-panel-python">
+              <div class="code-panel-header">
+                <span><i class="fa-brands fa-python mr-1.5"></i>Ngôn ngữ Python</span>
+                <span class="text-[10px] opacity-80">Python</span>
+              </div>
+              <pre><code>${escapeHtml(pyCode.trim())}</code></pre>
+            </div>
+            <div class="code-panel code-panel-cpp">
+              <div class="code-panel-header">
+                <span><i class="fa-solid fa-code mr-1.5"></i>Ngôn ngữ C++</span>
+                <span class="text-[10px] opacity-80">C++</span>
+              </div>
+              <pre><code>${escapeHtml(cppCode.trim())}</code></pre>
+            </div>
+          </div>
+        `);
       });
-      // Inline backticks `...`
+
+      // 2. Paired C++ + Python blocks -> still Left: Python, Right: C++
+      text = text.replace(/```(?:cpp|c\+\+)\s*\n([\s\S]*?)```\s*```python\s*\n([\s\S]*?)```/gi, (_, cppCode, pyCode) => {
+        return stash(`
+          <div class="dual-code-grid">
+            <div class="code-panel code-panel-python">
+              <div class="code-panel-header">
+                <span><i class="fa-brands fa-python mr-1.5"></i>Ngôn ngữ Python</span>
+                <span class="text-[10px] opacity-80">Python</span>
+              </div>
+              <pre><code>${escapeHtml(pyCode.trim())}</code></pre>
+            </div>
+            <div class="code-panel code-panel-cpp">
+              <div class="code-panel-header">
+                <span><i class="fa-solid fa-code mr-1.5"></i>Ngôn ngữ C++</span>
+                <span class="text-[10px] opacity-80">C++</span>
+              </div>
+              <pre><code>${escapeHtml(cppCode.trim())}</code></pre>
+            </div>
+          </div>
+        `);
+      });
+
+      // 3. Single fenced code blocks (HTML, CSS, SQL, standalone code)
+      text = text.replace(/```([a-zA-Z0-9+#-]*)\s*\n([\s\S]*?)```/g, (_, lang, code) => {
+        const label = lang ? `<div class="text-[10px] uppercase font-bold text-teal-300 mb-1">${escapeHtml(lang)}</div>` : "";
+        return stash(`<pre class="code-snippet">${label}<code>${escapeHtml(code.trim())}</code></pre>`);
+      });
+
+      let html = escapeHtml(text);
       html = html.replace(/`([^`]+)`/g, `<code class="bg-slate-100 text-teal-800 px-1.5 py-0.5 rounded font-mono text-[0.9em] border border-slate-200">$1</code>`);
+      html = html.replace(/\*\*([^*]+)\*\*/g, `<b>$1</b>`);
       html = html.replace(/\n/g, "<br>");
+
+      placeholders.forEach((blk, idx) => {
+        html = html.replace(`%%CODEBLOCK_${idx}%%`, blk);
+      });
       return html;
     }
 
@@ -2512,8 +2965,18 @@ Yêu cầu:
     }
 
     function resetExamAttempt() {
-      if (!confirm("Bạn có chắc muốn xóa toàn bộ đáp án đang chọn để làm lại từ đầu?")) return;
+      const msg = state.isSubmitted
+        ? "Em muốn làm lại bài thi này từ đầu (kết quả lần vừa rồi đã được lưu vào bảng điểm)?"
+        : "Bạn có chắc muốn xóa toàn bộ đáp án đang chọn để làm lại từ đầu?";
+      if (!confirm(msg)) return;
+      if (state.isStudentSharedMode) {
+        state.studentGatePassed = true;
+      }
       loadExamIntoWorkspace(state.currentExam);
+      if (state.isStudentSharedMode) {
+        enableStudentExamLockdown();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // SUBMIT & GRADE EXAM (MINISTRY PROGRESSIVE SCORING + WEAKNESS DIAGNOSTICS)
@@ -2655,24 +3118,30 @@ Yêu cầu:
       const timeUsedStr = `${Math.floor(timeUsedSec / 60)}p ${timeUsedSec % 60}s`;
 
       const submissionRecord = {
-        id: "sub_" + Date.now(),
+        id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        timestamp: Date.now(),
         studentName,
         studentClass,
-        examId: state.currentExam.id,
-        examCode: state.currentExam.code,
-        examTitle: state.currentExam.title,
+        examId: state.currentExam.id || ("exam_" + (state.currentExam.code || "0501")),
+        examCode: String(state.currentExam.code || "0501"),
+        examTitle: state.currentExam.title || ("Đề thi Mã " + (state.currentExam.code || "0501")),
         track: state.selectedTrack,
         scoreP1,
         scoreP2,
         totalScore,
         timeUsed: timeUsedStr,
+        cheatWarnings: state.cheatWarnings || 0,
+        cheatLogs: [...(state.cheatLogs || [])],
         weaknessSummary,
         topicAnalysis: topicAnalysisList,
         submittedAt: new Date().toLocaleString("vi-VN")
       };
 
+      // Unlock exam lockdown immediately once submitted
+      disableStudentExamLockdown();
+
       state.lastSubmission = submissionRecord;
-      await saveSubmissionRecord(submissionRecord);
+      const syncResult = await saveSubmissionRecord(submissionRecord);
 
       ["submitExamBtn", "submitExamBtnBottom"].forEach(id => {
         const b = document.getElementById(id);
@@ -2683,10 +3152,20 @@ Yêu cầu:
         }
       });
       const saveStatusEl = document.getElementById("reportSaveStatus");
+      const retryBtn = document.getElementById("btnRetryCloudSync");
       if (saveStatusEl) {
-        saveStatusEl.innerHTML = state.firebaseConnected
-          ? `<i class="fa-solid fa-cloud-arrow-up mr-1"></i>Đã tự động gửi điểm về Bảng Điểm của giáo viên (Mã đề ${escapeHtml(state.currentExam.code)})!`
-          : `<i class="fa-solid fa-circle-check mr-1"></i>Đã chấm điểm và lưu kết quả trên thiết bị này.`;
+        if (state.firebaseConnected && state.firebaseDbUrl) {
+          if (syncResult.cloudSaved) {
+            saveStatusEl.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1 text-amber-300"></i>Đã tự động gửi điểm thành công về Bảng Điểm của giáo viên (Mã đề ${escapeHtml(state.currentExam.code)})!`;
+            if (retryBtn) retryBtn.classList.add("hidden");
+          } else {
+            saveStatusEl.innerHTML = `<span class="text-amber-200 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Đã chấm điểm trên máy nhưng chưa gửi được lên Firebase (${escapeHtml(syncResult.error || "lỗi mạng/quyền ghi")}).</span>`;
+            if (retryBtn) retryBtn.classList.remove("hidden");
+          }
+        } else {
+          saveStatusEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Đã chấm điểm và lưu kết quả vào Bảng Điểm trên thiết bị này.`;
+          if (retryBtn) retryBtn.classList.add("hidden");
+        }
       }
 
       renderExamQuestions();
@@ -2751,34 +3230,33 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       localStorage.setItem("ntc_exam_bank", JSON.stringify(state.examBank));
       renderExamBank();
 
-      if (state.firebaseConnected && state.firebaseDb) {
-        state.firebaseDb.ref("exams/" + examObj.id).set(examObj).catch(err => {
+      if (state.firebaseConnected && state.firebaseDbUrl) {
+        fbRestPut("exams/" + encodeURIComponent(examObj.id), examObj).catch(err => {
           console.error("Firebase save exam error:", err);
         });
       }
     }
 
     async function syncBankFromFirebase(showAlert = true) {
-      if (!state.firebaseConnected || !state.firebaseDb) {
+      if (!state.firebaseConnected || !state.firebaseDbUrl) {
         if (showAlert) alert("Bạn chưa kết nối Firebase! Hãy vào 'Cài đặt AI & Firebase' để nhập Database URL.");
         return;
       }
       try {
-        const snap = await state.firebaseDb.ref("exams").once("value");
-        const val = snap.val();
-        if (val) {
-          const cloudExams = Object.values(val);
-          // Merge by id
+        const val = await fbRestGet("exams");
+        if (val && typeof val === "object") {
+          const cloudExams = Object.values(val).filter(e => e && e.id);
           const map = new Map();
           state.examBank.forEach(e => map.set(e.id, e));
           cloudExams.forEach(e => map.set(e.id, e));
           state.examBank = Array.from(map.values());
-          localStorage.setItem("ntc_exam_bank", JSON.stringify(state.examBank));
+          safeSetStorage("ntc_exam_bank", JSON.stringify(state.examBank));
           renderExamBank();
         }
         if (showAlert) alert("Đã đồng bộ Kho Đề từ Firebase thành công!");
       } catch (e) {
-        if (showAlert) alert("Lỗi đồng bộ Firebase: " + e.message);
+        if (showAlert) alert("Lỗi đồng bộ Kho Đề từ Firebase: " + e.message);
+        throw e;
       }
     }
 
@@ -2872,8 +3350,8 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       if (!confirm("Bạn có chắc muốn xóa đề này khỏi Kho Đề?")) return;
       state.examBank = state.examBank.filter(e => e.id !== id);
       localStorage.setItem("ntc_exam_bank", JSON.stringify(state.examBank));
-      if (state.firebaseConnected && state.firebaseDb) {
-        state.firebaseDb.ref("exams/" + id).remove();
+      if (state.firebaseConnected && state.firebaseDbUrl) {
+        fbRestDelete("exams/" + encodeURIComponent(id)).catch(() => {});
       }
       renderExamBank();
     }
@@ -3034,8 +3512,9 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
     // =========================================================================
     // 11. SHARE LINK FOR STUDENTS (FIREBASE ID OR LZ-STRING COMPRESSED HASH)
     // =========================================================================
-    function openShareLinkModal() {
+    async function openShareLinkModal() {
       const exam = state.currentExam;
+      if (!exam.id) exam.id = "exam_" + Date.now();
       document.getElementById("shareExamTitle").textContent = exam.title;
       document.getElementById("shareExamCode").textContent = exam.code;
       document.getElementById("copySuccessMsg").classList.add("hidden");
@@ -3045,11 +3524,34 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         : window.location.href.split("#")[0].split("?")[0];
       let shareUrl = "";
 
-      if (state.firebaseConnected && state.firebaseDb) {
+      if (state.firebaseConnected && state.firebaseDbUrl) {
+        document.getElementById("shareModeTag").textContent = "Đang đồng bộ lên Firebase...";
+        document.getElementById("generatedShareUrl").value = "Đang tạo đường link...";
+        document.getElementById("shareLinkModal").classList.remove("hidden");
         saveExamObjectToBank(exam);
-        const fbEncoded = btoa(encodeURIComponent(state.firebaseConfigRaw));
-        shareUrl = `${baseUrl}?examId=${encodeURIComponent(exam.id)}&fb=${encodeURIComponent(fbEncoded)}`;
-        document.getElementById("shareModeTag").textContent = "Link Ngắn Firebase Cloud";
+        try {
+          await fbRestPut("exams/" + encodeURIComponent(exam.id), exam);
+          const fbEncoded = btoa(encodeURIComponent(state.firebaseDbUrl));
+          shareUrl = `${baseUrl}?examId=${encodeURIComponent(exam.id)}&fb=${encodeURIComponent(fbEncoded)}`;
+          document.getElementById("shareModeTag").textContent = "Link Firebase (Tự Thu Điểm)";
+        } catch (err) {
+          console.error("Failed to upload exam to Firebase for sharing:", err);
+          const payload = JSON.stringify({
+            id: exam.id,
+            code: exam.code,
+            title: exam.title,
+            part1: exam.part1,
+            part2: exam.part2,
+            fbUrl: state.firebaseDbUrl
+          });
+          const compressed = (typeof LZString !== "undefined")
+            ? LZString.compressToEncodedURIComponent(payload)
+            : ("b64_" + btoa(unescape(encodeURIComponent(payload))));
+          shareUrl = `${baseUrl}#exam=${compressed}`;
+          document.getElementById("shareModeTag").textContent = "Link Dự Phòng (Lỗi ghi Firebase)";
+        }
+        document.getElementById("generatedShareUrl").value = shareUrl;
+        return;
       } else {
         const payload = JSON.stringify({
           id: exam.id,
@@ -3062,7 +3564,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           ? LZString.compressToEncodedURIComponent(payload)
           : ("b64_" + btoa(unescape(encodeURIComponent(payload))));
         shareUrl = `${baseUrl}#exam=${compressed}`;
-        document.getElementById("shareModeTag").textContent = "Link Độc Lập (Không cần Server)";
+        document.getElementById("shareModeTag").textContent = "Link Độc Lập (Chưa nối Firebase)";
       }
 
       document.getElementById("generatedShareUrl").value = shareUrl;
@@ -3103,18 +3605,22 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       if (fbParam) {
         try {
           const decodedFb = decodeURIComponent(atob(fbParam));
-          state.firebaseConfigRaw = decodedFb;
-          initFirebase(decodedFb, false);
+          const dbUrl = extractFirebaseDatabaseUrl(decodedFb);
+          if (dbUrl) {
+            state.firebaseConfigRaw = dbUrl;
+            state.firebaseDbUrl = dbUrl;
+            state.firebaseConnected = true;
+          }
         } catch (e) {
           console.error("Invalid fb param", e);
         }
       }
 
-      if (examId && state.firebaseConnected && state.firebaseDb) {
+      if (examId && state.firebaseConnected && state.firebaseDbUrl) {
         try {
-          const snap = await state.firebaseDb.ref("exams/" + examId).once("value");
-          if (snap.val()) {
-            state.currentExam = snap.val();
+          const cloudExam = await fbRestGet("exams/" + encodeURIComponent(examId));
+          if (cloudExam && cloudExam.part1) {
+            state.currentExam = cloudExam;
             enterStudentSharedMode();
             return true;
           }
@@ -3123,7 +3629,6 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         }
       }
 
-      // Fallback: check local exam bank if examId exists locally
       if (examId) {
         const localFound = state.examBank.find(e => e.id === examId);
         if (localFound) {
@@ -3143,7 +3648,12 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
             jsonStr = LZString.decompressFromEncodedURIComponent(comp);
           }
           if (jsonStr) {
-            state.currentExam = JSON.parse(jsonStr);
+            const obj = JSON.parse(jsonStr);
+            if (obj.fbUrl) {
+              state.firebaseDbUrl = extractFirebaseDatabaseUrl(obj.fbUrl);
+              state.firebaseConnected = !!state.firebaseDbUrl;
+            }
+            state.currentExam = obj;
             enterStudentSharedMode();
             return true;
           }
@@ -3177,46 +3687,84 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
     // =========================================================================
     // 12. STUDENT RESULTS & ATTEMPT HISTORY (TAB 5)
     // =========================================================================
+    function mergeSubmissionsList(listA, listB) {
+      const map = new Map();
+      (listA || []).forEach(s => { if (s && s.id) map.set(s.id, s); });
+      (listB || []).forEach(s => { if (s && s.id) map.set(s.id, s); });
+      return Array.from(map.values()).sort((a, b) => {
+        const ta = Number(a.timestamp || 0);
+        const tb = Number(b.timestamp || 0);
+        if (ta !== tb) return tb - ta;
+        return String(b.id).localeCompare(String(a.id));
+      });
+    }
+
     function loadSubmissionsLocal() {
-      const raw = localStorage.getItem("ntc_submissions");
+      const raw = safeGetStorage("ntc_submissions");
       if (raw) {
-        try { state.submissions = JSON.parse(raw); } catch (e) { state.submissions = []; }
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.submissions = mergeSubmissionsList(state.submissions, parsed);
+          }
+        } catch (e) {}
       }
     }
 
     async function saveSubmissionRecord(record) {
-      state.submissions.unshift(record);
-      localStorage.setItem("ntc_submissions", JSON.stringify(state.submissions));
+      loadSubmissionsLocal();
+      state.submissions = mergeSubmissionsList([record], state.submissions);
+      safeSetStorage("ntc_submissions", JSON.stringify(state.submissions));
       renderResultsTable();
 
-      if (state.firebaseConnected && state.firebaseDb) {
+      if (state.firebaseConnected && state.firebaseDbUrl) {
         try {
-          await state.firebaseDb.ref("submissions/" + record.id).set(record);
+          await fbRestPut("submissions/" + encodeURIComponent(record.id), record);
+          return { cloudSaved: true };
         } catch (e) {
           console.error("Firebase save submission error:", e);
+          return { cloudSaved: false, error: e.message };
         }
+      }
+      return { cloudSaved: false, error: "Chưa kết nối Firebase" };
+    }
+
+    async function retryLastSubmissionCloudSync() {
+      if (!state.lastSubmission || !state.firebaseDbUrl) return;
+      const btn = document.getElementById("btnRetryCloudSync");
+      const statusEl = document.getElementById("reportSaveStatus");
+      if (btn) btn.disabled = true;
+      try {
+        await fbRestPut("submissions/" + encodeURIComponent(state.lastSubmission.id), state.lastSubmission);
+        if (statusEl) {
+          statusEl.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1 text-amber-300"></i>Đã gửi điểm thành công về Bảng Điểm của giáo viên!`;
+        }
+        if (btn) btn.classList.add("hidden");
+      } catch (e) {
+        alert("Vẫn chưa gửi được lên Firebase (" + e.message + "). Em hãy chụp ảnh màn hình điểm này gửi cho thầy/cô nhé!");
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
     async function syncSubmissionsFromFirebase(showAlert = true) {
-      if (!state.firebaseConnected || !state.firebaseDb) {
-        if (showAlert) alert("Chưa kết nối Firebase! Đang hiển thị lịch sử làm bài lưu trên máy này.");
+      loadSubmissionsLocal();
+      if (!state.firebaseConnected || !state.firebaseDbUrl) {
+        renderResultsTable();
+        if (showAlert) alert("Chưa kết nối Firebase! Đang hiển thị lịch sử làm bài lưu trên trình duyệt này.");
         return;
       }
       try {
-        const snap = await state.firebaseDb.ref("submissions").once("value");
-        const val = snap.val();
-        if (val) {
-          const cloudList = Object.values(val);
-          const map = new Map();
-          state.submissions.forEach(s => map.set(s.id, s));
-          cloudList.forEach(s => map.set(s.id, s));
-          state.submissions = Array.from(map.values()).sort((a, b) => (b.id > a.id ? 1 : -1));
-          localStorage.setItem("ntc_submissions", JSON.stringify(state.submissions));
-          renderResultsTable();
+        const val = await fbRestGet("submissions");
+        if (val && typeof val === "object") {
+          const cloudList = Object.values(val).filter(s => s && s.id);
+          state.submissions = mergeSubmissionsList(state.submissions, cloudList);
+          safeSetStorage("ntc_submissions", JSON.stringify(state.submissions));
         }
-        if (showAlert) alert("Đã cập nhật bảng điểm học sinh từ Firebase!");
+        renderResultsTable();
+        if (showAlert) alert(`Đã đồng bộ bảng điểm từ Firebase thành công! Tổng cộng ${state.submissions.length} lượt làm bài.`);
       } catch (e) {
+        renderResultsTable();
         if (showAlert) alert("Lỗi tải điểm từ Firebase: " + e.message);
       }
     }
@@ -3369,7 +3917,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
 
       const tbody = document.getElementById("resultsTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">Chưa có lượt làm bài nào khớp bộ lọc. Hãy gửi link thi online cho học sinh hoặc làm thử ở Tab 1!</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="13" class="py-8 text-center text-slate-400">Chưa có lượt làm bài nào khớp bộ lọc. Hãy gửi link thi online cho học sinh hoặc làm thử ở Tab 1!</td></tr>`;
         return;
       }
 
@@ -3386,6 +3934,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
             <td class="py-2.5 px-3 text-right font-mono">${Number(s.scoreP1).toFixed(2)}</td>
             <td class="py-2.5 px-3 text-right font-mono">${Number(s.scoreP2).toFixed(2)}</td>
             <td class="py-2.5 px-3 text-right"><span class="font-mono font-extrabold px-2 py-0.5 rounded ${scoreCls}">${Number(s.totalScore).toFixed(2)}</span></td>
+            <td class="py-2.5 px-3 text-center">${Number(s.cheatWarnings || 0) > 0 ? `<span class="bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-full" title="${escapeHtml((s.cheatLogs || []).join('; '))}">${s.cheatWarnings} lần</span>` : `<span class="text-emerald-700 font-semibold">0</span>`}</td>
             <td class="py-2.5 px-3 text-rose-700 max-w-xs truncate" title="${escapeHtml(s.weaknessSummary)}">${escapeHtml(s.weaknessSummary)}</td>
             <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(s.submittedAt)} (${escapeHtml(s.timeUsed || '')})</td>
             <td class="py-2.5 px-3 text-center">
@@ -3415,7 +3964,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           const grpAvg = (grp.items.reduce((a, b) => a + Number(b.totalScore || 0), 0) / grp.items.length).toFixed(2);
           htmlRows += `
             <tr class="bg-teal-50 border-y-2 border-teal-200">
-              <td colspan="12" class="py-2.5 px-3.5 font-extrabold text-teal-950 text-xs">
+              <td colspan="13" class="py-2.5 px-3.5 font-extrabold text-teal-950 text-xs">
                 <i class="fa-solid fa-file-lines text-teal-700 mr-1.5"></i>
                 MÃ ĐỀ: <span class="font-mono bg-teal-700 text-white px-2 py-0.5 rounded">${escapeHtml(grp.examCode)}</span>
                 &nbsp;•&nbsp; ${escapeHtml(grp.examTitle)}
@@ -3444,6 +3993,12 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           <div><span class="text-slate-500">Thời gian làm:</span> <b>${escapeHtml(s.timeUsed || "")}</b></div>
           <div><span class="text-slate-500">Nộp lúc:</span> <b>${escapeHtml(s.submittedAt)}</b></div>
         </div>
+        ${Number(s.cheatWarnings || 0) > 0 ? `
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-rose-900">
+            <div class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Lịch sử rời tab / vi phạm quy chế (${s.cheatWarnings} lần):</div>
+            <div class="mt-1 text-[11px] font-mono">${(s.cheatLogs || []).map(l => escapeHtml(l)).join("<br>")}</div>
+          </div>
+        ` : ""}
         <div class="space-y-2">
           <div class="font-bold text-slate-800">Phân tích điểm từng chủ đề &amp; các câu sai:</div>
           ${(s.topicAnalysis || []).map(t => `
@@ -3471,7 +4026,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         return;
       }
 
-      const headers = ["STT", "Ma de", "Ten de thi", "Ho va ten", "Lop", "Dinh huong", "Diem Phan I", "Diem Phan II", "Tong diem", "Phan con yeu", "Thoi gian nop"];
+      const headers = ["STT", "Ma de", "Ten de thi", "Ho va ten", "Lop", "Dinh huong", "Diem Phan I", "Diem Phan II", "Tong diem", "So lan vi pham", "Phan con yeu", "Thoi gian nop"];
       const rows = listToExport.map((s, i) => [
         i + 1,
         `"${s.examCode || ''}"`,
@@ -3482,6 +4037,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         s.scoreP1,
         s.scoreP2,
         s.totalScore,
+        Number(s.cheatWarnings || 0),
         `"${(s.weaknessSummary || '').replace(/"/g, '""')}"`,
         `"${s.submittedAt || ''}"`
       ]);
@@ -3543,6 +4099,87 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
 
       const children = [];
 
+      const pushRichQuestionToDocx = (prefixLabel, rawText) => {
+        const str = String(rawText || "");
+        let dualMatch = str.match(/([\s\S]*?)```python\s*\n([\s\S]*?)```\s*```(?:cpp|c\+\+)\s*\n([\s\S]*?)```([\s\S]*)/i);
+        let pyCode = "", cppCode = "", beforeText = "", afterText = "";
+        if (dualMatch) {
+          beforeText = cleanPlainText(dualMatch[1]).trim();
+          pyCode = dualMatch[2].trim();
+          cppCode = dualMatch[3].trim();
+          afterText = cleanPlainText(dualMatch[4]).trim();
+        } else {
+          const revMatch = str.match(/([\s\S]*?)```(?:cpp|c\+\+)\s*\n([\s\S]*?)```\s*```python\s*\n([\s\S]*?)```([\s\S]*)/i);
+          if (revMatch) {
+            beforeText = cleanPlainText(revMatch[1]).trim();
+            cppCode = revMatch[2].trim();
+            pyCode = revMatch[3].trim();
+            afterText = cleanPlainText(revMatch[4]).trim();
+            dualMatch = revMatch;
+          }
+        }
+
+        if (dualMatch) {
+          const pyLines = pyCode.split(/\r?\n/);
+          const cppLines = cppCode.split(/\r?\n/);
+
+          children.push(new Paragraph({
+            spacing: { before: 80, after: 30 },
+            children: [
+              new TextRun({ text: prefixLabel, bold: true, size: 22 }),
+              new TextRun({ text: beforeText, size: 22 })
+            ]
+          }));
+
+          children.push(new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 50, type: WidthType.PERCENTAGE },
+                    shading: { fill: "F1F5F9" },
+                    children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 20, after: 20 }, children: [new TextRun({ text: "Chương trình bằng Python", bold: true, size: 20 })] })]
+                  }),
+                  new TableCell({
+                    width: { size: 50, type: WidthType.PERCENTAGE },
+                    shading: { fill: "F1F5F9" },
+                    children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 20, after: 20 }, children: [new TextRun({ text: "Chương trình bằng C++", bold: true, size: 20 })] })]
+                  })
+                ]
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 50, type: WidthType.PERCENTAGE },
+                    children: pyLines.map(ln => new Paragraph({ spacing: { before: 10, after: 10 }, children: [new TextRun({ text: ln || " ", font: "Consolas", size: 19 })] }))
+                  }),
+                  new TableCell({
+                    width: { size: 50, type: WidthType.PERCENTAGE },
+                    children: cppLines.map(ln => new Paragraph({ spacing: { before: 10, after: 10 }, children: [new TextRun({ text: ln || " ", font: "Consolas", size: 19 })] }))
+                  })
+                ]
+              })
+            ]
+          }));
+
+          if (afterText) {
+            children.push(new Paragraph({
+              spacing: { before: 30, after: 30 },
+              children: [new TextRun({ text: afterText, size: 22 })]
+            }));
+          }
+        } else {
+          children.push(new Paragraph({
+            spacing: { before: 80, after: 30 },
+            children: [
+              new TextRun({ text: prefixLabel, bold: true, size: 22 }),
+              new TextRun({ text: cleanPlainText(rawText), size: 22 })
+            ]
+          }));
+        }
+      };
+
       if (templateType === "BO_GD") {
         // ==================== MẪU CHUẨN BỘ GD&ĐT ====================
         // Header 2-column table (Left: Sở/Trường, Right: Kỳ thi + Mã đề nổi bật)
@@ -3601,13 +4238,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         }));
 
         exam.part1.forEach((q, idx) => {
-          children.push(new Paragraph({
-            spacing: { before: 80, after: 30 },
-            children: [
-              new TextRun({ text: `Câu ${idx + 1}. `, bold: true, size: 22 }),
-              new TextRun({ text: cleanPlainText(q.q), size: 22 })
-            ]
-          }));
+          pushRichQuestionToDocx(`Câu ${idx + 1}. `, q.q);
           // Compact 2 options per line if short, else 1 per line
           const allShort = q.options.every(o => cleanPlainText(o).length < 32);
           if (allShort) {
@@ -3655,13 +4286,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
             children.push(new Paragraph({ spacing: { before: 100, after: 40 }, children: [new TextRun({ text: "C. Phần riêng — Định hướng Tin học ứng dụng (ICT)", bold: true, italics: true, size: 22 })] }));
           }
 
-          children.push(new Paragraph({
-            spacing: { before: 80, after: 30 },
-            children: [
-              new TextRun({ text: `Câu ${idx + 1}. `, bold: true, size: 22 }),
-              new TextRun({ text: cleanPlainText(q.stem), size: 22 })
-            ]
-          }));
+          pushRichQuestionToDocx(`Câu ${idx + 1}. `, q.stem);
 
           q.items.forEach((it, sIdx) => {
             children.push(new Paragraph({
@@ -3750,13 +4375,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         }));
 
         exam.part1.forEach((q, idx) => {
-          children.push(new Paragraph({
-            spacing: { before: 100, after: 40 },
-            children: [
-              new TextRun({ text: `Câu ${idx + 1}. `, bold: true, size: 22 }),
-              new TextRun({ text: cleanPlainText(q.q), size: 22 })
-            ]
-          }));
+          pushRichQuestionToDocx(`Câu ${idx + 1}. `, q.q);
 
           q.options.forEach((opt, oIdx) => {
             const isCorrect = (oIdx === q.ans);
@@ -3779,13 +4398,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         // Part II in Azota format
         exam.part2.forEach((q, idx) => {
           const qNum = exam.part1.length + idx + 1;
-          children.push(new Paragraph({
-            spacing: { before: 120, after: 40 },
-            children: [
-              new TextRun({ text: `Câu ${qNum}. `, bold: true, size: 22 }),
-              new TextRun({ text: `[${q.group || "CHUNG"}] ${cleanPlainText(q.stem)}`, size: 22 })
-            ]
-          }));
+          pushRichQuestionToDocx(`Câu ${qNum}. `, `[${q.group || "CHUNG"}] ${q.stem || ""}`);
 
           q.items.forEach((it, sIdx) => {
             children.push(new Paragraph({
