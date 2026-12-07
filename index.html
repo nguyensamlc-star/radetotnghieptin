@@ -230,6 +230,9 @@
         <button onclick="switchTab('results')" id="tab-btn-results" class="nav-tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition">
           <i class="fa-solid fa-chart-column text-emerald-600"></i>5. Bảng Điểm &amp; Phân Tích Học Sinh
         </button>
+        <button onclick="switchTab('periodic')" id="tab-btn-periodic" class="nav-tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition">
+          <i class="fa-solid fa-file-signature text-rose-600"></i>6. Sinh Đề Định Kỳ (Ma Trận, Đặc Tả &amp; 2 Đề Gốc)
+        </button>
       </div>
     </div>
   </header>
@@ -980,6 +983,190 @@
       </div>
     </div>
 
+
+    <!-- ===================================================================== -->
+    <!-- TAB 6: SINH ĐỀ ĐỊNH KỲ (MA TRẬN, BẢNG ĐẶC TẢ, BIÊN BẢN & 2 ĐỀ GỐC)   -->
+    <!-- ===================================================================== -->
+    <div id="view-periodic" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-6">
+        <!-- Header -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <span class="bg-rose-100 text-rose-800 text-xs font-extrabold px-2.5 py-1 rounded-md">HỒ SƠ KIỂM TRA ĐỊNH KỲ CHUẨN CV 7991 / THPT SỐ 2 BẢO THẮNG</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5 flex items-center gap-2">
+              <i class="fa-solid fa-file-signature text-rose-600"></i>Sinh Trọn Bộ Hồ Sơ Đề Kiểm Tra Định Kỳ (Ma Trận • Đặc Tả • Biên Bản • 2 Đề Gốc)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Tự chọn Khối lớp (10, 11, 12), tick chọn các bài SGK và nhập số câu theo từng mức độ <b>Biết – Hiểu – Vận dụng</b>. Hệ thống tự động xuất đủ <b>Ma trận, Bảng đặc tả, Biên bản (chỗ tên người để trống) và 2 Đề gốc (đáp án gạch chân <u>A.</u>)</b>.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="applySamplePeriodicMatrix()" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-sparkles text-amber-600"></i>Nạp Mẫu Ma Trận Chuẩn (40 Lệnh Hỏi)
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 1: EXAM METADATA CONFIGURATION -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div class="text-xs font-extrabold text-teal-900 uppercase tracking-wide flex items-center gap-1.5">
+            <i class="fa-solid fa-1 text-teal-700"></i>Bước 1: Thiết lập thông tin kỳ kiểm tra &amp; đơn vị
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Chọn Khối lớp (SGK KNTT) <span class="text-rose-600">*</span></label>
+              <select id="perGradeSelect" onchange="onPeriodicGradeChange()" class="w-full border-2 border-teal-600 rounded-xl px-3 py-2 text-xs font-extrabold text-teal-950 bg-white outline-none">
+                <option value="12" selected>Tin học Lớp 12 (Kết nối tri thức)</option>
+                <option value="11">Tin học Lớp 11 (Kết nối tri thức)</option>
+                <option value="10">Tin học Lớp 10 (Kết nối tri thức)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tên kỳ kiểm tra</label>
+              <select id="perExamTypePreset" onchange="onPeriodicPresetChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white mb-1.5">
+                <option value="KIỂM TRA GIỮA HỌC KÌ I">Kiểm tra Giữa học kì I</option>
+                <option value="KIỂM TRA CUỐI HỌC KÌ I">Kiểm tra Cuối học kì I</option>
+                <option value="KIỂM TRA GIỮA HỌC KÌ II">Kiểm tra Giữa học kì II</option>
+                <option value="KIỂM TRA CUỐI HỌC KÌ II">Kiểm tra Cuối học kì II</option>
+                <option value="KIỂM TRA THƯỜNG XUYÊN">Kiểm tra Thường xuyên</option>
+              </select>
+              <input type="text" id="perExamTitleInput" value="KIỂM TRA GIỮA HỌC KÌ I" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold uppercase bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian làm bài &amp; Năm học</label>
+              <div class="flex gap-2">
+                <input type="number" id="perDuration" value="45" min="10" max="180" class="w-24 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white text-center" title="Thời gian làm bài (phút)" />
+                <input type="text" id="perSchoolYear" value="2026 - 2027" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white" placeholder="Năm học" />
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">Thời gian tính theo phút (VD: 45 phút)</div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tổ chuyên môn (Ghi trên Biên bản)</label>
+              <input type="text" id="perTeamName" value="TỔ: TOÁN – TIN – CÔNG NGHỆ" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white" />
+              <div class="text-[11px] text-slate-500 mt-1">Tên người ra đề &amp; phản biện tự động để trống</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: LESSON PICKER & PER-LESSON NB / TH / VD MATRIX BUILDER -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left (5 cols): Lesson checkboxes from SGK -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+              <div class="text-xs font-extrabold text-teal-900 uppercase">
+                <i class="fa-solid fa-2 text-teal-700 mr-1"></i>Bước 2A: Chọn bài học SGK (<span id="perGradeBadgeLabel">Lớp 12</span>)
+              </div>
+              <button type="button" onclick="clearPeriodicLessons()" class="text-[11px] text-rose-600 hover:underline font-bold">Bỏ chọn tất cả</button>
+            </div>
+            <div id="periodicLessonPickerList" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Right (7 cols): Interactive NB / TH / VD Matrix Table -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-4 border-2 border-teal-600/40 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+              <div>
+                <div class="text-xs font-extrabold text-teal-900 uppercase">
+                  <i class="fa-solid fa-3 text-teal-700 mr-1"></i>Bước 2B: Nhập số câu &amp; mức độ NB, TH, VD từng bài
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                  • <b>TNKQ nhiều LC:</b> nhập số câu (0,25đ/câu). &nbsp;• <b>TNKQ Đúng - Sai:</b> nhập số <b>ý / lệnh hỏi</b> (mỗi câu lớn có 4 ý a,b,c,d; 0,25đ/ý).
+                </p>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-300 rounded-xl">
+              <table class="w-full text-center border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-800 text-white">
+                    <th rowspan="2" class="py-2 px-2 border border-slate-600 w-9">STT</th>
+                    <th rowspan="2" class="py-2 px-2.5 border border-slate-600 text-left min-w-[170px]">Bài học (Đơn vị kiến thức)</th>
+                    <th colspan="3" class="py-1.5 px-2 border border-slate-600 bg-teal-900">TNKQ nhiều LC (câu)</th>
+                    <th colspan="3" class="py-1.5 px-2 border border-slate-600 bg-indigo-900">TNKQ Đúng - Sai (lệnh hỏi)</th>
+                    <th rowspan="2" class="py-2 px-2 border border-slate-600 w-16">Điểm</th>
+                    <th rowspan="2" class="py-2 px-1.5 border border-slate-600 w-8">Xóa</th>
+                  </tr>
+                  <tr class="bg-slate-700 text-white text-[11px]">
+                    <th class="py-1 px-1.5 border border-slate-600 bg-teal-800">Biết</th>
+                    <th class="py-1 px-1.5 border border-slate-600 bg-teal-800">Hiểu</th>
+                    <th class="py-1 px-1.5 border border-slate-600 bg-teal-800">VD</th>
+                    <th class="py-1 px-1.5 border border-slate-600 bg-indigo-800">Biết</th>
+                    <th class="py-1 px-1.5 border border-slate-600 bg-indigo-800">Hiểu</th>
+                    <th class="py-1 px-1.5 border border-slate-600 bg-indigo-800">VD</th>
+                  </tr>
+                </thead>
+                <tbody id="periodicMatrixBuilderBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                <tfoot id="periodicMatrixBuilderFoot" class="bg-slate-100 font-extrabold text-slate-900"></tfoot>
+              </table>
+            </div>
+
+            <!-- Live Validation & Summary Bar -->
+            <div id="periodicLiveStatsBar" class="rounded-xl p-3.5 bg-teal-50 border border-teal-200 text-xs space-y-1.5"></div>
+
+            <!-- Generate Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" onclick="generatePeriodicExamPackageAI()" id="btnGenPeriodicAI" class="flex-1 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-extrabold text-xs sm:text-sm py-3 px-5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>Sinh Hồ Sơ Đề Định Kỳ Bằng Gemini AI (Ma Trận + Đặc Tả + Biên Bản + 2 Đề Gốc)
+              </button>
+              <button type="button" onclick="generatePeriodicExamPackageOffline()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2" title="Sinh ngay từ ngân hàng câu hỏi có sẵn không cần API Key">
+                <i class="fa-solid fa-bolt text-amber-400"></i>Sinh Nhanh Từ Ngân Hàng Đề
+              </button>
+            </div>
+
+            <div id="periodicAiLogConsole" class="hidden bg-slate-900 text-emerald-300 font-mono text-xs p-3.5 rounded-xl border border-slate-700 space-y-1 max-h-44 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- STEP 3: PREVIEW & EXPORT WORD (.DOCX) FOR ALL 4 ARTIFACTS -->
+        <div id="periodicOutputSection" class="hidden pt-4 border-t-2 border-slate-200 space-y-5">
+          <div class="bg-gradient-to-r from-slate-900 to-teal-950 text-white rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-md">
+            <div>
+              <span class="bg-amber-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded uppercase">Hồ Sơ Đề Kiểm Tra Định Kỳ Đã Sẵn Sàng</span>
+              <h3 class="text-lg font-extrabold mt-1" id="periodicOutputSummaryTitle">Ma trận • Bảng đặc tả • Biên bản • Đề gốc 1 &amp; Đề gốc 2</h3>
+              <p class="text-xs text-teal-200 mt-0.5">Đáp án trong 2 đề gốc được định dạng gạch chân duy nhất chữ cái đầu (<u>A.</u> và <u>a)</u>) chuẩn mẫu trường &amp; Azota; Biên bản để trống chỗ tên người.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadPeriodicMatrixSpecDocx()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-table"></i>1. Tải Ma Trận &amp; Đặc Tả (.docx)
+              </button>
+              <button type="button" onclick="downloadPeriodicMinutesDocx()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-contract"></i>2. Tải Biên Bản (.docx)
+              </button>
+              <button type="button" onclick="downloadPeriodicOriginDocx(1)" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-word"></i>3. Tải Đề Gốc 1 (.docx)
+              </button>
+              <button type="button" onclick="downloadPeriodicOriginDocx(2)" class="bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-word"></i>4. Tải Đề Gốc 2 (.docx)
+              </button>
+              <button type="button" onclick="downloadAllPeriodicDocx()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i>Tải Trọn Bộ 4 File Word
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-tabs to inspect each generated artifact -->
+          <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
+            <button type="button" onclick="switchPeriodicPreviewTab('matrix')" id="perPrevBtn-matrix" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white">
+              1. Xem Ma Trận Đề
+            </button>
+            <button type="button" onclick="switchPeriodicPreviewTab('spec')" id="perPrevBtn-spec" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              2. Xem Bảng Đặc Tả
+            </button>
+            <button type="button" onclick="switchPeriodicPreviewTab('minutes')" id="perPrevBtn-minutes" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              3. Xem Biên Bản Phản Biện (Tên để trống)
+            </button>
+            <button type="button" onclick="switchPeriodicPreviewTab('origins')" id="perPrevBtn-origins" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              4. Xem 2 Đề Gốc (Gạch chân <u>A.</u>)
+            </button>
+          </div>
+
+          <div id="perPrevPane-matrix" class="overflow-x-auto border border-slate-300 rounded-xl p-4 bg-white"></div>
+          <div id="perPrevPane-spec" class="hidden overflow-x-auto border border-slate-300 rounded-xl p-4 bg-white"></div>
+          <div id="perPrevPane-minutes" class="hidden border border-slate-300 rounded-xl p-6 bg-white max-w-4xl mx-auto"></div>
+          <div id="perPrevPane-origins" class="hidden space-y-6"></div>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- FOOTER -->
@@ -1657,7 +1844,7 @@
     }
 
     function switchTab(tabName) {
-      const tabs = ["exam", "generator", "bank", "export", "results"];
+      const tabs = ["exam", "generator", "bank", "export", "results", "periodic"];
       tabs.forEach(t => {
         const view = document.getElementById("view-" + t);
         const btn = document.getElementById("tab-btn-" + t);
@@ -1690,6 +1877,7 @@
           }, 8000);
         }
       }
+      if (tabName === "periodic") { initPeriodicTabIfNeeded(); }
       if (tabName === "export") {
         document.getElementById("exportCurrentExamInfo").textContent = `Mã ${state.currentExam.code} - ${state.currentExam.title}`;
       }
@@ -4433,6 +4621,1443 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         ? `De_Tin_Hoc_Chuan_Bo_Ma_${exam.code}.docx`
         : `De_Tin_Hoc_Chuan_Azota_Ma_${exam.code}.docx`);
       saveAs(blob, fname);
+    }
+
+
+    // =========================================================================
+    // 14. SINH ĐỀ ĐỊNH KỲ (MA TRẬN, BẢNG ĐẶC TẢ, BIÊN BẢN & 2 ĐỀ GỐC)
+    // =========================================================================
+    const SGK_SPECIFICATIONS = {
+      // LỚP 12
+      "Lớp 12 - Bài 1: Làm quen với Trí tuệ nhân tạo": "- Biết được khái niệm Trí tuệ nhân tạo (AI) và một số ứng dụng tiêu biểu của AI.\n- Giải thích được sơ lược về các đặc trưng cơ bản của AI (khả năng học, suy luận, nhận thức, hiểu ngôn ngữ, giải quyết vấn đề) và phân biệt AI hẹp với AI tổng quát.",
+      "Lớp 12 - Bài 2: Trí tuệ nhân tạo trong khoa học và đời sống": "- Chỉ ra được một số lĩnh vực của khoa học công nghệ và đời sống đã và đang phát triển mạnh mẽ dựa trên những thành tựu to lớn của Trí tuệ nhân tạo.\n- Nêu được cảnh báo về sự phát triển của Trí tuệ nhân tạo trong tương lai (áp lực thất nghiệp, quyền riêng tư, thiếu minh bạch, rủi ro an ninh/an toàn).",
+      "Lớp 12 - Bài 3: Một số thiết bị mạng thông dụng": "- Biết được một số thiết bị mạng thông dụng (Hub, Switch, Wireless Access Point, Router, Modem).\n- Nêu được chức năng chính của từng thiết bị mạng thông dụng.\n- Biết cách kết nối máy tính, thiết bị di động vào mạng máy tính phù hợp.",
+      "Lớp 12 - Bài 4: Giao thức mạng (IP, TCP, HTTP, DNS...)": "- Hiểu và mô tả sơ lược được vai trò và chức năng của giao thức mạng nói chung và bộ giao thức TCP/IP, HTTP, DNS, SMTP, POP3/IMAP nói riêng.\n- Chuyển đổi và nhận biết được địa chỉ IP hợp lệ; sử dụng thiết bị và cấu hình mạng phù hợp yêu cầu kĩ thuật.",
+      "Lớp 12 - Bài 5: Thực hành chia sẻ tài nguyên trên mạng": "- Biết cách thiết lập chia sẻ thư mục và máy in trong mạng cục bộ (LAN).\n- Phân quyền truy cập hợp lí (Read, Change, Full Control) đảm bảo an toàn dữ liệu khi chia sẻ.",
+      "Lớp 12 - Bài 6: Giao tiếp và ứng xử trong không gian mạng": "- Nêu được các công cụ giao tiếp trong không gian mạng.\n- Chỉ ra được ưu và nhược điểm về giao tiếp trong thế giới ảo.\n- Phân tích được ưu, nhược điểm và tính nhân văn trong ứng xử ở một số tình huống tham gia không gian mạng.",
+      "Lớp 12 - Bài 7: HTML và cấu trúc trang web": "- Biết được khái niệm siêu văn bản, ngôn ngữ đánh dấu siêu văn bản HTML và cấu trúc cơ bản của một tệp HTML (`<!DOCTYPE html>`, `<html>`, `<head>`, `<body>`).\n- Viết được đoạn mã HTML cơ bản tạo trang web đơn giản.",
+      "Lớp 12 - Bài 8: Định dạng văn bản": "- Biết cách sử dụng các thẻ HTML định dạng tiêu đề (`<h1>`..`<h6>`), đoạn văn (`<p>`), nhấn mạnh (`<strong>`, `<em>`), ngắt dòng (`<br>`).\n- Vận dụng tạo bố cục văn bản rõ ràng, đúng ngữ nghĩa trên trang web.",
+      "Lớp 12 - Bài 9: Tạo danh sách, bảng": "- Biết cách tạo danh sách có thứ tự (`<ol>`), danh sách không thứ tự (`<ul>`) và bảng (`<table>`, `<tr>`, `<th>`, `<td>`).\n- Vận dụng thuộc tính gộp ô (`rowspan`, `colspan`) để trình bày bảng dữ liệu khoa học.",
+      "Lớp 12 - Bài 10: Tạo liên kết": "- Biết cú pháp thẻ liên kết `<a>` với thuộc tính `href` và phân biệt đường dẫn tuyệt đối, đường dẫn tương đối.\n- Vận dụng tạo liên kết giữa các trang trong website và liên kết tới vị trí cụ thể trên trang.",
+      "Lớp 12 - Bài 11: Chèn tệp tin đa phương tiện và khung nội tuyến vào trang web": "- Biết cách sử dụng các thẻ `<img>`, `<audio>`, `<video>`, `<iframe>` cùng các thuộc tính cơ bản (`src`, `alt`, `controls`, `width`, `height`).\n- Vận dụng nhúng hình ảnh, âm thanh, video và khung nội tuyến vào trang web.",
+      "Lớp 12 - Bài 12: Tạo biểu mẫu": "- Biết cấu trúc biểu mẫu web (`<form>`) và các phần tử nhập liệu (`<input>`, `<select>`, `<textarea>`, `<label>`).\n- Vận dụng thiết kế biểu mẫu thu thập thông tin người dùng trên trang web.",
+      "Lớp 12 - Bài 13: Khái niệm, vai trò của CSS": "- Nêu được khái niệm, vai trò của CSS và 3 cách áp dụng CSS (nội tuyến, trong trang, tệp ngoài).\n- Viết được quy tắc định dạng CSS cơ bản gồm bộ chọn và vùng mô tả.",
+      "Lớp 12 - Bài 14: Định dạng văn bản bằng CSS": "- Biết các thuộc tính CSS định dạng phông chữ, cỡ chữ, kiểu chữ, màu chữ và căn lề văn bản (`font-family`, `font-size`, `font-weight`, `font-style`, `color`, `text-align`).\n- Vận dụng định dạng thẩm mĩ cho văn bản trang web.",
+      "Lớp 12 - Bài 15: Tạo màu cho chữ và nền": "- Biết cách biểu diễn màu sắc trong CSS (tên màu, mã HEX, RGB) và thiết lập màu chữ (`color`), màu nền (`background-color`).\n- Vận dụng phối hợp màu sắc hài hòa và sử dụng bộ chọn quan hệ.",
+      "Lớp 12 - Bài 16: Định dạng khung": "- Phân biệt được phần tử khối (block) và phần tử nội tuyến (inline), mô hình hộp CSS (`content`, `padding`, `border`, `margin`).\n- Vận dụng thiết lập kích thước, viền khung và khoảng cách lề cho phần tử.",
+      "Lớp 12 - Bài 17: Các mức ưu tiên của bộ chọn": "- Biết các loại bộ chọn (thẻ, lớp `.class`, định danh `#id`, giả lớp) và thứ tự trọng số ưu tiên trong CSS.\n- Phân tích và xác định được định dạng cuối cùng áp dụng cho phần tử HTML khi có nhiều quy tắc CSS.",
+      "Lớp 12 - Bài 18: Thực hành tổng hợp thiết kế trang web": "- Vận dụng phối hợp HTML và CSS để thiết kế hoàn chỉnh một trang web theo chủ đề.",
+      "Lớp 12 - Bài 19: Dịch vụ sửa chữa và bảo trì máy tính": "- Nêu được công việc chính, yêu cầu kiến thức/kĩ năng và triển vọng nghề dịch vụ sửa chữa và bảo trì máy tính.",
+      "Lớp 12 - Bài 20: Nhóm nghề quản trị trong ngành Công nghệ thông tin": "- Phân biệt được nhiệm vụ của các nghề quản trị mạng, bảo mật hệ thống thông tin, quản trị và bảo trì hệ thống.",
+      "Lớp 12 - Bài 21: Hội thảo hướng nghiệp": "- Tìm hiểu và trình bày được thông tin tuyển sinh, đào tạo và nhu cầu nhân lực các ngành thuộc lĩnh vực Tin học.",
+      "Lớp 12 - Bài 22: Thực hành kết nối các thiết bị số": "- Biết cách kết nối máy tính với thiết bị hiển thị (HDMI/VGA) và thiết bị di động (Bluetooth/Wi-Fi) để truyền dữ liệu.",
+      "Lớp 12 - Bài 23-28 (ICT): Xây dựng website hoàn chỉnh (Header, Body, Footer, Menu, Form)": "- Thiết kế được website hoàn chỉnh gồm phần đầu trang (Header), thanh điều hướng, phần thân trang (Body), chân trang (Footer) và biểu mẫu tương tác.",
+      "Lớp 12 - Chuyên đề CS: Mô phỏng, Học máy & Khoa học dữ liệu cơ bản": "- Hiểu được vai trò của mô phỏng trong khoa học, quy trình huấn luyện mô hình Học máy (có giám sát/không giám sát) và phân tích dữ liệu.",
+
+      // LỚP 11
+      "Lớp 11 - Bài 1: Hệ điều hành": "- Nêu được khái niệm, chức năng chính của hệ điều hành và phân biệt hệ điều hành máy tính cá nhân với thiết bị di động.",
+      "Lớp 11 - Bài 2: Thực hành sử dụng hệ điều hành": "- Thực hiện được các thao tác quản lí tệp, thư mục và sử dụng một số tiện ích hệ thống cơ bản.",
+      "Lớp 11 - Bài 3: Phần mềm nguồn mở và phần mềm chạy trên Internet": "- Phân biệt được phần mềm thương mại, phần mềm tự do nguồn mở và phần mềm chạy trên Internet; nêu được vai trò của giấy phép GNU GPL.",
+      "Lớp 11 - Bài 4: Bên trong máy tính (CPU, RAM, cổng logic)": "- Nêu được chức năng các bộ phận chính bên trong máy tính (CPU, RAM, ROM, thiết bị lưu trữ) và bảng chân lí các cổng logic cơ bản (AND, OR, NOT, XOR).",
+      "Lớp 11 - Bài 5: Kết nối máy tính với các thiết bị số": "- Phân biệt được thiết bị vào, thiết bị ra và các cổng kết nối thông dụng; biết cách đọc thông số kĩ thuật cơ bản của thiết bị.",
+      "Lớp 11 - Bài 6: Lưu trữ và chia sẻ tệp tin trên Internet": "- Biết sử dụng dịch vụ lưu trữ đám mây để tải lên, tổ chức thư mục và phân quyền chia sẻ tệp tin trực tuyến an toàn.",
+      "Lớp 11 - Bài 7: Thực hành tìm kiếm thông tin trên Internet": "- Vận dụng được từ khóa và toán tử tìm kiếm (dấu ngoặc kép, loại trừ từ, tìm theo loại tệp) để nâng cao hiệu quả tìm kiếm.",
+      "Lớp 11 - Bài 8: Thực hành nâng cao sử dụng thư điện tử và mạng xã hội": "- Biết tổ chức hộp thư điện tử khoa học (nhãn, bộ lọc) và thiết lập quyền riêng tư trên mạng xã hội.",
+      "Lớp 11 - Bài 9: Giao tiếp an toàn trên Internet": "- Nhận diện được các nguy cơ lừa đảo trực tuyến và vận dụng biện pháp bảo mật tài khoản (mật khẩu mạnh, xác thực hai yếu tố 2FA).",
+      "Lớp 11 - Bài 10: Lưu trữ dữ liệu và khai thác thông tin phục vụ quản lí": "- Giải thích được vai trò của việc lưu trữ, cập nhật và khai thác thông tin trong hoạt động quản lí thực tiễn.",
+      "Lớp 11 - Bài 11: Cơ sở dữ liệu": "- Nêu được khái niệm cơ sở dữ liệu (CSDL) và các thuộc tính cơ bản của CSDL (tính cấu trúc, không dư thừa, độc lập, toàn vẹn, bảo mật).",
+      "Lớp 11 - Bài 12: Hệ quản trị cơ sở dữ liệu và hệ cơ sở dữ liệu": "- Phân biệt được CSDL, Hệ quản trị CSDL (DBMS) và Hệ CSDL; nêu được các nhóm chức năng chính của Hệ quản trị CSDL.",
+      "Lớp 11 - Bài 13: Cơ sở dữ liệu quan hệ (Khóa chính, khóa ngoài)": "- Hiểu được các khái niệm bảng, bản ghi, trường, khóa chính (Primary Key), khóa ngoài (Foreign Key) và liên kết giữa các bảng.",
+      "Lớp 11 - Bài 14: SQL – Ngôn ngữ truy vấn có cấu trúc": "- Viết và đọc hiểu được các câu lệnh SQL cơ bản (`CREATE TABLE`, `INSERT`, `UPDATE`, `DELETE`, `SELECT ... FROM ... WHERE ... ORDER BY ... JOIN`).",
+      "Lớp 11 - Bài 15: Bảo mật và an toàn hệ cơ sở dữ liệu": "- Nêu được các biện pháp bảo vệ an toàn hệ CSDL: phân quyền truy cập, mã hóa dữ liệu, lưu biên bản hệ thống và sao lưu (backup) định kỳ.",
+      "Lớp 11 - Bài 16: Công việc quản trị cơ sở dữ liệu": "- Trình bày được nhiệm vụ của nhà quản trị CSDL (DBA) và yêu cầu phẩm chất, năng lực của nghề.",
+      "Lớp 11 - Bài 17: Quản trị cơ sở dữ liệu trên máy tính": "- Vận dụng phần mềm quản trị CSDL để tạo lập bảng, thiết lập khóa và truy vấn dữ liệu.",
+      "Lớp 11 - ICT (Bài 18-25): Thực hành tạo và khai thác CSDL quan hệ (HeidiSQL/MySQL)": "- Thực hành tạo CSDL, nhập dữ liệu, thiết lập khóa ngoài và truy xuất báo cáo bằng HeidiSQL/MySQL.",
+      "Lớp 11 - CS (Bài 18-31): Kĩ thuật lập trình, cấu trúc dữ liệu mảng, danh sách liên kết, tìm kiếm & sắp xếp": "- Phân tích và vận dụng được các thuật toán tìm kiếm (tuần tự, nhị phân), sắp xếp (nổi bọt, chọn, chèn) và đánh giá độ phức tạp thời gian.",
+
+      // LỚP 10
+      "Lớp 10 - Bài 1: Thông tin và xử lí thông tin": "- Phân biệt được thông tin và dữ liệu; nêu được các bước xử lí thông tin và các đơn vị đo lượng dữ liệu (Bit, Byte, KB, MB, GB, TB).",
+      "Lớp 10 - Bài 2: Vai trò của thiết bị thông minh và tin học đối với xã hội": "- Nêu được khái niệm thiết bị thông minh và đóng góp của tin học đối với xã hội hiện đại.",
+      "Lớp 10 - Bài 3: Một số kiểu dữ liệu và dữ liệu văn bản (Bảng mã ASCII, Unicode)": "- Phân biệt được các kiểu dữ liệu cơ bản và vai trò của bảng mã ASCII, Unicode trong biểu diễn văn bản.",
+      "Lớp 10 - Bài 4: Hệ nhị phân và dữ liệu số nguyên": "- Chuyển đổi được số nguyên giữa hệ thập phân và hệ nhị phân; hiểu cách biểu diễn số nguyên trong máy tính.",
+      "Lớp 10 - Bài 5: Dữ liệu lôgic": "- Hiểu được giá trị chân lí Đúng/Sai và thực hiện các phép toán lôgic (`AND`, `OR`, `NOT`).",
+      "Lớp 10 - Bài 6: Dữ liệu âm thanh và hình ảnh": "- Giải thích được nguyên lí số hóa âm thanh và hình ảnh (điểm ảnh, độ phân giải, độ sâu màu).",
+      "Lớp 10 - Bài 8-10: Mạng máy tính trong cuộc sống hiện đại, An toàn trên không gian mạng": "- Phân biệt được mạng LAN và Internet; nhận biết tác hại của phần mềm độc hại và cách phòng chống.",
+      "Lớp 10 - Bài 11: Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền": "- Nêu được nghĩa vụ tôn trọng bản quyền thông tin, sản phẩm số và thực hiện quy tắc ứng xử lành mạnh trên mạng.",
+      "Lớp 10 - Bài 12-15: Phần mềm thiết kế đồ hoạ (Inkscape/GIMP)": "- Phân biệt được đồ họa vectơ và đồ họa điểm ảnh; biết các thao tác cơ bản tạo và chỉnh sửa đối tượng đồ họa.",
+      "Lớp 10 - Bài 16-19: Ngôn ngữ lập trình bậc cao và Python, Biến, Phép gán, Câu lệnh vào/ra": "- Biết quy tắc đặt tên biến, phép gán, các kiểu dữ liệu chuẩn và câu lệnh nhập/xuất dữ liệu.",
+      "Lớp 10 - Bài 20-23: Câu lệnh rẽ nhánh if, Câu lệnh lặp for, while": "- Đọc hiểu và vận dụng cấu trúc rẽ nhánh và cấu trúc lặp để giải quyết bài toán tính toán đơn giản.",
+      "Lớp 10 - Bài 24-27: Kiểu dữ liệu danh sách (List), Xâu kí tự (String)": "- Thao tác được với kiểu dữ liệu mảng/danh sách và xâu kí tự (truy cập phần tử, độ dài, duyệt phần tử).",
+      "Lớp 10 - Bài 28-32: Hàm (Function) trong Python, Kiểm thử và gỡ lỗi chương trình": "- Biết cách định nghĩa, gọi hàm với tham số và nhận biết các loại lỗi cú pháp, lỗi thực thi, lỗi logic.",
+      "Lớp 10 - Bài 33-34: Nghề thiết kế đồ hoạ máy tính & Phát triển phần mềm": "- Nêu được đặc trưng công việc và yêu cầu năng lực của nghề thiết kế đồ họa máy tính và phát triển phần mềm."
+    };
+
+    let periodicState = {
+      initialized: false,
+      grade: "12",
+      rows: [], // { lesson, topic, mcq_nb, mcq_th, mcq_vd, tf_nb, tf_th, tf_vd }
+      generatedPackage: null // { meta, rows, totals, exam1, exam2 }
+    };
+
+    function initPeriodicTabIfNeeded() {
+      if (!periodicState.initialized) {
+        periodicState.initialized = true;
+        onPeriodicGradeChange();
+      }
+    }
+
+    function onPeriodicPresetChange() {
+      const preset = document.getElementById("perExamTypePreset").value;
+      document.getElementById("perExamTitleInput").value = preset;
+    }
+
+    function onPeriodicGradeChange() {
+      const grade = document.getElementById("perGradeSelect").value;
+      periodicState.grade = grade;
+      document.getElementById("perGradeBadgeLabel").textContent = `Lớp ${grade}`;
+      // Filter out rows from other grades when switching grade
+      periodicState.rows = periodicState.rows.filter(r => r.grade === grade);
+      renderPeriodicLessonPicker();
+      renderPeriodicMatrixBuilder();
+    }
+
+    function renderPeriodicLessonPicker() {
+      const grade = periodicState.grade;
+      const chapters = SGK_CURRICULUM[grade] || [];
+      const container = document.getElementById("periodicLessonPickerList");
+      const selectedSet = new Set(periodicState.rows.map(r => r.lesson));
+
+      container.innerHTML = chapters.map(chap => {
+        return `
+          <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
+            <div class="font-extrabold text-[11px] text-teal-900 uppercase border-b border-slate-100 pb-1">${escapeHtml(chap.topic)}</div>
+            <div class="space-y-1">
+              ${chap.lessons.map(lesson => {
+                const checked = selectedSet.has(lesson);
+                return `
+                  <label class="flex items-start gap-2 cursor-pointer text-xs p-1 rounded hover:bg-teal-50/60 ${checked ? 'font-bold text-teal-900 bg-teal-50/40' : 'text-slate-700'}">
+                    <input type="checkbox" ${checked ? "checked" : ""} onchange="togglePeriodicLesson('${lesson.replace(/'/g, "\\'")}', '${chap.topic.replace(/'/g, "\\'")}')" class="mt-0.5 accent-teal-600 rounded" />
+                    <span>${escapeHtml(lesson.replace(/^Lớp \d+ - /, ""))}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function togglePeriodicLesson(lesson, topic) {
+      const idx = periodicState.rows.findIndex(r => r.lesson === lesson);
+      if (idx >= 0) {
+        periodicState.rows.splice(idx, 1);
+      } else {
+        periodicState.rows.push({
+          grade: periodicState.grade,
+          topic: topic,
+          lesson: lesson,
+          mcq_nb: 2,
+          mcq_th: 1,
+          mcq_vd: 1,
+          tf_nb: 0,
+          tf_th: 0,
+          tf_vd: 0
+        });
+      }
+      renderPeriodicLessonPicker();
+      renderPeriodicMatrixBuilder();
+    }
+
+    function clearPeriodicLessons() {
+      periodicState.rows = [];
+      renderPeriodicLessonPicker();
+      renderPeriodicMatrixBuilder();
+    }
+
+    function applySamplePeriodicMatrix() {
+      const grade = periodicState.grade;
+      const chapters = SGK_CURRICULUM[grade] || [];
+      const flatLessons = [];
+      chapters.forEach(ch => {
+        ch.lessons.forEach(ls => flatLessons.push({ topic: ch.topic, lesson: ls }));
+      });
+      const picked = flatLessons.slice(0, 5);
+      // Matches MA_TRAN_DAC_TA_DE_GK12.docx: 12 MCQ NB, 4 MCQ TH, 8 MCQ VD + 4 TF NB, 8 TF TH, 4 TF VD = 40 commands = 10.0 pts
+      const sampleDist = [
+        { mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0 },
+        { mcq_nb: 6, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0 },
+        { mcq_nb: 3, mcq_th: 0, mcq_vd: 3, tf_nb: 2, tf_th: 2, tf_vd: 0 },
+        { mcq_nb: 2, mcq_th: 0, mcq_vd: 2, tf_nb: 0, tf_th: 2, tf_vd: 2 },
+        { mcq_nb: 0, mcq_th: 1, mcq_vd: 3, tf_nb: 0, tf_th: 2, tf_vd: 2 }
+      ];
+
+      periodicState.rows = picked.map((item, i) => ({
+        grade,
+        topic: item.topic,
+        lesson: item.lesson,
+        ...(sampleDist[i] || { mcq_nb: 2, mcq_th: 1, mcq_vd: 1, tf_nb: 0, tf_th: 0, tf_vd: 0 })
+      }));
+
+      renderPeriodicLessonPicker();
+      renderPeriodicMatrixBuilder();
+    }
+
+    function updatePeriodicRowCell(idx, field, rawVal) {
+      const val = Math.max(0, Math.min(30, parseInt(rawVal, 10) || 0));
+      if (periodicState.rows[idx]) {
+        periodicState.rows[idx][field] = val;
+        renderPeriodicMatrixBuilder();
+      }
+    }
+
+    function removePeriodicRow(idx) {
+      periodicState.rows.splice(idx, 1);
+      renderPeriodicLessonPicker();
+      renderPeriodicMatrixBuilder();
+    }
+
+    function computePeriodicTotals() {
+      let mcq_nb = 0, mcq_th = 0, mcq_vd = 0;
+      let tf_nb = 0, tf_th = 0, tf_vd = 0;
+
+      const enrichedRows = periodicState.rows.map(r => {
+        const tot_nb = r.mcq_nb + r.tf_nb;
+        const tot_th = r.mcq_th + r.tf_th;
+        const tot_vd = r.mcq_vd + r.tf_vd;
+        const tot_cmds = tot_nb + tot_th + tot_vd;
+        const pts = +(tot_cmds * 0.25).toFixed(2);
+        mcq_nb += r.mcq_nb; mcq_th += r.mcq_th; mcq_vd += r.mcq_vd;
+        tf_nb += r.tf_nb; tf_th += r.tf_th; tf_vd += r.tf_vd;
+        return { ...r, tot_nb, tot_th, tot_vd, tot_cmds, pts };
+      });
+
+      const mcq_total = mcq_nb + mcq_th + mcq_vd;
+      const tf_total = tf_nb + tf_th + tf_vd;
+      const tot_nb = mcq_nb + tf_nb;
+      const tot_th = mcq_th + tf_th;
+      const tot_vd = mcq_vd + tf_vd;
+      const grand_cmds = mcq_total + tf_total;
+      const grand_pts = +(grand_cmds * 0.25).toFixed(2);
+      const tf_big_questions = Math.ceil(tf_total / 4);
+
+      const pct = (v) => grand_cmds > 0 ? Math.round((v / grand_cmds) * 100) : 0;
+
+      return {
+        enrichedRows,
+        mcq_nb, mcq_th, mcq_vd, mcq_total,
+        tf_nb, tf_th, tf_vd, tf_total, tf_big_questions,
+        tot_nb, tot_th, tot_vd, grand_cmds, grand_pts,
+        pct_mcq_nb: pct(mcq_nb), pct_mcq_th: pct(mcq_th), pct_mcq_vd: pct(mcq_vd), pct_mcq_total: pct(mcq_total),
+        pct_tf_nb: pct(tf_nb), pct_tf_th: pct(tf_th), pct_tf_vd: pct(tf_vd), pct_tf_total: pct(tf_total),
+        pct_nb: pct(tot_nb), pct_th: pct(tot_th), pct_vd: pct(tot_vd)
+      };
+    }
+
+    function renderPeriodicMatrixBuilder() {
+      const tbody = document.getElementById("periodicMatrixBuilderBody");
+      const tfoot = document.getElementById("periodicMatrixBuilderFoot");
+      const statsBar = document.getElementById("periodicLiveStatsBar");
+
+      if (periodicState.rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Hãy tick chọn các bài học ở cột bên trái (hoặc bấm nút <b>"Nạp Mẫu Ma Trận Chuẩn"</b>) để thiết lập số câu NB, TH, VD.</td></tr>`;
+        tfoot.innerHTML = "";
+        statsBar.innerHTML = `<span class="text-slate-600"><i class="fa-solid fa-circle-info text-teal-600 mr-1"></i>Chưa có bài học nào được chọn trong ma trận.</span>`;
+        return;
+      }
+
+      const totals = computePeriodicTotals();
+
+      tbody.innerHTML = totals.enrichedRows.map((r, idx) => {
+        const shortLesson = r.lesson.replace(/^Lớp \d+ - /, "");
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-1.5 border border-slate-200 font-bold text-slate-600">${idx + 1}</td>
+            <td class="py-2 px-2.5 border border-slate-200 text-left">
+              <div class="font-bold text-slate-900">${escapeHtml(shortLesson)}</div>
+              <div class="text-[10px] text-slate-500">${escapeHtml(r.topic)}</div>
+            </td>
+            <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_nb}" onchange="updatePeriodicRowCell(${idx}, 'mcq_nb', this.value)" class="w-12 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_th}" onchange="updatePeriodicRowCell(${idx}, 'mcq_th', this.value)" class="w-12 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_vd}" onchange="updatePeriodicRowCell(${idx}, 'mcq_vd', this.value)" class="w-12 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="16" value="${r.tf_nb}" onchange="updatePeriodicRowCell(${idx}, 'tf_nb', this.value)" class="w-12 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="16" value="${r.tf_th}" onchange="updatePeriodicRowCell(${idx}, 'tf_th', this.value)" class="w-12 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="16" value="${r.tf_vd}" onchange="updatePeriodicRowCell(${idx}, 'tf_vd', this.value)" class="w-12 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="py-2 px-1.5 border border-slate-200 font-mono font-bold text-teal-800">${r.pts.toFixed(2)}đ</td>
+            <td class="py-2 px-1 border border-slate-200">
+              <button type="button" onclick="removePeriodicRow(${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1.5" title="Bỏ bài này">&times;</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tfoot.innerHTML = `
+        <tr class="bg-slate-100">
+          <td colspan="2" class="py-2 px-2.5 border border-slate-300 text-right">Tổng số câu / lệnh hỏi:</td>
+          <td class="py-2 px-1 border border-slate-300 text-teal-800">${totals.mcq_nb}</td>
+          <td class="py-2 px-1 border border-slate-300 text-teal-800">${totals.mcq_th}</td>
+          <td class="py-2 px-1 border border-slate-300 text-teal-800">${totals.mcq_vd}</td>
+          <td class="py-2 px-1 border border-slate-300 text-indigo-800">${totals.tf_nb}</td>
+          <td class="py-2 px-1 border border-slate-300 text-indigo-800">${totals.tf_th}</td>
+          <td class="py-2 px-1 border border-slate-300 text-indigo-800">${totals.tf_vd}</td>
+          <td class="py-2 px-1.5 border border-slate-300 font-mono text-rose-700">${totals.grand_pts.toFixed(2)}đ</td>
+          <td class="border border-slate-300"></td>
+        </tr>
+        <tr class="bg-amber-50 text-[11px]">
+          <td colspan="2" class="py-1.5 px-2.5 border border-slate-300 text-right">Tỉ lệ % từng mức độ:</td>
+          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_mcq_nb}%</td>
+          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_mcq_th}%</td>
+          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_mcq_vd}%</td>
+          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_tf_nb}%</td>
+          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_tf_th}%</td>
+          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_tf_vd}%</td>
+          <td class="py-1.5 px-1.5 border border-slate-300">100%</td>
+          <td class="border border-slate-300"></td>
+        </tr>
+      `;
+
+      const tfWarning = (totals.tf_total % 4 !== 0)
+        ? `<div class="text-rose-700 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Lưu ý: Tổng số lệnh hỏi Đúng - Sai hiện là <b>${totals.tf_total}</b> (nên là bội số của 4 để đủ 4 ý a, b, c, d mỗi câu lớn).</div>`
+        : "";
+      const ptsWarning = (Math.abs(totals.grand_pts - 10.0) > 0.01)
+        ? `<div class="text-amber-800 font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Tổng điểm hiện tại là <b>${totals.grand_pts.toFixed(2)} điểm</b> (chuẩn thang 10 cần 40 câu/lệnh hỏi = 10,00 điểm).</div>`
+        : `<div class="text-emerald-800 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Đạt chuẩn thang điểm 10,00 điểm (${totals.grand_cmds} câu/lệnh hỏi)!</div>`;
+
+      statsBar.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>• Phần I (TNKQ nhiều LC): <b>${totals.mcq_total} câu</b> (${(totals.mcq_total * 0.25).toFixed(2)}đ – ${totals.pct_mcq_total}%)</div>
+          <div>• Phần II (TNKQ Đúng - Sai): <b>${totals.tf_total} lệnh hỏi</b> = <b>${totals.tf_big_questions} câu lớn</b> (${(totals.tf_total * 0.25).toFixed(2)}đ – ${totals.pct_tf_total}%)</div>
+          <div>• Cơ cấu nhận thức: <b>Biết ${totals.pct_nb}% • Hiểu ${totals.pct_th}% • Vận dụng ${totals.pct_vd}%</b></div>
+        </div>
+        ${ptsWarning}
+        ${tfWarning}
+      `;
+    }
+
+    function getPeriodicMeta() {
+      const grade = document.getElementById("perGradeSelect").value;
+      const examTitle = (document.getElementById("perExamTitleInput").value.trim() || "KIỂM TRA GIỮA HỌC KÌ I").toUpperCase();
+      const duration = parseInt(document.getElementById("perDuration").value, 10) || 45;
+      const schoolYear = document.getElementById("perSchoolYear").value.trim() || "2026 - 2027";
+      const teamName = document.getElementById("perTeamName").value.trim() || "TỔ: TOÁN – TIN – CÔNG NGHỆ";
+      const deptName = document.getElementById("exportDeptName")?.value || "SỞ GD&ĐT LÀO CAI";
+      const schoolName = document.getElementById("exportSchoolName")?.value || "TRƯỜNG THPT SỐ 2 BẢO THẮNG";
+      return { grade, examTitle, duration, schoolYear, teamName, deptName, schoolName };
+    }
+
+    function buildPart2BlueprintsFromRows(rows) {
+      // Flatten all requested TF sub-items with their lesson, topic, and level
+      const subUnits = [];
+      rows.forEach(r => {
+        for (let i = 0; i < r.tf_nb; i++) subUnits.push({ lesson: r.lesson, topic: r.topic, level: "Biết" });
+        for (let i = 0; i < r.tf_th; i++) subUnits.push({ lesson: r.lesson, topic: r.topic, level: "Hiểu" });
+        for (let i = 0; i < r.tf_vd; i++) subUnits.push({ lesson: r.lesson, topic: r.topic, level: "Vận dụng" });
+      });
+
+      const bigQuestions = [];
+      for (let i = 0; i < subUnits.length; i += 4) {
+        const chunk = subUnits.slice(i, i + 4);
+        while (chunk.length < 4) {
+          const last = chunk[chunk.length - 1] || { lesson: rows[0]?.lesson || "Tin học", topic: rows[0]?.topic || "Chủ đề", level: "Hiểu" };
+          chunk.push({ ...last });
+        }
+        const uniqueLessons = [...new Set(chunk.map(c => c.lesson))];
+        bigQuestions.push({
+          qIndex: bigQuestions.length + 1,
+          lessons: uniqueLessons,
+          primaryLesson: uniqueLessons[0],
+          primaryTopic: chunk[0].topic,
+          subLevels: chunk.map((c, idx) => ({
+            subLetter: ["a", "b", "c", "d"][idx],
+            lesson: c.lesson,
+            level: c.level
+          }))
+        });
+      }
+      return bigQuestions;
+    }
+
+    async function generatePeriodicExamPackageAI() {
+      if (periodicState.rows.length === 0) {
+        alert("Vui lòng chọn ít nhất 1 bài học và nhập số câu NB, TH, VD trước khi sinh đề!");
+        return;
+      }
+      const totals = computePeriodicTotals();
+      if (totals.grand_cmds === 0) {
+        alert("Tổng số câu trong ma trận đang bằng 0! Hãy nhập số câu NB, TH, VD cho các bài học.");
+        return;
+      }
+
+      const meta = getPeriodicMeta();
+      const logBox = document.getElementById("periodicAiLogConsole");
+      const btn = document.getElementById("btnGenPeriodicAI");
+      logBox.classList.remove("hidden");
+      logBox.innerHTML = `<div class="text-amber-300 font-bold">🚀 Đang khởi tạo bộ hồ sơ ${meta.examTitle} - Môn Tin học ${meta.grade}...</div>`;
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      const appendLog = (msg) => {
+        logBox.innerHTML += `<div>${msg}</div>`;
+        logBox.scrollTop = logBox.scrollHeight;
+      };
+
+      const p1Specs = [];
+      periodicState.rows.forEach(r => {
+        if (r.mcq_nb > 0) p1Specs.push(`- ${r.lesson}: ${r.mcq_nb} câu mức độ BIẾT`);
+        if (r.mcq_th > 0) p1Specs.push(`- ${r.lesson}: ${r.mcq_th} câu mức độ HIỂU`);
+        if (r.mcq_vd > 0) p1Specs.push(`- ${r.lesson}: ${r.mcq_vd} câu mức độ VẬN DỤNG`);
+      });
+
+      const p2Blueprints = buildPart2BlueprintsFromRows(periodicState.rows);
+      const p2Specs = p2Blueprints.map(bp => {
+        const subDesc = bp.subLevels.map(s => `${s.subLetter}) mức độ ${s.level} (${s.lesson})`).join("; ");
+        return `- Câu ${bp.qIndex} (Chủ đề: ${bp.lessons.join(" & ")}): 4 ý gồm ${subDesc}`;
+      });
+
+      const dualCodeRule = `Nếu câu hỏi có mã lập trình Python, bắt buộc kèm khối mã C++ tương đương ngay liền sau (bọc trong \`\`\`python ... \`\`\` và \`\`\`cpp ... \`\`\`).`;
+
+      const buildOriginPrompt = (originNum) => `Bạn là giáo viên Tin học giỏi của Trường THPT Số 2 Bảo Thắng. Hãy soạn **ĐỀ GỐC ${originNum}** cho kỳ **${meta.examTitle}** môn Tin học lớp ${meta.grade} (SGK Kết nối tri thức với cuộc sống).
+${originNum === 2 ? "LƯU Ý QUAN TRỌNG: Đây là ĐỀ GỐC 2 — tất cả câu hỏi và tình huống phải KHÁC BIỆT HOÀN TOÀN (không trùng lặp nội dung) so với Đề gốc 1, nhưng bám sát đúng cùng ma trận kiến thức!" : ""}
+${dualCodeRule}
+
+1. PHẦN I (Trắc nghiệm 4 lựa chọn A, B, C, D - gồm ĐÚNG ${totals.mcq_total} câu theo phân bổ sau):
+${p1Specs.length > 0 ? p1Specs.join("\n") : "(Không có câu Phần I)"}
+
+2. PHẦN II (Trắc nghiệm Đúng/Sai - gồm ĐÚNG ${p2Blueprints.length} câu lớn, mỗi câu có đoạn dẫn tình huống và 4 ý a, b, c, d theo phân bổ sau):
+${p2Specs.length > 0 ? p2Specs.join("\n") : "(Không có câu Phần II)"}
+
+Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
+{
+  "part1": [
+    {"q": "Nội dung câu hỏi", "options": ["Phương án A", "Phương án B", "Phương án C", "Phương án D"], "ans": 0, "grade": "${meta.grade}", "topic": "Tên bài học SGK", "level": "Biết|Hiểu|Vận dụng", "explain": "Giải thích ngắn"}
+  ],
+  "part2": [
+    {"id": 1, "group": "CHUNG", "stem": "Đoạn dẫn tình huống câu 1", "topic": "Tên bài học SGK", "items": [{"text": "Ý a", "ans": true, "explain": "..."}, {"text": "Ý b", "ans": false, "explain": "..."}, {"text": "Ý c", "ans": true, "explain": "..."}, {"text": "Ý d", "ans": false, "explain": "..."}]}
+  ]
+}`;
+
+      try {
+        appendLog("📝 Bước 1/2: Đang sinh Đề Gốc 1 theo đúng ma trận NB – TH – VD từng bài...");
+        const res1 = await callGeminiWithAutoFallback(buildOriginPrompt(1), appendLog, true);
+        const ex1Data = res1.parsed;
+        if (!ex1Data || !Array.isArray(ex1Data.part1)) throw new Error("Dữ liệu Đề gốc 1 từ AI không hợp lệ.");
+
+        appendLog("📝 Bước 2/2: Đang sinh Đề Gốc 2 (độc lập câu hỏi, cùng ma trận)...");
+        const res2 = await callGeminiWithAutoFallback(buildOriginPrompt(2), appendLog, true);
+        const ex2Data = res2.parsed;
+        if (!ex2Data || !Array.isArray(ex2Data.part1)) throw new Error("Dữ liệu Đề gốc 2 từ AI không hợp lệ.");
+
+        (ex1Data.part2 || []).forEach((q, idx) => { q.id = idx + 1; q.group = "CHUNG"; });
+        (ex2Data.part2 || []).forEach((q, idx) => { q.id = idx + 1; q.group = "CHUNG"; });
+
+        const exam1 = {
+          id: "per_goc1_" + Date.now(),
+          code: "GOC1",
+          title: `${meta.examTitle} – MÔN TIN HỌC ${meta.grade} (ĐỀ GỐC 1)`,
+          source: "AI",
+          createdAt: new Date().toLocaleString("vi-VN"),
+          part1: ex1Data.part1 || [],
+          part2: ex1Data.part2 || []
+        };
+
+        const exam2 = {
+          id: "per_goc2_" + (Date.now() + 1),
+          code: "GOC2",
+          title: `${meta.examTitle} – MÔN TIN HỌC ${meta.grade} (ĐỀ GỐC 2)`,
+          source: "AI",
+          createdAt: new Date().toLocaleString("vi-VN"),
+          part1: ex2Data.part1 || [],
+          part2: ex2Data.part2 || []
+        };
+
+        periodicState.generatedPackage = {
+          meta,
+          rows: JSON.parse(JSON.stringify(periodicState.rows)),
+          totals,
+          exam1,
+          exam2
+        };
+
+        appendLog(`🎉 HOÀN TẤT! Đã sinh trọn bộ Ma trận, Bảng đặc tả, Biên bản và 2 Đề gốc (Model: ${res1.model}).`);
+        renderPeriodicPackagePreview();
+      } catch (err) {
+        appendLog(`<span class="text-rose-400 font-bold">❌ LỖI: ${err.message}</span>`);
+        appendLog(`<span class="text-amber-200">💡 Mẹo: Bạn có thể bấm nút <b>"Sinh Nhanh Từ Ngân Hàng Đề"</b> bên cạnh để tạo ngay bộ hồ sơ mà không cần API Key!</span>`);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    function generatePeriodicExamPackageOffline() {
+      if (periodicState.rows.length === 0) {
+        alert("Vui lòng chọn ít nhất 1 bài học và nhập số câu NB, TH, VD trước khi sinh đề!");
+        return;
+      }
+      const totals = computePeriodicTotals();
+      if (totals.grand_cmds === 0) {
+        alert("Tổng số câu trong ma trận đang bằng 0!");
+        return;
+      }
+
+      const meta = getPeriodicMeta();
+
+      // Gather pool from built-in samples + extra pool + examBank
+      const poolP1 = [];
+      const poolP2 = [];
+      BUILTIN_SAMPLE_EXAMS.forEach(ex => {
+        (ex.part1 || []).forEach(q => poolP1.push(JSON.parse(JSON.stringify(q))));
+        (ex.part2 || []).forEach(q => poolP2.push(JSON.parse(JSON.stringify(q))));
+      });
+      (EXTRA_QUESTION_POOL.part1 || []).forEach(q => poolP1.push(JSON.parse(JSON.stringify(q))));
+      (EXTRA_QUESTION_POOL.part2 || []).forEach(q => poolP2.push(JSON.parse(JSON.stringify(q))));
+      state.examBank.forEach(ex => {
+        (ex.part1 || []).forEach(q => poolP1.push(JSON.parse(JSON.stringify(q))));
+        (ex.part2 || []).forEach(q => poolP2.push(JSON.parse(JSON.stringify(q))));
+      });
+
+      const pickDistinctForLesson = (lesson, level, count, usedSet) => {
+        const bàiMatch = lesson.match(/Bài\s*[\d\-]+/i);
+        const bàiKey = bàiMatch ? bàiMatch[0].toLowerCase() : lesson.toLowerCase();
+        const gradeKey = `Lớp ${meta.grade}`.toLowerCase();
+
+        // Priority 1: exact lesson + level
+        let candidates = poolP1.filter(q => !usedSet.has(q.q) && (q.topic || "").toLowerCase().includes(bàiKey));
+        if (candidates.length < count) {
+          // Priority 2: same grade
+          const sameGrade = poolP1.filter(q => !usedSet.has(q.q) && !candidates.includes(q) && (`Lớp ${q.grade || ""}`.toLowerCase() === gradeKey));
+          candidates = [...candidates, ...sameGrade];
+        }
+        if (candidates.length < count) {
+          const rest = poolP1.filter(q => !usedSet.has(q.q) && !candidates.includes(q));
+          candidates = [...candidates, ...rest];
+        }
+        const shuffled = shuffleArrayCopy(candidates);
+        const picked = [];
+        for (let i = 0; i < count; i++) {
+          const src = shuffled[i % Math.max(1, shuffled.length)];
+          if (src) {
+            usedSet.add(src.q);
+            const paired = (src.options || []).map((t, idx) => ({ t, ok: idx === src.ans }));
+            const shOpts = shuffleArrayCopy(paired);
+            picked.push({
+              ...src,
+              topic: lesson,
+              level: level,
+              options: shOpts.map(o => o.t),
+              ans: Math.max(0, shOpts.findIndex(o => o.ok))
+            });
+          }
+        }
+        return picked;
+      };
+
+      const buildOfflineOrigin = (originNum, usedP1Set, usedP2Set) => {
+        const p1 = [];
+        periodicState.rows.forEach(r => {
+          if (r.mcq_nb > 0) p1.push(...pickDistinctForLesson(r.lesson, "Biết", r.mcq_nb, usedP1Set));
+          if (r.mcq_th > 0) p1.push(...pickDistinctForLesson(r.lesson, "Hiểu", r.mcq_th, usedP1Set));
+          if (r.mcq_vd > 0) p1.push(...pickDistinctForLesson(r.lesson, "Vận dụng", r.mcq_vd, usedP1Set));
+        });
+
+        const bp2 = buildPart2BlueprintsFromRows(periodicState.rows);
+        const p2 = bp2.map((bp, idx) => {
+          const bàiMatch = bp.primaryLesson.match(/Bài\s*[\d\-]+/i);
+          const bàiKey = bàiMatch ? bàiMatch[0].toLowerCase() : bp.primaryLesson.toLowerCase();
+          let cands = poolP2.filter(q => !usedP2Set.has(q.stem) && (q.topic || "").toLowerCase().includes(bàiKey));
+          if (cands.length === 0) cands = poolP2.filter(q => !usedP2Set.has(q.stem));
+          if (cands.length === 0) cands = poolP2;
+          const chosen = shuffleArrayCopy(cands)[0];
+          usedP2Set.add(chosen.stem);
+          return {
+            id: idx + 1,
+            group: "CHUNG",
+            stem: chosen.stem,
+            topic: bp.primaryLesson,
+            items: shuffleArrayCopy(chosen.items || []).slice(0, 4)
+          };
+        });
+
+        return {
+          id: `per_goc${originNum}_` + Date.now() + originNum,
+          code: `GOC${originNum}`,
+          title: `${meta.examTitle} – MÔN TIN HỌC ${meta.grade} (ĐỀ GỐC ${originNum})`,
+          source: "AI",
+          createdAt: new Date().toLocaleString("vi-VN"),
+          part1: p1,
+          part2: p2
+        };
+      };
+
+      const usedP1 = new Set();
+      const usedP2 = new Set();
+      const exam1 = buildOfflineOrigin(1, usedP1, usedP2);
+      const exam2 = buildOfflineOrigin(2, usedP1, usedP2);
+
+      periodicState.generatedPackage = {
+        meta,
+        rows: JSON.parse(JSON.stringify(periodicState.rows)),
+        totals,
+        exam1,
+        exam2
+      };
+
+      const logBox = document.getElementById("periodicAiLogConsole");
+      logBox.classList.remove("hidden");
+      logBox.innerHTML = `<div class="text-emerald-300 font-bold">✅ Đã sinh tức thì trọn bộ Ma trận, Bảng đặc tả, Biên bản và 2 Đề gốc (${exam1.part1.length} câu Phần I + ${exam1.part2.length} câu Phần II)!</div>`;
+
+      renderPeriodicPackagePreview();
+    }
+
+    function switchPeriodicPreviewTab(tab) {
+      ["matrix", "spec", "minutes", "origins"].forEach(t => {
+        const pane = document.getElementById("perPrevPane-" + t);
+        const btn = document.getElementById("perPrevBtn-" + t);
+        if (t === tab) {
+          pane.classList.remove("hidden");
+          btn.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white";
+        } else {
+          pane.classList.add("hidden");
+          btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+    }
+
+    function renderPeriodicPackagePreview() {
+      const pkg = periodicState.generatedPackage;
+      if (!pkg) return;
+
+      const sec = document.getElementById("periodicOutputSection");
+      sec.classList.remove("hidden");
+      document.getElementById("periodicOutputSummaryTitle").textContent =
+        `${pkg.meta.examTitle} • MÔN TIN HỌC ${pkg.meta.grade} (${pkg.meta.duration} PHÚT) • 2 ĐỀ GỐC`;
+
+      const { meta, totals } = pkg;
+      const fmtCell = (v) => v > 0 ? String(v) : "";
+      const fmtScore = (pts) => String(pts).replace(".", ",");
+
+      // 1. RENDER MATRIX PREVIEW (Exact 13-col structure of MA_TRAN_DAC_TA_DE_GK12.docx)
+      // Group consecutive rows by topic for rowspan
+      const topicRowSpans = [];
+      let i = 0;
+      while (i < totals.enrichedRows.length) {
+        let span = 1;
+        while (i + span < totals.enrichedRows.length && totals.enrichedRows[i + span].topic === totals.enrichedRows[i].topic) {
+          span++;
+        }
+        topicRowSpans[i] = span;
+        for (let k = 1; k < span; k++) topicRowSpans[i + k] = 0;
+        i += span;
+      }
+
+      let sttCounter = 0;
+      const matrixBodyHtml = totals.enrichedRows.map((r, idx) => {
+        const span = topicRowSpans[idx];
+        if (span > 0) sttCounter++;
+        const rowPct = totals.grand_cmds > 0 ? Math.round((r.tot_cmds / totals.grand_cmds) * 100) : 0;
+        const shortLesson = r.lesson.replace(/^Lớp \d+ - /, "");
+        return `
+          <tr>
+            ${span > 0 ? `<td rowspan="${span}" class="border border-slate-400 p-2 text-center font-bold">${sttCounter}</td>` : ""}
+            ${span > 0 ? `<td rowspan="${span}" class="border border-slate-400 p-2 font-bold uppercase text-left">${escapeHtml(r.topic)}</td>` : ""}
+            <td class="border border-slate-400 p-2 text-left">${escapeHtml(shortLesson)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.mcq_nb)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.mcq_th)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.mcq_vd)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.tf_nb)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.tf_th)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.tf_vd)}</td>
+            <td class="border border-slate-400 p-1.5 text-center font-semibold">${fmtCell(r.tot_nb)}</td>
+            <td class="border border-slate-400 p-1.5 text-center font-semibold">${fmtCell(r.tot_th)}</td>
+            <td class="border border-slate-400 p-1.5 text-center font-semibold">${fmtCell(r.tot_vd)}</td>
+            <td class="border border-slate-400 p-1.5 text-center font-semibold">${fmtScore(r.pts)} điểm<br>${rowPct}%</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("perPrevPane-matrix").innerHTML = `
+        <div class="text-center font-extrabold text-sm uppercase mb-3">
+          MA TRẬN ĐỀ ${escapeHtml(meta.examTitle)}<br>
+          MÔN: TIN HỌC ${escapeHtml(meta.grade)} – THỜI GIAN LÀM BÀI: ${meta.duration} PHÚT
+        </div>
+        <table class="w-full border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 font-bold text-center">
+              <th rowspan="3" class="border border-slate-400 p-2">Stt</th>
+              <th rowspan="3" class="border border-slate-400 p-2">Chủ đề</th>
+              <th rowspan="3" class="border border-slate-400 p-2">Đơn vị kiến thức/kĩ năng</th>
+              <th colspan="6" class="border border-slate-400 p-1.5">Mức độ đánh giá</th>
+              <th colspan="3" rowspan="2" class="border border-slate-400 p-1.5">Tổng</th>
+              <th rowspan="3" class="border border-slate-400 p-2">Tỷ lệ % điểm</th>
+            </tr>
+            <tr class="bg-slate-100 font-bold text-center">
+              <th colspan="3" class="border border-slate-400 p-1.5">TNKQ nhiều LC</th>
+              <th colspan="3" class="border border-slate-400 p-1.5">TNKQ đúng - sai</th>
+            </tr>
+            <tr class="bg-slate-100 font-bold text-center">
+              <th class="border border-slate-400 p-1">Biết</th>
+              <th class="border border-slate-400 p-1">Hiểu</th>
+              <th class="border border-slate-400 p-1">Vận dụng</th>
+              <th class="border border-slate-400 p-1">Biết</th>
+              <th class="border border-slate-400 p-1">Hiểu</th>
+              <th class="border border-slate-400 p-1">Vận dụng</th>
+              <th class="border border-slate-400 p-1">Biết</th>
+              <th class="border border-slate-400 p-1">Hiểu</th>
+              <th class="border border-slate-400 p-1">Vận dụng</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${matrixBodyHtml}
+            <tr class="font-bold text-center bg-slate-50">
+              <td colspan="3" class="border border-slate-400 p-2">Tổng</td>
+              <td class="border border-slate-400 p-1.5">${totals.mcq_nb}</td>
+              <td class="border border-slate-400 p-1.5">${totals.mcq_th}</td>
+              <td class="border border-slate-400 p-1.5">${totals.mcq_vd}</td>
+              <td class="border border-slate-400 p-1.5">${totals.tf_nb}</td>
+              <td class="border border-slate-400 p-1.5">${totals.tf_th}</td>
+              <td class="border border-slate-400 p-1.5">${totals.tf_vd}</td>
+              <td class="border border-slate-400 p-1.5">${totals.tot_nb}</td>
+              <td class="border border-slate-400 p-1.5">${totals.tot_th}</td>
+              <td class="border border-slate-400 p-1.5">${totals.tot_vd}</td>
+              <td class="border border-slate-400 p-1.5">${totals.grand_cmds}</td>
+            </tr>
+            <tr class="font-bold text-center bg-slate-50">
+              <td colspan="3" class="border border-slate-400 p-2">Tỉ lệ %</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_mcq_nb}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_mcq_th}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_mcq_vd}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_tf_nb}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_tf_th}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_tf_vd}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_nb}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_th}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_vd}</td>
+              <td class="border border-slate-400 p-1.5">100</td>
+            </tr>
+            <tr class="font-bold text-center bg-slate-100">
+              <td colspan="3" class="border border-slate-400 p-2">Tỉ lệ %</td>
+              <td colspan="3" class="border border-slate-400 p-1.5">${totals.pct_mcq_total}</td>
+              <td colspan="3" class="border border-slate-400 p-1.5">${totals.pct_tf_total}</td>
+              <td colspan="3" class="border border-slate-400 p-1.5"></td>
+              <td class="border border-slate-400 p-1.5">100</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+
+      // 2. RENDER SPECIFICATION TABLE PREVIEW
+      let sttSpec = 0;
+      const specBodyHtml = totals.enrichedRows.map((r, idx) => {
+        const span = topicRowSpans[idx];
+        if (span > 0) sttSpec++;
+        const shortLesson = r.lesson.replace(/^Lớp \d+ - /, "");
+        const yccd = SGK_SPECIFICATIONS[r.lesson] || `- Nắm vững kiến thức cơ bản và vận dụng giải quyết các bài tập thuộc ${shortLesson}.`;
+        return `
+          <tr>
+            ${span > 0 ? `<td rowspan="${span}" class="border border-slate-400 p-2 text-center font-bold">${sttSpec}</td>` : ""}
+            ${span > 0 ? `<td rowspan="${span}" class="border border-slate-400 p-2 font-bold uppercase text-left">${escapeHtml(r.topic)}</td>` : ""}
+            <td class="border border-slate-400 p-2 text-left font-semibold">${escapeHtml(shortLesson)}</td>
+            <td class="border border-slate-400 p-2 text-left leading-relaxed">${escapeHtml(yccd).replace(/\n/g, "<br>")}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.mcq_nb)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.mcq_th)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.mcq_vd)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.tf_nb)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.tf_th)}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${fmtCell(r.tf_vd)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("perPrevPane-spec").innerHTML = `
+        <div class="text-center font-extrabold text-sm uppercase mb-3">
+          BẢNG ĐẶC TẢ ĐỀ ${escapeHtml(meta.examTitle)}<br>
+          MÔN: TIN HỌC ${escapeHtml(meta.grade)} – THỜI GIAN LÀM BÀI: ${meta.duration} PHÚT
+        </div>
+        <table class="w-full border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 font-bold text-center">
+              <th rowspan="2" class="border border-slate-400 p-2">Stt</th>
+              <th rowspan="2" class="border border-slate-400 p-2">Chủ đề</th>
+              <th rowspan="2" class="border border-slate-400 p-2">Đơn vị kiến thức/kĩ năng</th>
+              <th rowspan="2" class="border border-slate-400 p-2 min-w-[260px]">Mức độ kiến thức, kĩ năng cần kiểm tra, đánh giá</th>
+              <th colspan="3" class="border border-slate-400 p-1.5">TNKQ nhiều LC</th>
+              <th colspan="3" class="border border-slate-400 p-1.5">TNKQ đúng - sai</th>
+            </tr>
+            <tr class="bg-slate-100 font-bold text-center">
+              <th class="border border-slate-400 p-1">Biết</th>
+              <th class="border border-slate-400 p-1">Hiểu</th>
+              <th class="border border-slate-400 p-1">Vận dụng</th>
+              <th class="border border-slate-400 p-1">Biết</th>
+              <th class="border border-slate-400 p-1">Hiểu</th>
+              <th class="border border-slate-400 p-1">Vận dụng</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${specBodyHtml}
+            <tr class="font-bold text-center bg-slate-50">
+              <td colspan="4" class="border border-slate-400 p-2">Tổng</td>
+              <td class="border border-slate-400 p-1.5">${totals.mcq_nb}</td>
+              <td class="border border-slate-400 p-1.5">${totals.mcq_th}</td>
+              <td class="border border-slate-400 p-1.5">${totals.mcq_vd}</td>
+              <td class="border border-slate-400 p-1.5">${totals.tf_nb}</td>
+              <td class="border border-slate-400 p-1.5">${totals.tf_th}</td>
+              <td class="border border-slate-400 p-1.5">${totals.tf_vd}</td>
+            </tr>
+            <tr class="font-bold text-center bg-slate-50">
+              <td colspan="4" class="border border-slate-400 p-2">Tỷ lệ %</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_mcq_nb}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_mcq_th}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_mcq_vd}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_tf_nb}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_tf_th}</td>
+              <td class="border border-slate-400 p-1.5">${totals.pct_tf_vd}</td>
+            </tr>
+            <tr class="font-bold text-center bg-slate-100">
+              <td colspan="4" class="border border-slate-400 p-2">Tỷ lệ %</td>
+              <td colspan="3" class="border border-slate-400 p-1.5">${totals.pct_mcq_total}</td>
+              <td colspan="3" class="border border-slate-400 p-1.5">${totals.pct_tf_total}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+
+      // 3. RENDER MINUTES PREVIEW (Biên bản kiểm tra, phản biện đề — CHỖ TÊN NGƯỜI ĐỂ TRỐNG)
+      const p1Pts = fmtScore(+(totals.mcq_total * 0.25).toFixed(2));
+      const p2Pts = fmtScore(+(totals.tf_total * 0.25).toFixed(2));
+      document.getElementById("perPrevPane-minutes").innerHTML = `
+        <div class="space-y-3 text-sm leading-relaxed text-slate-900" style="font-family: 'Times New Roman', serif;">
+          <div class="grid grid-cols-2 text-center">
+            <div>
+              <div>${escapeHtml(meta.schoolName.toUpperCase())}</div>
+              <div class="font-bold underline">${escapeHtml(meta.teamName.toUpperCase())}</div>
+              <div class="mt-1">Số: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ BB-TCM</div>
+            </div>
+            <div>
+              <div class="font-bold">CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+              <div class="font-bold underline">Độc lập - Tự do - Hạnh phúc</div>
+              <div class="italic mt-1">Bảo Thắng, ngày ..... tháng ..... năm 2026</div>
+            </div>
+          </div>
+
+          <div class="text-center font-bold text-base pt-3">
+            BIÊN BẢN KIỂM TRA<br>
+            PHẢN BIỆN ĐỀ ${escapeHtml(meta.examTitle)} - TIN HỌC ${escapeHtml(meta.grade)}
+          </div>
+
+          <div class="space-y-1.5 pt-2">
+            <div>Thời gian: ......h...... ngày ...../...../2026</div>
+            <div>Tại: Trường THPT số 2 Bảo Thắng.</div>
+            <div>Họ tên người phản biện: ....................................................................................</div>
+            <div>Chức vụ: Giáo viên, chuyên môn: Tin học</div>
+            <div>Họ tên người ra đề: .................................................................................... Chức vụ: Giáo viên, chuyên môn: Tin học</div>
+            <div>Phản biện đề thi môn: Tin học ${escapeHtml(meta.grade)}</div>
+
+            <div class="font-bold pt-1">1. Đề thi:</div>
+            <div class="pl-5">- Đảm bảo theo cấu trúc và ma trận đề thi đã thống nhất</div>
+            <div class="pl-5">- Cấu trúc đảm bảo ${totals.pct_mcq_total}% trắc nghiệm nhiều lựa chọn; ${totals.pct_tf_total}% trắc nghiệm đúng/sai.</div>
+            <div class="pl-5">- Đảm bảo tính chính xác khoa học; ngôn ngữ câu từ sử dụng dễ hiểu và theo đúng đặc trưng bộ môn.</div>
+            <div class="pl-5">- Số lượng đề: 02 đề gốc (Đề gốc 1 và Đề gốc 2); số câu: Trắc nghiệm nhiều lựa chọn ${totals.mcq_total} câu (${p1Pts} điểm); Trắc nghiệm đúng sai ${totals.tf_big_questions} câu lớn tương ứng ${totals.tf_total} lệnh hỏi (${p2Pts} điểm). Mỗi đề đảo thành 04 mã (Tổng số 08 mã đề), đảo theo đúng quy trình và mã đề thi rõ ràng.</div>
+
+            <div class="font-bold pt-1">2. Đáp án và hướng dẫn chấm.</div>
+            <div class="pl-5">- Trắc nghiệm: Đảm bảo đáp án đúng cụ thể. Thống nhất giữa đề và đáp án, chính xác từng đáp án.</div>
+
+            <div class="font-bold pt-1">3. Tồn tại.</div>
+            <div class="pl-5">- Không</div>
+
+            <div class="font-bold pt-1">4. Kết luận:</div>
+            <div class="pl-5">Đề đảm bảo chính xác khoa học, phân loại được học sinh và sử dụng để ${escapeHtml(meta.examTitle.toLowerCase())} môn Tin học lớp ${escapeHtml(meta.grade)}.</div>
+            <div class="pl-5">Biên bản kết thúc hồi ......h...... cùng ngày!</div>
+          </div>
+
+          <div class="grid grid-cols-2 text-center font-bold pt-5 pb-14">
+            <div>Người ra đề<br><span class="font-normal italic text-xs">(Ký, ghi rõ họ tên)</span></div>
+            <div>Người phản biện<br><span class="font-normal italic text-xs">(Ký, ghi rõ họ tên)</span></div>
+          </div>
+        </div>
+      `;
+
+      // 4. RENDER 2 ORIGIN EXAMS PREVIEW (WITH <u>A.</u> AND <u>a)</u> UNDERLINED LIKE GỐC 1)
+      const renderSingleOriginPreview = (examObj, originIndex) => {
+        const letters = ["A", "B", "C", "D"];
+        const subLetters = ["a", "b", "c", "d"];
+        return `
+          <div class="border-2 border-slate-300 rounded-2xl p-5 bg-white space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <div>
+                <span class="bg-blue-700 text-white text-xs font-extrabold px-3 py-1 rounded-full">ĐỀ GỐC ${originIndex}</span>
+                <span class="font-extrabold text-slate-900 text-sm sm:text-base ml-2">${escapeHtml(examObj.title)}</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="loadPeriodicOriginToExamRoom(${originIndex})" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                  <i class="fa-solid fa-play mr-1"></i>Nạp Đề Gốc ${originIndex} Vào Phòng Thi
+                </button>
+                <button type="button" onclick="downloadPeriodicOriginDocx(${originIndex})" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                  <i class="fa-solid fa-file-word mr-1"></i>Tải File Word Đề Gốc ${originIndex}
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div class="font-extrabold text-slate-900">PHẦN I. CÂU HỎI TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN</div>
+              <div class="italic text-xs text-slate-600">Học sinh trả lời từ câu 1 đến câu ${examObj.part1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án đúng.</div>
+              ${examObj.part1.map((q, idx) => `
+                <div class="space-y-1 pt-1">
+                  <div><b>Câu ${idx + 1}.</b> ${formatQuestionText(q.q)}</div>
+                  <div class="pl-4 space-y-0.5">
+                    ${(q.options || []).map((opt, oIdx) => `
+                      <div>${oIdx === q.ans ? `<u>${letters[oIdx]}.</u>` : `${letters[oIdx]}.`} ${formatQuestionText(opt)}</div>
+                    `).join("")}
+                  </div>
+                </div>
+              `).join("")}
+
+              ${examObj.part2.length > 0 ? `
+                <div class="font-extrabold text-slate-900 pt-3">PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG/SAI</div>
+                <div class="italic text-xs text-slate-600">Học sinh trả lời từ câu 1 đến câu ${examObj.part2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</div>
+                ${examObj.part2.map((q, idx) => `
+                  <div class="space-y-1 pt-1">
+                    <div><b>Câu ${idx + 1}.</b> ${formatQuestionText(q.stem)}</div>
+                    <div class="pl-4 space-y-0.5">
+                      ${(q.items || []).map((it, sIdx) => `
+                        <div>${it.ans ? `<u>${subLetters[sIdx]})</u>` : `${subLetters[sIdx]})`} ${formatQuestionText(it.text)}</div>
+                      `).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              ` : ""}
+              <div class="text-center font-bold pt-2">---HẾT---</div>
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById("perPrevPane-origins").innerHTML =
+        renderSingleOriginPreview(pkg.exam1, 1) + renderSingleOriginPreview(pkg.exam2, 2);
+    }
+
+    function loadPeriodicOriginToExamRoom(originIndex) {
+      const pkg = periodicState.generatedPackage;
+      if (!pkg) return;
+      const target = originIndex === 1 ? pkg.exam1 : pkg.exam2;
+      saveExamObjectToBank(target);
+      loadExamIntoWorkspace(target);
+      switchTab("exam");
+    }
+
+    // =========================================================================
+    // 15. EXPORT WORD (.DOCX) FOR PERIODIC EXAM PACKAGE:
+    //     1) MA TRẬN & BẢNG ĐẶC TẢ (Landscape A4, exact merged headers)
+    //     2) BIÊN BẢN PHẢN BIỆN ĐỀ (Portrait A4, blank name lines)
+    //     3) ĐỀ GỐC 1 & ĐỀ GỐC 2 (Portrait A4, underlined <u>A.</u> & <u>a)</u>)
+    // =========================================================================
+    async function downloadPeriodicMatrixSpecDocx() {
+      const pkg = periodicState.generatedPackage;
+      if (!pkg) { alert("Chưa có dữ liệu ma trận để xuất!"); return; }
+
+      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, VerticalAlign, PageOrientation, PageBreak } = window.docx;
+      const { meta, totals } = pkg;
+      const fmtCell = (v) => v > 0 ? String(v) : "";
+      const fmtScore = (pts) => String(pts).replace(".", ",");
+
+      const makeCell = (text, opts = {}) => new TableCell({
+        rowSpan: opts.rowSpan || 1,
+        columnSpan: opts.colSpan || 1,
+        verticalAlign: VerticalAlign.CENTER,
+        shading: opts.fill ? { fill: opts.fill } : undefined,
+        children: String(text).split("\n").map(line => new Paragraph({
+          alignment: opts.align || AlignmentType.CENTER,
+          spacing: { before: 30, after: 30 },
+          children: [new TextRun({ text: line, bold: !!opts.bold, font: "Times New Roman", size: opts.size || 22 })]
+        }))
+      });
+
+      // Compute topic rowSpans
+      const topicRowSpans = [];
+      let i = 0;
+      while (i < totals.enrichedRows.length) {
+        let span = 1;
+        while (i + span < totals.enrichedRows.length && totals.enrichedRows[i + span].topic === totals.enrichedRows[i].topic) {
+          span++;
+        }
+        topicRowSpans[i] = span;
+        for (let k = 1; k < span; k++) topicRowSpans[i + k] = 0;
+        i += span;
+      }
+
+      // --- TABLE 1: MA TRẬN ---
+      const matrixRows = [
+        new TableRow({
+          children: [
+            makeCell("Stt", { rowSpan: 3, bold: true, fill: "F1F5F9" }),
+            makeCell("Chủ đề", { rowSpan: 3, bold: true, fill: "F1F5F9" }),
+            makeCell("Đơn vị kiến thức/kĩ năng", { rowSpan: 3, bold: true, fill: "F1F5F9" }),
+            makeCell("Mức độ đánh giá", { colSpan: 6, bold: true, fill: "F1F5F9" }),
+            makeCell("Tổng", { colSpan: 3, rowSpan: 2, bold: true, fill: "F1F5F9" }),
+            makeCell("Tỷ lệ % điểm", { rowSpan: 3, bold: true, fill: "F1F5F9" })
+          ]
+        }),
+        new TableRow({
+          children: [
+            makeCell("TNKQ nhiều LC", { colSpan: 3, bold: true, fill: "F1F5F9" }),
+            makeCell("TNKQ đúng - sai", { colSpan: 3, bold: true, fill: "F1F5F9" })
+          ]
+        }),
+        new TableRow({
+          children: [
+            makeCell("Biết", { bold: true, fill: "F1F5F9" }),
+            makeCell("Hiểu", { bold: true, fill: "F1F5F9" }),
+            makeCell("Vận dụng", { bold: true, fill: "F1F5F9" }),
+            makeCell("Biết", { bold: true, fill: "F1F5F9" }),
+            makeCell("Hiểu", { bold: true, fill: "F1F5F9" }),
+            makeCell("Vận dụng", { bold: true, fill: "F1F5F9" }),
+            makeCell("Biết", { bold: true, fill: "F1F5F9" }),
+            makeCell("Hiểu", { bold: true, fill: "F1F5F9" }),
+            makeCell("Vận dụng", { bold: true, fill: "F1F5F9" })
+          ]
+        })
+      ];
+
+      let sttM = 0;
+      totals.enrichedRows.forEach((r, idx) => {
+        const span = topicRowSpans[idx];
+        if (span > 0) sttM++;
+        const rowPct = totals.grand_cmds > 0 ? Math.round((r.tot_cmds / totals.grand_cmds) * 100) : 0;
+        const shortLesson = r.lesson.replace(/^Lớp \d+ - /, "");
+        const cells = [];
+        if (span > 0) {
+          cells.push(makeCell(String(sttM), { rowSpan: span, bold: true }));
+          cells.push(makeCell(r.topic.toUpperCase(), { rowSpan: span, bold: true, align: AlignmentType.LEFT }));
+        }
+        cells.push(
+          makeCell(shortLesson, { align: AlignmentType.LEFT }),
+          makeCell(fmtCell(r.mcq_nb)),
+          makeCell(fmtCell(r.mcq_th)),
+          makeCell(fmtCell(r.mcq_vd)),
+          makeCell(fmtCell(r.tf_nb)),
+          makeCell(fmtCell(r.tf_th)),
+          makeCell(fmtCell(r.tf_vd)),
+          makeCell(fmtCell(r.tot_nb), { bold: true }),
+          makeCell(fmtCell(r.tot_th), { bold: true }),
+          makeCell(fmtCell(r.tot_vd), { bold: true }),
+          makeCell(`${fmtScore(r.pts)} điểm\n${rowPct}%`, { bold: true })
+        );
+        matrixRows.push(new TableRow({ children: cells }));
+      });
+
+      matrixRows.push(
+        new TableRow({
+          children: [
+            makeCell("Tổng", { colSpan: 3, bold: true }),
+            makeCell(String(totals.mcq_nb), { bold: true }),
+            makeCell(String(totals.mcq_th), { bold: true }),
+            makeCell(String(totals.mcq_vd), { bold: true }),
+            makeCell(String(totals.tf_nb), { bold: true }),
+            makeCell(String(totals.tf_th), { bold: true }),
+            makeCell(String(totals.tf_vd), { bold: true }),
+            makeCell(String(totals.tot_nb), { bold: true }),
+            makeCell(String(totals.tot_th), { bold: true }),
+            makeCell(String(totals.tot_vd), { bold: true }),
+            makeCell(String(totals.grand_cmds), { bold: true })
+          ]
+        }),
+        new TableRow({
+          children: [
+            makeCell("Tỉ lệ %", { colSpan: 3, bold: true }),
+            makeCell(String(totals.pct_mcq_nb), { bold: true }),
+            makeCell(String(totals.pct_mcq_th), { bold: true }),
+            makeCell(String(totals.pct_mcq_vd), { bold: true }),
+            makeCell(String(totals.pct_tf_nb), { bold: true }),
+            makeCell(String(totals.pct_tf_th), { bold: true }),
+            makeCell(String(totals.pct_tf_vd), { bold: true }),
+            makeCell(String(totals.pct_nb), { bold: true }),
+            makeCell(String(totals.pct_th), { bold: true }),
+            makeCell(String(totals.pct_vd), { bold: true }),
+            makeCell("100", { bold: true })
+          ]
+        }),
+        new TableRow({
+          children: [
+            makeCell("Tỉ lệ %", { colSpan: 3, bold: true }),
+            makeCell(String(totals.pct_mcq_total), { colSpan: 3, bold: true }),
+            makeCell(String(totals.pct_tf_total), { colSpan: 3, bold: true }),
+            makeCell("", { colSpan: 3 }),
+            makeCell("100", { bold: true })
+          ]
+        })
+      );
+
+      // --- TABLE 2: BẢNG ĐẶC TẢ ---
+      const specRows = [
+        new TableRow({
+          children: [
+            makeCell("Stt", { rowSpan: 2, bold: true, fill: "F1F5F9" }),
+            makeCell("Chủ đề", { rowSpan: 2, bold: true, fill: "F1F5F9" }),
+            makeCell("Đơn vị kiến thức/kĩ năng", { rowSpan: 2, bold: true, fill: "F1F5F9" }),
+            makeCell("Mức độ kiến thức, kĩ năng cần kiểm tra, đánh giá", { rowSpan: 2, bold: true, fill: "F1F5F9" }),
+            makeCell("TNKQ nhiều LC", { colSpan: 3, bold: true, fill: "F1F5F9" }),
+            makeCell("TNKQ đúng - sai", { colSpan: 3, bold: true, fill: "F1F5F9" })
+          ]
+        }),
+        new TableRow({
+          children: [
+            makeCell("Biết", { bold: true, fill: "F1F5F9" }),
+            makeCell("Hiểu", { bold: true, fill: "F1F5F9" }),
+            makeCell("Vận dụng", { bold: true, fill: "F1F5F9" }),
+            makeCell("Biết", { bold: true, fill: "F1F5F9" }),
+            makeCell("Hiểu", { bold: true, fill: "F1F5F9" }),
+            makeCell("Vận dụng", { bold: true, fill: "F1F5F9" })
+          ]
+        })
+      ];
+
+      let sttS = 0;
+      totals.enrichedRows.forEach((r, idx) => {
+        const span = topicRowSpans[idx];
+        if (span > 0) sttS++;
+        const shortLesson = r.lesson.replace(/^Lớp \d+ - /, "");
+        const yccd = SGK_SPECIFICATIONS[r.lesson] || `- Nắm vững kiến thức cơ bản và vận dụng giải quyết các bài tập thuộc ${shortLesson}.`;
+        const cells = [];
+        if (span > 0) {
+          cells.push(makeCell(String(sttS), { rowSpan: span, bold: true }));
+          cells.push(makeCell(r.topic.toUpperCase(), { rowSpan: span, bold: true, align: AlignmentType.LEFT }));
+        }
+        cells.push(
+          makeCell(shortLesson, { align: AlignmentType.LEFT }),
+          makeCell(yccd, { align: AlignmentType.LEFT, size: 21 }),
+          makeCell(fmtCell(r.mcq_nb)),
+          makeCell(fmtCell(r.mcq_th)),
+          makeCell(fmtCell(r.mcq_vd)),
+          makeCell(fmtCell(r.tf_nb)),
+          makeCell(fmtCell(r.tf_th)),
+          makeCell(fmtCell(r.tf_vd))
+        );
+        specRows.push(new TableRow({ children: cells }));
+      });
+
+      specRows.push(
+        new TableRow({
+          children: [
+            makeCell("Tổng", { colSpan: 4, bold: true }),
+            makeCell(String(totals.mcq_nb), { bold: true }),
+            makeCell(String(totals.mcq_th), { bold: true }),
+            makeCell(String(totals.mcq_vd), { bold: true }),
+            makeCell(String(totals.tf_nb), { bold: true }),
+            makeCell(String(totals.tf_th), { bold: true }),
+            makeCell(String(totals.tf_vd), { bold: true })
+          ]
+        }),
+        new TableRow({
+          children: [
+            makeCell("Tỷ lệ %", { colSpan: 4, bold: true }),
+            makeCell(String(totals.pct_mcq_nb), { bold: true }),
+            makeCell(String(totals.pct_mcq_th), { bold: true }),
+            makeCell(String(totals.pct_mcq_vd), { bold: true }),
+            makeCell(String(totals.pct_tf_nb), { bold: true }),
+            makeCell(String(totals.pct_tf_th), { bold: true }),
+            makeCell(String(totals.pct_tf_vd), { bold: true })
+          ]
+        }),
+        new TableRow({
+          children: [
+            makeCell("Tỷ lệ %", { colSpan: 4, bold: true }),
+            makeCell(String(totals.pct_mcq_total), { colSpan: 3, bold: true }),
+            makeCell(String(totals.pct_tf_total), { colSpan: 3, bold: true })
+          ]
+        })
+      );
+
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: {
+              size: { orientation: PageOrientation.LANDSCAPE },
+              margin: { top: 850, bottom: 850, left: 850, right: 850 }
+            }
+          },
+          children: [
+            new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `MA TRẬN ĐỀ ${meta.examTitle}`, bold: true, font: "Times New Roman", size: 26 })] }),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [new TextRun({ text: `MÔN: TIN HỌC ${meta.grade} – THỜI GIAN LÀM BÀI: ${meta.duration} PHÚT`, bold: true, font: "Times New Roman", size: 26 })] }),
+            new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: matrixRows }),
+            new Paragraph({ children: [new PageBreak()] }),
+            new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `BẢNG ĐẶC TẢ ĐỀ ${meta.examTitle}`, bold: true, font: "Times New Roman", size: 26 })] }),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [new TextRun({ text: `MÔN: TIN HỌC ${meta.grade} – THỜI GIAN LÀM BÀI: ${meta.duration} PHÚT`, bold: true, font: "Times New Roman", size: 26 })] }),
+            new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: specRows })
+          ]
+        }]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      saveAs(blob, `Ma_Tran_Dac_Ta_Tin_${meta.grade}.docx`);
+    }
+
+    async function downloadPeriodicMinutesDocx() {
+      const pkg = periodicState.generatedPackage;
+      if (!pkg) { alert("Chưa có dữ liệu biên bản để xuất!"); return; }
+
+      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, UnderlineType } = window.docx;
+      const { meta, totals } = pkg;
+      const p1Pts = String(+(totals.mcq_total * 0.25).toFixed(2)).replace(".", ",");
+      const p2Pts = String(+(totals.tf_total * 0.25).toFixed(2)).replace(".", ",");
+
+      const noBorder = {
+        top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE },
+        left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE },
+        insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE }
+      };
+
+      const bodyLine = (text, opts = {}) => new Paragraph({
+        spacing: { before: opts.before || 60, after: opts.after || 60 },
+        indent: opts.indent ? { left: 360 } : undefined,
+        children: [new TextRun({ text, bold: !!opts.bold, italics: !!opts.italic, font: "Times New Roman", size: 26 })]
+      });
+
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: { margin: { top: 1134, bottom: 1134, left: 1700, right: 1134 } }
+          },
+          children: [
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: noBorder,
+              rows: [
+                new TableRow({
+                  children: [
+                    new TableCell({
+                      width: { size: 46, type: WidthType.PERCENTAGE },
+                      children: [
+                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.schoolName.toUpperCase(), font: "Times New Roman", size: 24 })] }),
+                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.teamName.toUpperCase(), bold: true, underline: { type: UnderlineType.SINGLE }, font: "Times New Roman", size: 24 })] }),
+                        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80 }, children: [new TextRun({ text: "Số:        / BB-TCM", font: "Times New Roman", size: 24 })] })
+                      ]
+                    }),
+                    new TableCell({
+                      width: { size: 54, type: WidthType.PERCENTAGE },
+                      children: [
+                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM", bold: true, font: "Times New Roman", size: 24 })] }),
+                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Độc lập - Tự do - Hạnh phúc", bold: true, underline: { type: UnderlineType.SINGLE }, font: "Times New Roman", size: 24 })] }),
+                        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80 }, children: [new TextRun({ text: "Bảo Thắng, ngày ..... tháng ..... năm 2026", italics: true, font: "Times New Roman", size: 24 })] })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            }),
+
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 40 }, children: [new TextRun({ text: "BIÊN BẢN KIỂM TRA", bold: true, font: "Times New Roman", size: 28 })] }),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 180 }, children: [new TextRun({ text: `PHẢN BIỆN ĐỀ ${meta.examTitle} - TIN HỌC ${meta.grade}`, bold: true, font: "Times New Roman", size: 28 })] }),
+
+            bodyLine("Thời gian: ......h...... ngày ...../...../2026"),
+            bodyLine("Tại: Trường THPT số 2 Bảo Thắng."),
+            bodyLine("Họ tên người phản biện: ...................................................................................."),
+            bodyLine("Chức vụ: Giáo viên, chuyên môn: Tin học"),
+            bodyLine("Họ tên người ra đề: .................................................................................... Chức vụ: Giáo viên, chuyên môn: Tin học"),
+            bodyLine(`Phản biện đề thi môn: Tin học ${meta.grade}`),
+
+            bodyLine("1. Đề thi:", { bold: true }),
+            bodyLine("- Đảm bảo theo cấu trúc và ma trận đề thi đã thống nhất", { indent: true }),
+            bodyLine(`- Cấu trúc đảm bảo ${totals.pct_mcq_total}% trắc nghiệm nhiều lựa chọn; ${totals.pct_tf_total}% trắc nghiệm đúng/sai.`, { indent: true }),
+            bodyLine("- Đảm bảo tính chính xác khoa học; ngôn ngữ câu từ sử dụng dễ hiểu và theo đúng đặc trưng bộ môn.", { indent: true }),
+            bodyLine(`- Số lượng đề: 02 đề gốc (Đề gốc 1 và Đề gốc 2); số câu: Trắc nghiệm nhiều lựa chọn ${totals.mcq_total} câu (${p1Pts} điểm); Trắc nghiệm đúng sai ${totals.tf_big_questions} câu lớn tương ứng ${totals.tf_total} lệnh hỏi (${p2Pts} điểm). Mỗi đề đảo thành 04 mã (Tổng số 08 mã đề), đảo theo đúng quy trình và mã đề thi rõ ràng.`, { indent: true }),
+
+            bodyLine("2. Đáp án và hướng dẫn chấm.", { bold: true }),
+            bodyLine("- Trắc nghiệm: Đảm bảo đáp án đúng cụ thể. Thống nhất giữa đề và đáp án, chính xác từng đáp án.", { indent: true }),
+
+            bodyLine("3. Tồn tại.", { bold: true }),
+            bodyLine("- Không", { indent: true }),
+
+            bodyLine("4. Kết luận:", { bold: true }),
+            bodyLine(`Đề đảm bảo chính xác khoa học, phân loại được học sinh và sử dụng để ${meta.examTitle.toLowerCase()} môn Tin học lớp ${meta.grade}.`, { indent: true }),
+            bodyLine("Biên bản kết thúc hồi ......h...... cùng ngày!", { indent: true }),
+
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: noBorder,
+              rows: [
+                new TableRow({
+                  children: [
+                    new TableCell({
+                      width: { size: 50, type: WidthType.PERCENTAGE },
+                      children: [
+                        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: "Người ra đề", bold: true, font: "Times New Roman", size: 26 })] }),
+                        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 700 }, children: [new TextRun({ text: "", font: "Times New Roman", size: 26 })] })
+                      ]
+                    }),
+                    new TableCell({
+                      width: { size: 50, type: WidthType.PERCENTAGE },
+                      children: [
+                        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 }, children: [new TextRun({ text: "Người phản biện", bold: true, font: "Times New Roman", size: 26 })] }),
+                        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 700 }, children: [new TextRun({ text: "", font: "Times New Roman", size: 26 })] })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        }]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      saveAs(blob, `Bien_Ban_Phan_Bien_De_Tin_${meta.grade}.docx`);
+    }
+
+    async function downloadPeriodicOriginDocx(originIndex) {
+      const pkg = periodicState.generatedPackage;
+      if (!pkg) { alert("Chưa có dữ liệu đề gốc để xuất!"); return; }
+
+      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, UnderlineType } = window.docx;
+      const examObj = originIndex === 1 ? pkg.exam1 : pkg.exam2;
+      const letters = ["A", "B", "C", "D"];
+      const subLetters = ["a", "b", "c", "d"];
+      const children = [];
+
+      const pushOriginQuestion = (prefixLabel, rawText) => {
+        const str = String(rawText || "");
+        let dualMatch = str.match(/([\s\S]*?)```python\s*\n([\s\S]*?)```\s*```(?:cpp|c\+\+)\s*\n([\s\S]*?)```([\s\S]*)/i);
+        let pyCode = "", cppCode = "", beforeText = "", afterText = "";
+        if (dualMatch) {
+          beforeText = cleanPlainText(dualMatch[1]).trim();
+          pyCode = dualMatch[2].trim();
+          cppCode = dualMatch[3].trim();
+          afterText = cleanPlainText(dualMatch[4]).trim();
+        }
+        if (dualMatch) {
+          children.push(new Paragraph({
+            spacing: { before: 80, after: 30 },
+            children: [
+              new TextRun({ text: prefixLabel, bold: true, font: "Times New Roman", size: 26 }),
+              new TextRun({ text: beforeText, font: "Times New Roman", size: 26 })
+            ]
+          }));
+          children.push(new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({ width: { size: 50, type: WidthType.PERCENTAGE }, shading: { fill: "F1F5F9" }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Chương trình bằng Python", bold: true, font: "Times New Roman", size: 22 })] })] }),
+                  new TableCell({ width: { size: 50, type: WidthType.PERCENTAGE }, shading: { fill: "F1F5F9" }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Chương trình bằng C++", bold: true, font: "Times New Roman", size: 22 })] })] })
+                ]
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ width: { size: 50, type: WidthType.PERCENTAGE }, children: pyCode.split(/\r?\n/).map(ln => new Paragraph({ children: [new TextRun({ text: ln || " ", font: "Consolas", size: 20 })] })) }),
+                  new TableCell({ width: { size: 50, type: WidthType.PERCENTAGE }, children: cppCode.split(/\r?\n/).map(ln => new Paragraph({ children: [new TextRun({ text: ln || " ", font: "Consolas", size: 20 })] })) })
+                ]
+              })
+            ]
+          }));
+          if (afterText) {
+            children.push(new Paragraph({
+              spacing: { before: 30, after: 30 },
+              children: [new TextRun({ text: afterText, font: "Times New Roman", size: 26 })]
+            }));
+          }
+        } else {
+          children.push(new Paragraph({
+            spacing: { before: 80, after: 30 },
+            children: [
+              new TextRun({ text: prefixLabel, bold: true, font: "Times New Roman", size: 26 }),
+              new TextRun({ text: cleanPlainText(rawText), font: "Times New Roman", size: 26 })
+            ]
+          }));
+        }
+      };
+
+      // Part I — matching Gốc 1.docx exactly (underline ONLY "A.", "B.", "C.", "D.")
+      children.push(new Paragraph({
+        spacing: { after: 40 },
+        children: [new TextRun({ text: "PHẦN I. CÂU HỎI TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN", bold: true, font: "Times New Roman", size: 26 })]
+      }));
+      children.push(new Paragraph({
+        spacing: { after: 80 },
+        children: [new TextRun({ text: `Học sinh trả lời từ câu 1 đến câu ${examObj.part1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án đúng.`, italics: true, font: "Times New Roman", size: 26 })]
+      }));
+
+      examObj.part1.forEach((q, idx) => {
+        pushOriginQuestion(`Câu ${idx + 1}. `, q.q);
+        (q.options || []).forEach((opt, oIdx) => {
+          const isCorrect = (oIdx === q.ans);
+          children.push(new Paragraph({
+            spacing: { after: 25 },
+            children: [
+              new TextRun({
+                text: `${letters[oIdx]}.`,
+                underline: isCorrect ? { type: UnderlineType.SINGLE } : undefined,
+                font: "Times New Roman",
+                size: 26
+              }),
+              new TextRun({
+                text: ` ${cleanPlainText(opt)}`,
+                font: "Times New Roman",
+                size: 26
+              })
+            ]
+          }));
+        });
+      });
+
+      // Part II — matching Gốc 1.docx exactly (underline ONLY "a)", "b)", "c)", "d)" when True)
+      if (examObj.part2 && examObj.part2.length > 0) {
+        children.push(new Paragraph({
+          spacing: { before: 140, after: 40 },
+          children: [new TextRun({ text: "PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG/SAI", bold: true, font: "Times New Roman", size: 26 })]
+        }));
+        children.push(new Paragraph({
+          spacing: { after: 80 },
+          children: [new TextRun({ text: `Học sinh trả lời từ câu 1 đến câu ${examObj.part2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.`, italics: true, font: "Times New Roman", size: 26 })]
+        }));
+
+        examObj.part2.forEach((q, idx) => {
+          pushOriginQuestion(`Câu ${idx + 1}. `, q.stem);
+          (q.items || []).forEach((it, sIdx) => {
+            children.push(new Paragraph({
+              spacing: { after: 25 },
+              children: [
+                new TextRun({
+                  text: `${subLetters[sIdx]})`,
+                  underline: it.ans ? { type: UnderlineType.SINGLE } : undefined,
+                  font: "Times New Roman",
+                  size: 26
+                }),
+                new TextRun({
+                  text: ` ${cleanPlainText(it.text)}`,
+                  font: "Times New Roman",
+                  size: 26
+                })
+              ]
+            }));
+          });
+        });
+      }
+
+      children.push(new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 140 },
+        children: [new TextRun({ text: "---HẾT---", bold: true, font: "Times New Roman", size: 26 })]
+      }));
+
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: { margin: { top: 720, bottom: 850, left: 720, right: 720 } }
+          },
+          children
+        }]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      saveAs(blob, `Goc_${originIndex}_Tin_${pkg.meta.grade}.docx`);
+    }
+
+    async function downloadAllPeriodicDocx() {
+      if (!periodicState.generatedPackage) return;
+      await downloadPeriodicMatrixSpecDocx();
+      await new Promise(r => setTimeout(r, 350));
+      await downloadPeriodicMinutesDocx();
+      await new Promise(r => setTimeout(r, 350));
+      await downloadPeriodicOriginDocx(1);
+      await new Promise(r => setTimeout(r, 350));
+      await downloadPeriodicOriginDocx(2);
     }
 
     function escapeHtml(str) {
