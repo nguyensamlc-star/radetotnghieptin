@@ -997,7 +997,7 @@
               <i class="fa-solid fa-file-signature text-rose-600"></i>Sinh Trọn Bộ Hồ Sơ Đề Kiểm Tra Định Kỳ (Ma Trận • Đặc Tả • Biên Bản • 2 Đề Gốc)
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              • <b>Lớp 10, 11:</b> 100% bám sát SGK, ma trận có cột Tự luận (để trống nội dung, <b>7đ Trắc nghiệm + 3đ Tự luận Vận dụng</b>). &nbsp;• <b>Lớp 12:</b> 100% Trắc nghiệm (10đ, có Vận dụng, <b>không Vận dụng cao</b>).
+              • <b>Lớp 10, 11:</b> 100% bám sát SGK, ma trận &amp; đặc tả đầy đủ 3 phần (TN nhiều LC • TN Đúng/Sai • Tự luận), chọn câu theo bài &amp; mức độ NB–TH–VD cho cả Tự luận. &nbsp;• <b>Lớp 12:</b> 100% Trắc nghiệm (10đ, có VD, không VDC).
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -1014,14 +1014,14 @@
               <i class="fa-solid fa-file-import text-indigo-600"></i>Mẫu Ma Trận Áp Dụng (Hỗ trợ nạp mẫu Word .docx mới khi thay đổi quy chuẩn)
             </div>
             <div class="text-[11px] text-indigo-800" id="perActiveTemplateNote">
-              Đang dùng mẫu chuẩn tự động theo Khối lớp (Lớp 10, 11: 16 cột có TL trống – 7đ TN + 3đ TL; Lớp 12: 13 cột – 10đ TN).
+              Đang dùng mẫu chuẩn tự động theo Khối lớp (Lớp 10, 11: 16 cột đầy đủ TN &amp; TL; Lớp 12: 13 cột – 100% TN).
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <select id="perMatrixTemplateSelect" onchange="onPeriodicTemplateSelectChange()" class="border border-indigo-300 rounded-xl px-3 py-2 text-xs font-bold text-indigo-950 bg-white outline-none max-w-[270px]">
               <option value="auto_grade">Tự động theo Khối (L10/11 có TL; L12 100% TN)</option>
-              <option value="builtin_16col">Mẫu 16 cột (7đ TN + 3đ TL Vận dụng)</option>
-              <option value="builtin_13col">Mẫu 13 cột (10đ Trắc nghiệm – Không TL)</option>
+              <option value="builtin_16col">Mẫu 16 cột (Có Tự luận – 3 phần)</option>
+              <option value="builtin_13col">Mẫu 13 cột (100% Trắc nghiệm – 2 phần)</option>
             </select>
             <label class="cursor-pointer bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5">
               <i class="fa-solid fa-upload"></i>Nạp Mẫu Ma Trận (.docx)
@@ -1089,12 +1089,64 @@
               <input type="text" id="perMinutesDate" value="" oninput="syncPeriodicMinutesLive()" placeholder="Để trống hoặc nhập (VD: 24/10/2026)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:border-teal-600 outline-none" />
             </div>
           </div>
+
+          <!-- Row 3: PART SCORE DISTRIBUTION BAR (CHIA ĐIỂM CHO TỪNG PHẦN) -->
+          <div class="bg-white rounded-xl p-3.5 border-2 border-amber-400/70 shadow-2xs space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+                <i class="fa-solid fa-scale-balanced text-amber-600"></i>Chia điểm cho từng phần (Hệ thống tự động chia đều điểm cho từng câu/ý &amp; tính % trên Ma trận):
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="text-slate-500 font-semibold">Mức chia nhanh:</span>
+                <button type="button" onclick="applyPeriodicScoreSplit(3, 4, 3)" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold border border-amber-300">3 – 4 – 3 (L10/11)</button>
+                <button type="button" onclick="applyPeriodicScoreSplit(4, 3, 3)" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-300">4 – 3 – 3</button>
+                <button type="button" onclick="applyPeriodicScoreSplit(5, 2, 3)" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-300">5 – 2 – 3</button>
+                <button type="button" onclick="applyPeriodicScoreSplit(6, 4, 0)" class="px-2 py-0.5 rounded-md bg-teal-100 hover:bg-teal-200 text-teal-950 font-bold border border-teal-300">6 – 4 – 0 (L12)</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+              <div class="bg-teal-50 border border-teal-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-extrabold text-teal-900">Phần I: TN nhiều LC</div>
+                  <div class="text-[10px] text-teal-700" id="perPart1UnitHint">0,25 đ / câu</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="perPart1Pts" value="6" min="0" max="10" step="0.25" onchange="onPeriodicPartScoreChange()" class="w-16 text-center border-2 border-teal-500 rounded-lg py-1 font-extrabold text-sm bg-white text-teal-950" />
+                  <span class="text-xs font-bold text-teal-800">đ</span>
+                </div>
+              </div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-extrabold text-indigo-900">Phần II: TN Đúng - Sai</div>
+                  <div class="text-[10px] text-indigo-700" id="perPart2UnitHint">0,25 đ / lệnh hỏi</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="perPart2Pts" value="4" min="0" max="10" step="0.25" onchange="onPeriodicPartScoreChange()" class="w-16 text-center border-2 border-indigo-500 rounded-lg py-1 font-extrabold text-sm bg-white text-indigo-950" />
+                  <span class="text-xs font-bold text-indigo-800">đ</span>
+                </div>
+              </div>
+              <div id="perPart3PtsBox" class="bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-extrabold text-amber-950">Phần III: Tự luận (TL)</div>
+                  <div class="text-[10px] text-amber-800" id="perPart3UnitHint">0 đ / câu</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="perPart3Pts" value="0" min="0" max="10" step="0.25" onchange="onPeriodicPartScoreChange()" class="w-16 text-center border-2 border-amber-500 rounded-lg py-1 font-extrabold text-sm bg-white text-amber-950" />
+                  <span class="text-xs font-bold text-amber-900">đ</span>
+                </div>
+              </div>
+              <div id="perScoreTotalBadge" class="rounded-xl px-3 py-2.5 bg-emerald-50 border border-emerald-300 text-center">
+                <div class="text-[10px] uppercase font-bold text-emerald-700">Tổng thang điểm</div>
+                <div class="text-base font-extrabold text-emerald-900 font-mono">10,00 / 10 đ</div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- STEP 2: LESSON PICKER & PER-LESSON NB / TH / VD MATRIX BUILDER -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <!-- Left (5 cols): Lesson checkboxes from SGK -->
-          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+          <!-- Left (4 cols): Lesson checkboxes from SGK -->
+          <div class="lg:col-span-4 bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
               <div class="text-xs font-extrabold text-teal-900 uppercase">
                 <i class="fa-solid fa-2 text-teal-700 mr-1"></i>Bước 2A: Chọn bài học SGK (<span id="perGradeBadgeLabel">Lớp 12</span>)
@@ -1104,15 +1156,15 @@
             <div id="periodicLessonPickerList" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- Right (7 cols): Interactive NB / TH / VD Matrix Table -->
-          <div class="lg:col-span-7 bg-white rounded-2xl p-4 border-2 border-teal-600/40 shadow-xs space-y-4">
+          <!-- Right (8 cols): Interactive NB / TH / VD Matrix Table (supports MCQ + TF + TL NB/TH/VD) -->
+          <div class="lg:col-span-8 bg-white rounded-2xl p-4 border-2 border-teal-600/40 shadow-xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
               <div>
                 <div class="text-xs font-extrabold text-teal-900 uppercase">
-                  <i class="fa-solid fa-3 text-teal-700 mr-1"></i>Bước 2B: Nhập số câu &amp; mức độ NB, TH, VD từng bài
+                  <i class="fa-solid fa-3 text-teal-700 mr-1"></i>Bước 2B: Nhập số câu &amp; mức độ NB, TH, VD từng bài (Trắc nghiệm &amp; Tự luận)
                 </div>
                 <p id="perBuilderHelperText" class="text-[11px] text-slate-500 mt-0.5">
-                  • <b>TNKQ nhiều LC:</b> nhập số câu (0,25đ/câu). &nbsp;• <b>TNKQ Đúng - Sai:</b> nhập số <b>ý / lệnh hỏi</b> (mỗi câu lớn có 4 ý a,b,c,d; 0,25đ/ý).
+                  • <b>TNKQ nhiều LC:</b> nhập số câu. &nbsp;• <b>TNKQ Đúng - Sai:</b> nhập số <b>ý / lệnh hỏi</b> (4 ý = 1 câu lớn). &nbsp;• <b>Tự luận (L10/11):</b> nhập số câu NB, TH, VD cho từng bài.
                 </p>
               </div>
             </div>
@@ -1148,7 +1200,11 @@
             <div>
               <span class="bg-amber-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded uppercase">Hồ Sơ Đề Kiểm Tra Định Kỳ Đã Sẵn Sàng</span>
               <h3 class="text-lg font-extrabold mt-1" id="periodicOutputSummaryTitle">Ma trận • Bảng đặc tả • Biên bản • Đề gốc 1 &amp; Đề gốc 2</h3>
-              <p class="text-xs text-teal-200 mt-0.5">Đáp án trong 2 đề gốc gạch chân duy nhất chữ cái đầu (<u>A.</u> và <u>a)</u>) chuẩn mẫu trường &amp; Azota. Có thể bấm <b>Sửa</b> trực tiếp từng câu hỏi trước khi tải Word.</p>
+              <p class="text-xs text-teal-200 mt-0.5">Đáp án trong 2 đề gốc gạch chân duy nhất chữ cái đầu (<u>A.</u> và <u>a)</u>) chuẩn mẫu trường &amp; Azota. Có thể bấm <b>Sửa</b> trực tiếp từng câu hỏi (cả Phần III Tự luận) trước khi tải Word.</p>
+              <label class="inline-flex items-center gap-2 text-xs text-amber-200 font-semibold mt-2 cursor-pointer">
+                <input type="checkbox" id="perIncludeEssayRubric" checked class="accent-amber-400 rounded" />
+                <span>Kèm Gợi ý đáp án &amp; biểu điểm Phần Tự luận cuối file Word Đề gốc (Lớp 10, 11)</span>
+              </label>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="downloadPeriodicMatrixSpecDocx()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
@@ -4867,14 +4923,41 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       "Lớp 10 - Bài 34: Nghề phát triển phần mềm": "- Nêu được các công việc chính trong quy trình phát triển phần mềm và yêu cầu đối với người làm nghề."
     };
 
+    // Ngân hàng câu hỏi Tự luận bám sát 100% SGK Tin học 10 & 11 (KNTT) phục vụ Sinh nhanh & Đề gốc 1/2
+    const BUILTIN_ESSAY_POOL = [
+      // LỚP 10
+      { grade: "10", topic: "Lớp 10 - Bài 1: Thông tin và xử lí thông tin", level: "Vận dụng", q: "Một thẻ nhớ điện thoại có dung lượng 16 GB. Nếu mỗi bức ảnh chụp có dung lượng trung bình 4 MB, hỏi thẻ nhớ đó có thể lưu trữ được tối đa bao nhiêu bức ảnh? (Biết 1 GB = 1024 MB).", answer: "Đổi 16 GB = 16 × 1024 = 16384 MB. Số bức ảnh tối đa lưu trữ được = 16384 / 4 = 4096 bức ảnh." },
+      { grade: "10", topic: "Lớp 10 - Bài 1: Thông tin và xử lí thông tin", level: "Vận dụng", q: "Hãy đổi các đơn vị đo lượng dữ liệu sau theo quy ước nhị phân (1 KB = 1024 B, 1 MB = 1024 KB, 1 GB = 1024 MB):\na) 3 MB sang KB.\nb) 2048 MB sang GB.\nc) 4 KB sang Byte.", answer: "a) 3 MB = 3 × 1024 = 3072 KB.\nb) 2048 MB = 2048 / 1024 = 2 GB.\nc) 4 KB = 4 × 1024 = 4096 Byte." },
+      { grade: "10", topic: "Lớp 10 - Bài 1: Thông tin và xử lí thông tin", level: "Vận dụng", q: "Một tệp văn bản có dung lượng 512 KB và một đoạn nhạc MP3 có dung lượng 4,5 MB. Tính tổng dung lượng của hai tệp trên theo đơn vị KB và cho biết một USB trống dung lượng 10 MB có chứa đủ cả hai tệp đó không?", answer: "Đổi 4,5 MB = 4,5 × 1024 = 4608 KB. Tổng dung lượng = 512 + 4608 = 5120 KB = 5 MB < 10 MB nên USB chứa đủ." },
+      { grade: "10", topic: "Lớp 10 - Bài 1: Thông tin và xử lí thông tin", level: "Vận dụng", q: "Phân biệt khái niệm Thông tin và Dữ liệu qua một ví dụ cụ thể trong học tập hằng ngày của em, đồng thời chỉ rõ 4 bước của quá trình xử lí thông tin trong ví dụ đó.", answer: "Nêu đúng ví dụ thực tế (ví dụ: bảng điểm kiểm tra là dữ liệu; nhận xét môn học yếu/mạnh là thông tin) và trình bày đủ 4 bước: Tiếp nhận dữ liệu -> Xử lí dữ liệu -> Đưa ra kết quả -> Lưu trữ." },
+      { grade: "10", topic: "Lớp 10 - Bài 4: Hệ nhị phân và dữ liệu số nguyên", level: "Vận dụng", q: "Thực hiện chuyển đổi các số nguyên sau giữa hệ thập phân và hệ nhị phân (trình bày rõ các bước tính):\na) Đổi số $25_{10}$ sang hệ nhị phân.\nb) Đổi số $10110_2$ sang hệ thập phân.", answer: "a) 25 = 16 + 8 + 1 -> $25_{10} = 11001_2$.\nb) $10110_2 = 1\\times 2^4 + 0\\times 2^3 + 1\\times 2^2 + 1\\times 2^1 + 0\\times 2^0 = 16 + 4 + 2 = 22_{10}$." },
+      { grade: "10", topic: "Lớp 10 - Bài 4: Hệ nhị phân và dữ liệu số nguyên", level: "Vận dụng", q: "Thực hiện các phép toán số học trên hệ nhị phân sau và kiểm tra lại kết quả bằng hệ thập phân:\na) $1011_2 + 110_2$\nb) $1101_2 + 1001_2$", answer: "a) $1011_2 (11) + 110_2 (6) = 10001_2 (17)$.\nb) $1101_2 (13) + 1001_2 (9) = 10110_2 (22)$." },
+      { grade: "10", topic: "Lớp 10 - Bài 9: An toàn trên không gian mạng", level: "Vận dụng", q: "Nếu nhận được một tin nhắn từ tài khoản lạ thông báo em trúng thưởng điện thoại và yêu cầu truy cập đường link điền mật khẩu tài khoản mạng xã hội cùng mã OTP, em sẽ xử lí tình huống này như thế nào? Nêu 3 biện pháp bảo vệ an toàn thông tin cá nhân trên mạng.", answer: "Tuyệt đối không bấm vào đường link lạ, không cung cấp mật khẩu/OTP, chặn và báo cáo tài khoản lừa đảo. Nêu 3 biện pháp: đặt mật khẩu mạnh + 2FA, không chia sẻ thông tin nhạy cảm công khai, cập nhật phần mềm diệt virus." },
+      { grade: "10", topic: "Lớp 10 - Bài 11: Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", level: "Vận dụng", q: "Trong quá trình làm bài thuyết trình nhóm, một bạn đề xuất sao chép nguyên văn bài viết trên mạng mà không ghi nguồn tác giả. Hãy vận dụng kiến thức về quyền tác giả và ứng xử trên môi trường số để góp ý cho bạn và đề xuất cách làm đúng.", answer: "Chỉ ra hành vi sao chép không ghi nguồn là vi phạm quyền tác giả (đạo văn). Đề xuất đọc hiểu, tóm tắt bằng lời văn của nhóm và trích dẫn đầy đủ nguồn tác giả/liên kết tham khảo." },
+      { grade: "10", topic: "Lớp 10 - Bài 19: Câu lệnh rẽ nhánh if", level: "Vận dụng", q: "Viết chương trình (bằng Python hoặc C++) nhập vào một số nguyên dương $n$ từ bàn phím, kiểm tra và thông báo ra màn hình số $n$ là số chẵn hay số lẻ.", answer: "Python:\nn = int(input())\nif n % 2 == 0: print('So chan')\nelse: print('So le')" },
+      { grade: "10", topic: "Lớp 10 - Bài 20: Câu lệnh lặp for", level: "Vận dụng", q: "Viết chương trình (bằng Python hoặc C++) nhập số nguyên dương $n$, tính và in ra màn hình tổng các số nguyên từ $1$ đến $n$ chia hết cho 3.", answer: "Python:\nn = int(input())\ns = 0\nfor i in range(1, n + 1):\n    if i % 3 == 0: s += i\nprint(s)" },
+      // LỚP 11
+      { grade: "11", topic: "Lớp 11 - Bài 4: Bên trong máy tính", level: "Vận dụng", q: "Thực hiện phép cộng hai số nhị phân 4 bit sau (trình bày rõ từng bước nhớ và kiểm tra lại kết quả ở hệ thập phân): $1011_2 + 0110_2$.", answer: "1011₂ (11) + 0110₂ (6) = 10001₂ (17). Nêu rõ từng cột cộng từ phải sang trái và bit nhớ." },
+      { grade: "11", topic: "Lớp 11 - Bài 4: Bên trong máy tính", level: "Vận dụng", q: "Cho mạch lôgic gồm 2 đầu vào $x, y$ đi qua cổng `AND` để thu được đầu ra $z$, sau đó $z$ đi qua cổng `NOT` để thu được đầu ra $F$. Hãy lập bảng chân lí cho biểu thức đầu ra $F$ với mọi cặp giá trị $(x, y) \\in \\{0, 1\\}$.", answer: "(0,0)->z=0->F=1; (0,1)->z=0->F=1; (1,0)->z=0->F=1; (1,1)->z=1->F=0." },
+      { grade: "11", topic: "Lớp 11 - Bài 4: Bên trong máy tính", level: "Vận dụng", q: "Thực hiện phép nhân hai số nhị phân sau và đối chiếu kết quả sang hệ thập phân: $101_2 \\times 11_2$.", answer: "101₂ (5) × 11₂ (3) = 101₂ + 1010₂ = 1111₂ (15)." },
+      { grade: "11", topic: "Lớp 11 - Bài 4: Bên trong máy tính", level: "Vận dụng", q: "Một máy tính cá nhân có thông số: CPU 3.2 GHz, RAM 8 GB, ổ cứng SSD 512 GB. Giải thích ngắn gọn ý nghĩa của từng thông số trên và cho biết khi mở đồng thời nhiều phần mềm bị chậm thì nên ưu tiên nâng cấp thành phần nào?", answer: "CPU 3.2 GHz: tốc độ xung nhịp xử lí; RAM 8 GB: dung lượng bộ nhớ trong tạm thời; SSD 512 GB: dung lượng lưu trữ ngoài tốc độ cao. Khi mở nhiều phần mềm bị chậm nên ưu tiên nâng cấp RAM." },
+      { grade: "11", topic: "Lớp 11 - Bài 4: Bên trong máy tính", level: "Vận dụng", q: "Thực hiện phép cộng hai số nhị phân sau (ghi rõ bit nhớ từng hàng): $1101_2 + 1011_2$.", answer: "1101₂ (13) + 1011₂ (11) = 11000₂ (24)." },
+      { grade: "11", topic: "Lớp 11 - Bài 4: Bên trong máy tính", level: "Vận dụng", q: "Lập bảng chân lí cho mạch lôgic thực hiện phép tính `(x OR y) AND (NOT x)` với mọi cặp đầu vào $(x, y) \\in \\{0, 1\\}$.", answer: "(0,0)->0; (0,1)->1; (1,0)->0; (1,1)->0." },
+      { grade: "11", topic: "Lớp 11 - Bài 13: Cơ sở dữ liệu quan hệ", level: "Vận dụng", q: "Cho 2 bảng dữ liệu quản lí học sinh: `LOP(MaLop, TenLop, GVCN)` và `HOCSINH(MaHS, HoTen, NgaySinh, MaLop)`. Hãy chỉ ra khóa chính của mỗi bảng, khóa ngoài và giải thích tác dụng của liên kết giữa hai bảng này.", answer: "Khóa chính: LOP(MaLop), HOCSINH(MaHS). Khóa ngoài: HOCSINH(MaLop) tham chiếu đến LOP(MaLop). Tác dụng: đảm bảo toàn vẹn tham chiếu và kết nối truy xuất thông tin lớp cho từng học sinh." },
+      { grade: "11", topic: "Lớp 11 - Bài 14: SQL – Ngôn ngữ truy vấn có cấu trúc", level: "Vận dụng", q: "Cho bảng `HOCSINH(MaHS, HoTen, Lop, DiemTin)`. Viết câu lệnh SQL thực hiện các yêu cầu sau:\na) Hiển thị `HoTen, DiemTin` của các học sinh lớp `11A1` có `DiemTin >= 8.0`.\nb) Sắp xếp danh sách kết quả theo `DiemTin` giảm dần.", answer: "SELECT HoTen, DiemTin FROM HOCSINH WHERE Lop = '11A1' AND DiemTin >= 8.0 ORDER BY DiemTin DESC;" }
+    ];
+
     let periodicState = {
       initialized: false,
       grade: "12",
       templateMode: "auto_grade", // "auto_grade", "builtin_16col", "builtin_13col", or custom template id
+      part1Pts: 6,
+      part2Pts: 4,
+      part3Pts: 0,
       customTemplates: [], // persisted in localStorage("ntc_periodic_custom_templates")
       rows: [], // { grade, lesson, topic, customSpec?, mcq_nb, mcq_th, mcq_vd, tf_nb, tf_th, tf_vd, tl_nb, tl_th, tl_vd }
       generatedPackage: null, // { meta, templateCfg, rows, totals, exam1, exam2 }
-      editingKey: null // e.g., "1_p1_0", "1_p2_2", "1_p3", "2_p1_0"
+      editingKey: null // e.g., "1_p1_0", "1_p2_2", "1_p3_0", "2_p1_0"
     };
 
     function loadCustomMatrixTemplates() {
@@ -4899,8 +4982,8 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       const cur = periodicState.templateMode || "auto_grade";
       sel.innerHTML = `
         <option value="auto_grade">Tự động theo Khối (L10/11 có TL; L12 100% TN)</option>
-        <option value="builtin_16col">Mẫu 16 cột (7đ TN + 3đ TL Vận dụng)</option>
-        <option value="builtin_13col">Mẫu 13 cột (10đ Trắc nghiệm – Không TL)</option>
+        <option value="builtin_16col">Mẫu 16 cột (Có Tự luận – 3 phần)</option>
+        <option value="builtin_13col">Mẫu 13 cột (100% Trắc nghiệm – 2 phần)</option>
         ${periodicState.customTemplates.map(t =>
           `<option value="${escapeHtml(t.id)}">📄 Mẫu đã nạp: ${escapeHtml(t.name)}</option>`
         ).join("")}
@@ -4922,46 +5005,109 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           name: custom.name,
           isCustom: true,
           hasEssay: !!custom.hasEssay,
-          tnTargetPts: Number(custom.tnTargetPts || (custom.hasEssay ? 7 : 10)),
-          tlTargetPts: Number(custom.tlTargetPts || (custom.hasEssay ? 3 : 0)),
           colLabels: custom.colLabels || { mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "TL" }
         };
       }
       if (mode === "builtin_16col") {
         return {
           id: "builtin_16col",
-          name: "Mẫu 16 cột (7đ Trắc nghiệm + 3đ Tự luận Vận dụng)",
+          name: "Mẫu 16 cột (3 phần: TN nhiều LC • TN Đúng/Sai • Tự luận)",
           isCustom: false,
           hasEssay: true,
-          tnTargetPts: 7,
-          tlTargetPts: 3,
           colLabels: { mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "TL" }
         };
       }
       if (mode === "builtin_13col") {
         return {
           id: "builtin_13col",
-          name: "Mẫu 13 cột (10đ Trắc nghiệm – Không Tự luận)",
+          name: "Mẫu 13 cột (2 phần: 100% Trắc nghiệm – Không Tự luận)",
           isCustom: false,
           hasEssay: false,
-          tnTargetPts: 10,
-          tlTargetPts: 0,
           colLabels: { mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "TL" }
         };
       }
-      // auto_grade: Lớp 10 & 11 -> 16 cột (7đ TN + 3đ TL Vận dụng trống); Lớp 12 -> 13 cột (10đ TN)
+      // auto_grade: Lớp 10 & 11 -> 16 cột có TL; Lớp 12 -> 13 cột 100% TN
       const is10or11 = (periodicState.grade === "10" || periodicState.grade === "11");
       return {
         id: "auto_grade",
         name: is10or11
-          ? `Mẫu chuẩn Khối ${periodicState.grade} (16 cột: 7đ Trắc nghiệm + 3đ Tự luận Vận dụng để trống)`
-          : "Mẫu chuẩn Khối 12 (13 cột: 10đ Trắc nghiệm – Có VD, không VDC)",
+          ? `Mẫu chuẩn Khối ${periodicState.grade} (16 cột: TN nhiều LC • TN Đúng/Sai • Tự luận)`
+          : "Mẫu chuẩn Khối 12 (13 cột: 100% Trắc nghiệm – Có VD, không VDC)",
         isCustom: false,
         hasEssay: is10or11,
-        tnTargetPts: is10or11 ? 7 : 10,
-        tlTargetPts: is10or11 ? 3 : 0,
         colLabels: { mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "TL" }
       };
+    }
+
+    function syncPartScoreInputsUI() {
+      const cfg = getActiveMatrixTemplateConfig();
+      const inp1 = document.getElementById("perPart1Pts");
+      const inp2 = document.getElementById("perPart2Pts");
+      const inp3 = document.getElementById("perPart3Pts");
+      const box3 = document.getElementById("perPart3PtsBox");
+
+      if (inp1) inp1.value = periodicState.part1Pts;
+      if (inp2) inp2.value = periodicState.part2Pts;
+      if (inp3) {
+        if (!cfg.hasEssay) {
+          periodicState.part3Pts = 0;
+          inp3.value = 0;
+          inp3.disabled = true;
+          if (box3) box3.classList.add("opacity-45");
+        } else {
+          inp3.disabled = false;
+          inp3.value = periodicState.part3Pts;
+          if (box3) box3.classList.remove("opacity-45");
+        }
+      }
+    }
+
+    function applyPeriodicScoreSplit(p1, p2, p3) {
+      const cfg = getActiveMatrixTemplateConfig();
+      if (p3 > 0 && !cfg.hasEssay) {
+        periodicState.templateMode = "builtin_16col";
+        renderPeriodicTemplateDropdown();
+      } else if (p3 === 0 && cfg.hasEssay && periodicState.grade === "12") {
+        periodicState.templateMode = "builtin_13col";
+        renderPeriodicTemplateDropdown();
+      }
+      periodicState.part1Pts = p1;
+      periodicState.part2Pts = p2;
+      periodicState.part3Pts = getActiveMatrixTemplateConfig().hasEssay ? p3 : 0;
+      syncPartScoreInputsUI();
+      updatePeriodicGradeHintUI();
+      renderPeriodicMatrixBuilder();
+      if (periodicState.generatedPackage) {
+        periodicState.generatedPackage.templateCfg = getActiveMatrixTemplateConfig();
+        periodicState.generatedPackage.totals = computePeriodicTotals();
+        rebalanceGeneratedPart3Points();
+        renderPeriodicPackagePreview();
+      }
+    }
+
+    function onPeriodicPartScoreChange() {
+      const cfg = getActiveMatrixTemplateConfig();
+      periodicState.part1Pts = Math.max(0, Math.min(10, parseFloat(document.getElementById("perPart1Pts").value) || 0));
+      periodicState.part2Pts = Math.max(0, Math.min(10, parseFloat(document.getElementById("perPart2Pts").value) || 0));
+      periodicState.part3Pts = cfg.hasEssay ? Math.max(0, Math.min(10, parseFloat(document.getElementById("perPart3Pts").value) || 0)) : 0;
+      renderPeriodicMatrixBuilder();
+      if (periodicState.generatedPackage) {
+        periodicState.generatedPackage.totals = computePeriodicTotals();
+        rebalanceGeneratedPart3Points();
+        renderPeriodicPackagePreview();
+      }
+    }
+
+    function rebalanceGeneratedPart3Points() {
+      const pkg = periodicState.generatedPackage;
+      if (!pkg) return;
+      [pkg.exam1, pkg.exam2].forEach(ex => {
+        const list = ex.part3 || [];
+        if (list.length > 0 && pkg.totals.part3Pts > 0) {
+          const perQ = +(pkg.totals.part3Pts / list.length).toFixed(2);
+          list.forEach(item => { item.points = perQ; });
+        }
+      });
     }
 
     function onPeriodicTemplateSelectChange() {
@@ -4979,10 +5125,21 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         }
         if (custom.examTitle) document.getElementById("perExamTitleInput").value = custom.examTitle;
         if (custom.duration) document.getElementById("perDuration").value = custom.duration;
+        periodicState.part1Pts = Number(custom.part1Pts ?? (custom.hasEssay ? 3 : 6));
+        periodicState.part2Pts = Number(custom.part2Pts ?? 4);
+        periodicState.part3Pts = custom.hasEssay ? Number(custom.part3Pts ?? 3) : 0;
         if (Array.isArray(custom.rows) && custom.rows.length > 0) {
           periodicState.rows = JSON.parse(JSON.stringify(custom.rows));
         }
+      } else {
+        const cfg = getActiveMatrixTemplateConfig();
+        if (cfg.hasEssay && periodicState.part3Pts === 0) {
+          periodicState.part1Pts = 3; periodicState.part2Pts = 4; periodicState.part3Pts = 3;
+        } else if (!cfg.hasEssay) {
+          periodicState.part1Pts = 6; periodicState.part2Pts = 4; periodicState.part3Pts = 0;
+        }
       }
+      syncPartScoreInputsUI();
       updatePeriodicGradeHintUI();
       renderPeriodicLessonPicker();
       renderPeriodicMatrixBuilder();
@@ -5001,8 +5158,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       periodicState.customTemplates = periodicState.customTemplates.filter(t => t.id !== id);
       periodicState.templateMode = "auto_grade";
       saveCustomMatrixTemplates();
-      updatePeriodicGradeHintUI();
-      renderPeriodicMatrixBuilder();
+      onPeriodicGradeChange();
     }
 
     async function handleMatrixTemplateUpload(event) {
@@ -5020,7 +5176,6 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         periodicState.templateMode = parsedTpl.id;
         saveCustomMatrixTemplates();
 
-        // Immediately apply template metadata & rows
         if (parsedTpl.grade) {
           document.getElementById("perGradeSelect").value = parsedTpl.grade;
           periodicState.grade = parsedTpl.grade;
@@ -5028,14 +5183,18 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         }
         if (parsedTpl.examTitle) document.getElementById("perExamTitleInput").value = parsedTpl.examTitle;
         if (parsedTpl.duration) document.getElementById("perDuration").value = parsedTpl.duration;
+        periodicState.part1Pts = parsedTpl.part1Pts;
+        periodicState.part2Pts = parsedTpl.part2Pts;
+        periodicState.part3Pts = parsedTpl.part3Pts;
         if (parsedTpl.rows.length > 0) {
           periodicState.rows = JSON.parse(JSON.stringify(parsedTpl.rows));
         }
 
+        syncPartScoreInputsUI();
         updatePeriodicGradeHintUI();
         renderPeriodicLessonPicker();
         renderPeriodicMatrixBuilder();
-        alert(`Đã nạp thành công mẫu ma trận "${parsedTpl.name}"!\n• Khối: Lớp ${parsedTpl.grade}\n• Cấu trúc: ${parsedTpl.hasEssay ? `Có cột Tự luận (${parsedTpl.tnTargetPts}đ TN + ${parsedTpl.tlTargetPts}đ TL)` : "100% Trắc nghiệm (10đ)"}\n• Số bài học nhận diện: ${parsedTpl.rows.length} bài`);
+        alert(`Đã nạp thành công mẫu ma trận "${parsedTpl.name}"!\n• Khối: Lớp ${parsedTpl.grade}\n• Chia điểm: P.I ${parsedTpl.part1Pts}đ • P.II ${parsedTpl.part2Pts}đ${parsedTpl.hasEssay ? ` • P.III (TL) ${parsedTpl.part3Pts}đ` : ""}\n• Số bài học nhận diện: ${parsedTpl.rows.length} bài`);
       } catch (err) {
         alert("Lỗi khi đọc mẫu ma trận Word: " + err.message);
       } finally {
@@ -5048,7 +5207,6 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       div.innerHTML = html;
       const fullText = div.textContent || "";
 
-      // Detect Grade, Title, Duration
       const gradeMatch = fullText.match(/TIN\s*HỌC\s*(10|11|12)/i) || fileName.match(/(?:LOP|TIN|KHOI)[\s_\-]*(10|11|12)/i);
       const grade = gradeMatch ? gradeMatch[1] : periodicState.grade;
 
@@ -5061,7 +5219,6 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       const tables = Array.from(div.querySelectorAll("table"));
       if (tables.length === 0) return null;
 
-      // Helper to expand a table into a 2D matrix of cell texts handling colspan/rowspan
       const tableToGrid = (tbl) => {
         const grid = [];
         Array.from(tbl.querySelectorAll("tr")).forEach((tr, rIdx) => {
@@ -5088,7 +5245,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       const firstTableText = tables[0].textContent || "";
       const hasEssay = /\bTL\b|Tự\s*luận/i.test(firstTableText) || (tables[1] && /\bTL\b|Tự\s*luận/i.test(tables[1].textContent || ""));
 
-      // Collect custom Yêu cầu cần đạt from Bảng đặc tả table (usually last table with "Mức độ kiến thức")
+      // Collect custom Yêu cầu cần đạt from Bảng đặc tả table
       const specMap = {};
       const specTbl = tables.find(t => /Mức độ kiến thức/i.test(t.textContent || ""));
       if (specTbl) {
@@ -5106,7 +5263,6 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         });
       }
 
-      // Flatten curriculum lessons for matching
       const currList = [];
       (SGK_CURRICULUM[grade] || []).forEach(ch => {
         ch.lessons.forEach(ls => currList.push({ topic: ch.topic, lesson: ls }));
@@ -5127,7 +5283,6 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         };
       };
 
-      // Parse lesson rows from Table 0 (and Table 1 if Table 0 only had headers like GK11 sample)
       const candidateRows = [];
       const gridsToScan = (grids[0].length <= 4 && grids[1]) ? [grids[0], grids[1]] : [grids[0]];
       let lastTopic = "";
@@ -5148,7 +5303,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           const numM = rawLesson.match(/Bài\s*(\d+)/i);
           const customSpec = (numM && specMap[numM[1]]) ? specMap[numM[1]] : "";
 
-          // Extract numeric cells immediately after lessonColIdx
+          // Extract the exact numeric columns after lessonColIdx
           const after = row.slice(lessonColIdx + 1);
           const toInt = (s) => {
             const m = String(s || "").trim().match(/^(\d+)$/);
@@ -5158,13 +5313,14 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           const mcq_nb = toInt(after[0]);
           const mcq_th = toInt(after[1]);
           const mcq_vd = toInt(after[2]);
-          const tf_nb = toInt(after[3]);
-          const tf_th = toInt(after[4]);
-          const tf_vd = toInt(after[5]);
-          // If Grade 10/11 has essay columns, keep TL empty by default when uploading if user prefers blank, or preserve count
-          const tl_nb = 0;
-          const tl_th = 0;
-          const tl_vd = 0; // Leave TL cells blank per teacher preference; user can fill if desired
+          // Account for possible extra merged empty column in messy Word tables (like GK11)
+          const extraShift = (hasEssay && after.length >= 14) ? 1 : 0;
+          const tf_nb = toInt(after[3 + extraShift]);
+          const tf_th = toInt(after[4 + extraShift]);
+          const tf_vd = toInt(after[5 + extraShift]);
+          const tl_nb = hasEssay ? toInt(after[6 + extraShift]) : 0;
+          const tl_th = hasEssay ? toInt(after[7 + extraShift]) : 0;
+          const tl_vd = hasEssay ? toInt(after[8 + extraShift]) : 0;
 
           candidateRows.push({
             grade,
@@ -5178,10 +5334,6 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         });
       });
 
-      // Infer TL target points from percentage if present (default 3đ for TL, 7đ for TN)
-      const tlTargetPts = hasEssay ? 3 : 0;
-      const tnTargetPts = hasEssay ? 7 : 10;
-
       return {
         id: "tpl_" + Date.now(),
         name: fileName.replace(/\.docx$/i, ""),
@@ -5189,8 +5341,9 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         examTitle,
         duration,
         hasEssay,
-        tnTargetPts,
-        tlTargetPts,
+        part1Pts: hasEssay ? 3 : 6,
+        part2Pts: 4,
+        part3Pts: hasEssay ? 3 : 0,
         colLabels: { mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "TL" },
         rows: candidateRows
       };
@@ -5213,7 +5366,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
 
       if (hint) {
         hint.textContent = is10or11
-          ? `Lớp ${periodicState.grade}: Bám sát 100% SGK (không ngoài SGK) • 7đ TN + 3đ TL (Vận dụng)`
+          ? `Lớp ${periodicState.grade}: Bám sát 100% SGK (không ngoài SGK) • Đầy đủ TN & Tự luận`
           : "Lớp 12: 100% Trắc nghiệm (10đ) • Có Vận dụng, KHÔNG Vận dụng cao";
       }
       if (note) {
@@ -5221,8 +5374,8 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       }
       if (helper) {
         helper.innerHTML = cfg.hasEssay
-          ? `• <b>TNKQ nhiều LC + Đúng/Sai:</b> tổng <b>${cfg.tnTargetPts},0 điểm</b> (0,25đ/câu hoặc lệnh hỏi). &nbsp;• <b>Cột Tự luận (TL):</b> mặc định <b>để trống nội dung</b> (tổng <b>${cfg.tlTargetPts},0 điểm – 100% Vận dụng</b>).`
-          : `• <b>TNKQ nhiều LC:</b> nhập số câu (0,25đ/câu). &nbsp;• <b>TNKQ Đúng - Sai:</b> nhập số <b>ý / lệnh hỏi</b> (mỗi câu lớn có 4 ý a,b,c,d; 0,25đ/ý). Tổng 40 lệnh hỏi = 10,0 điểm.`;
+          ? `• <b>TNKQ nhiều LC:</b> nhập số câu. &nbsp;• <b>TNKQ Đúng - Sai:</b> nhập số <b>ý / lệnh hỏi</b> (4 ý = 1 câu). &nbsp;• <b>Tự luận (TL):</b> chọn số câu <b>Biết – Hiểu – Vận dụng</b> theo từng bài như trắc nghiệm.`
+          : `• <b>TNKQ nhiều LC:</b> nhập số câu. &nbsp;• <b>TNKQ Đúng - Sai:</b> nhập số <b>ý / lệnh hỏi</b> (mỗi câu lớn có 4 ý a,b,c,d).`;
       }
     }
 
@@ -5237,6 +5390,20 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       periodicState.grade = grade;
       document.getElementById("perGradeBadgeLabel").textContent = `Lớp ${grade}`;
       periodicState.rows = periodicState.rows.filter(r => r.grade === grade);
+
+      // Auto-adjust default part score split when switching grade in auto_grade mode
+      if (periodicState.templateMode === "auto_grade") {
+        if (grade === "10" || grade === "11") {
+          periodicState.part1Pts = 3;
+          periodicState.part2Pts = 4;
+          periodicState.part3Pts = 3;
+        } else {
+          periodicState.part1Pts = 6;
+          periodicState.part2Pts = 4;
+          periodicState.part3Pts = 0;
+        }
+      }
+      syncPartScoreInputsUI();
       updatePeriodicGradeHintUI();
       renderPeriodicLessonPicker();
       renderPeriodicMatrixBuilder();
@@ -5316,49 +5483,53 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       const findByBai = (num) => flatLessons.find(x => new RegExp(`Bài\\s*${num}\\b`, "i").test(x.lesson));
 
       if (grade === "10") {
-        // Matches MA_TRAN_DAC_TA_DE_GK_LOP10_HK_1.docx (12 MCQ + 16 TF = 7đ TN; TL columns blank, 3đ TL VD)
+        // Đúng mẫu MA_TRAN_DAC_TA_DE_GK_LOP10_HK_1_2.docx: 3đ TN nhiều LC (8 NB, 4 TH) + 4đ Đúng/Sai (8 NB, 8 TH) + 3đ TL (2 câu VD ở Bài 1)
+        periodicState.part1Pts = 3; periodicState.part2Pts = 4; periodicState.part3Pts = 3;
         const specs10 = [
-          { bai: 1, mcq_nb: 0, mcq_th: 0, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0 },
-          { bai: 2, mcq_nb: 2, mcq_th: 0, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0 },
-          { bai: 8, mcq_nb: 2, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0 },
-          { bai: 9, mcq_nb: 2, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0 },
-          { bai: 11, mcq_nb: 2, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0 }
+          { bai: 1, mcq_nb: 0, mcq_th: 0, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 2, customSpec: "- Biết được thông tin và dữ liệu.\n- Thực hiện được một số chuyển đổi các hệ cơ số, các đơn vị lưu trữ dữ liệu." },
+          { bai: 2, mcq_nb: 2, mcq_th: 0, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Nhận biết được một số thiết bị thông minh thông dụng, biết được vai trò của thiết bị thông minh và tin học với xã hội." },
+          { bai: 8, mcq_nb: 2, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Biết sự khác biệt giữa mạng LAN và Internet.\n- Hiểu những thay đổi của cuộc sống, phương thức học tập và làm việc trong xã hội khi máy tính được sử dụng rộng rãi." },
+          { bai: 9, mcq_nb: 2, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Nêu được các nguy cơ khi tham gia trên không gian mạng, cách phòng vệ khi bị bắt nạt trên không gian mạng." },
+          { bai: 11, mcq_nb: 2, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Nhận biết một số vấn đề về đạo đức, pháp luật và văn hóa.\n- Một số quy định pháp lí đối với người dùng trên mạng; Quyền tác giả và bản quyền." }
         ];
         periodicState.rows = specs10.map(sp => {
           const item = findByBai(sp.bai) || flatLessons[0];
-          return { grade, topic: item.topic, lesson: item.lesson, ...sp, tl_nb: 0, tl_th: 0, tl_vd: 0 };
+          return { grade, topic: item.topic, lesson: item.lesson, ...sp };
         });
       } else if (grade === "11") {
-        // Matches MA_TRAN_DAC_TA_DE_GK_LOP11_HK_1.docx (12 MCQ + 16 TF = 7đ TN; TL columns blank, 3đ TL VD)
+        // Đúng mẫu MA_TRAN_DAC_TA_DE_GK_LOP11_HK_1_2.docx: 3đ TN nhiều LC (8 NB, 4 TH) + 4đ Đúng/Sai (8 NB, 8 TH) + 3đ TL (3 câu VD ở Bài 4)
+        periodicState.part1Pts = 3; periodicState.part2Pts = 4; periodicState.part3Pts = 3;
         const specs11 = [
-          { bai: 1, mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0 },
-          { bai: 2, mcq_nb: 1, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0 },
-          { bai: 3, mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0 },
-          { bai: 4, mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0 },
-          { bai: 5, mcq_nb: 1, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0 },
-          { bai: 6, mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0 },
-          { bai: 7, mcq_nb: 1, mcq_th: 0, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0 },
-          { bai: 8, mcq_nb: 1, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0 }
+          { bai: 1, mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Trình bày được sơ lược lịch sử phát triển của hai hệ điều hành thông dụng cho PC và thiết bị di động.\n- Trình bày được mối quan hệ giữa phần cứng, hệ điều hành và phần mềm ứng dụng." },
+          { bai: 2, mcq_nb: 1, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Biết sử dụng một số chức năng cơ bản và tiện ích của một HĐH trên PC nhằm cải thiện hiệu suất làm việc." },
+          { bai: 3, mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Trình bày được các khái niệm bản quyền phần mềm, giấy phép công cộng, phần mềm miễn phí.\n- So sánh được phần mềm nguồn mở với phần mềm thương mại và vai trò đối với sự phát triển ICT." },
+          { bai: 4, mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 3, customSpec: "- Nhận diện được hình dạng, chức năng các bộ phận bên trong thân máy tính (CPU, RAM, thiết bị lưu trữ).\n- Nhận biết được sơ đồ các mạch logic AND, OR, NOT và vai trò trong tính toán nhị phân.\n- Thực hiện thành thạo các phép tính toán nhị phân." },
+          { bai: 5, mcq_nb: 1, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Biết cách kết nối các bộ phận của máy tính và kết nối PC với các thiết bị số thông dụng (máy in, điện thoại, máy ảnh...)." },
+          { bai: 6, mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Sử dụng được một số công cụ trực tuyến như Google Drive, Dropbox để lưu trữ và chia sẻ tệp tin." },
+          { bai: 7, mcq_nb: 1, mcq_th: 0, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Sử dụng được máy tìm kiếm bằng từ khóa hoặc tiếng nói; xác lập tiêu chí tìm kiếm nâng cao." },
+          { bai: 8, mcq_nb: 1, mcq_th: 0, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0, customSpec: "- Sử dụng được chức năng nâng cao của mạng xã hội; phân loại, đánh dấu email và khai thác kho học liệu mở." }
         ];
         periodicState.rows = specs11.map(sp => {
           const item = findByBai(sp.bai) || flatLessons[0];
-          return { grade, topic: item.topic, lesson: item.lesson, ...sp, tl_nb: 0, tl_th: 0, tl_vd: 0 };
+          return { grade, topic: item.topic, lesson: item.lesson, ...sp };
         });
       } else {
-        // Matches MA_TRAN_DAC_TA_DE_GK12.docx (24 MCQ + 16 TF = 10đ TN, NB-TH-VD, no VDC)
+        // Đúng mẫu MA_TRAN_DAC_TA_DE_GK12.docx: 6đ TN nhiều LC (24 câu) + 4đ Đúng/Sai (16 lệnh) = 10đ
+        periodicState.part1Pts = 6; periodicState.part2Pts = 4; periodicState.part3Pts = 0;
         const specs12 = [
-          { bai: 1, mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0 },
-          { bai: 2, mcq_nb: 6, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0 },
-          { bai: 3, mcq_nb: 3, mcq_th: 0, mcq_vd: 3, tf_nb: 2, tf_th: 2, tf_vd: 0 },
-          { bai: 4, mcq_nb: 2, mcq_th: 0, mcq_vd: 2, tf_nb: 0, tf_th: 2, tf_vd: 2 },
-          { bai: 6, mcq_nb: 0, mcq_th: 1, mcq_vd: 3, tf_nb: 0, tf_th: 2, tf_vd: 2 }
+          { bai: 1, mcq_nb: 1, mcq_th: 1, mcq_vd: 0, tf_nb: 2, tf_th: 2, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { bai: 2, mcq_nb: 6, mcq_th: 2, mcq_vd: 0, tf_nb: 0, tf_th: 0, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { bai: 3, mcq_nb: 3, mcq_th: 0, mcq_vd: 3, tf_nb: 2, tf_th: 2, tf_vd: 0, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { bai: 4, mcq_nb: 2, mcq_th: 0, mcq_vd: 2, tf_nb: 0, tf_th: 2, tf_vd: 2, tl_nb: 0, tl_th: 0, tl_vd: 0 },
+          { bai: 6, mcq_nb: 0, mcq_th: 1, mcq_vd: 3, tf_nb: 0, tf_th: 2, tf_vd: 2, tl_nb: 0, tl_th: 0, tl_vd: 0 }
         ];
         periodicState.rows = specs12.map(sp => {
           const item = findByBai(sp.bai) || flatLessons[0];
-          return { grade, topic: item.topic, lesson: item.lesson, ...sp, tl_nb: 0, tl_th: 0, tl_vd: 0 };
+          return { grade, topic: item.topic, lesson: item.lesson, ...sp };
         });
       }
 
+      syncPartScoreInputsUI();
       renderPeriodicLessonPicker();
       renderPeriodicMatrixBuilder();
     }
@@ -5380,18 +5551,42 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
     function computePeriodicTotals() {
       const cfg = getActiveMatrixTemplateConfig();
       const hasEssay = cfg.hasEssay;
+      const part1Pts = Number(periodicState.part1Pts || 0);
+      const part2Pts = Number(periodicState.part2Pts || 0);
+      const part3Pts = hasEssay ? Number(periodicState.part3Pts || 0) : 0;
+      const scalePts = +(part1Pts + part2Pts + part3Pts).toFixed(2);
+
       let mcq_nb = 0, mcq_th = 0, mcq_vd = 0;
       let tf_nb = 0, tf_th = 0, tf_vd = 0;
       let tl_nb = 0, tl_th = 0, tl_vd = 0;
 
-      // First pass to count total TL questions if teacher entered any
       periodicState.rows.forEach(r => {
-        tl_nb += Number(r.tl_nb || 0);
-        tl_th += Number(r.tl_th || 0);
-        tl_vd += Number(r.tl_vd || 0);
+        mcq_nb += Number(r.mcq_nb || 0);
+        mcq_th += Number(r.mcq_th || 0);
+        mcq_vd += Number(r.mcq_vd || 0);
+        tf_nb += Number(r.tf_nb || 0);
+        tf_th += Number(r.tf_th || 0);
+        tf_vd += Number(r.tf_vd || 0);
+        if (hasEssay) {
+          tl_nb += Number(r.tl_nb || 0);
+          tl_th += Number(r.tl_th || 0);
+          tl_vd += Number(r.tl_vd || 0);
+        }
       });
-      const totalTlEntered = tl_nb + tl_th + tl_vd;
-      const essayPtsPerQ = (hasEssay && totalTlEntered > 0) ? (cfg.tlTargetPts / totalTlEntered) : 0;
+
+      const mcq_total = mcq_nb + mcq_th + mcq_vd;
+      const tf_total = tf_nb + tf_th + tf_vd;
+      const tl_total = hasEssay ? (tl_nb + tl_th + tl_vd) : 0;
+      const tn_total_cmds = mcq_total + tf_total;
+      const tf_big_questions = Math.ceil(tf_total / 4);
+
+      // Flexible point per unit based on user's Part Score Split!
+      const ptsPerMcq = mcq_total > 0 ? (part1Pts / mcq_total) : 0;
+      const ptsPerTf = tf_total > 0 ? (part2Pts / tf_total) : 0;
+      const ptsPerTl = (hasEssay && tl_total > 0) ? (part3Pts / tl_total) : 0;
+
+      const denom = scalePts > 0 ? scalePts : 10;
+      const toPct = (ptsVal) => Math.round((ptsVal / denom) * 1000) / 10;
 
       const enrichedRows = periodicState.rows.map(r => {
         const r_mcq_nb = Number(r.mcq_nb || 0);
@@ -5407,51 +5602,49 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         const tot_nb = r_mcq_nb + r_tf_nb + r_tl_nb;
         const tot_th = r_mcq_th + r_tf_th + r_tl_th;
         const tot_vd = r_mcq_vd + r_tf_vd + r_tl_vd;
-        const tn_cmds = r_mcq_nb + r_mcq_th + r_mcq_vd + r_tf_nb + r_tf_th + r_tf_vd;
-        const tl_cmds = r_tl_nb + r_tl_th + r_tl_vd;
-        const pts = +(tn_cmds * 0.25 + tl_cmds * essayPtsPerQ).toFixed(2);
-        const rowPct = Math.round(pts * 10 * 10) / 10; // out of 10 pts -> % (e.g., 1.75 -> 17.5%)
 
-        mcq_nb += r_mcq_nb; mcq_th += r_mcq_th; mcq_vd += r_mcq_vd;
-        tf_nb += r_tf_nb; tf_th += r_tf_th; tf_vd += r_tf_vd;
+        const rowMcqCnt = r_mcq_nb + r_mcq_th + r_mcq_vd;
+        const rowTfCnt = r_tf_nb + r_tf_th + r_tf_vd;
+        const rowTlCnt = r_tl_nb + r_tl_th + r_tl_vd;
+
+        const pts = +(rowMcqCnt * ptsPerMcq + rowTfCnt * ptsPerTf + rowTlCnt * ptsPerTl).toFixed(2);
+        const rowPct = toPct(pts);
 
         return {
           ...r,
           mcq_nb: r_mcq_nb, mcq_th: r_mcq_th, mcq_vd: r_mcq_vd,
           tf_nb: r_tf_nb, tf_th: r_tf_th, tf_vd: r_tf_vd,
           tl_nb: r_tl_nb, tl_th: r_tl_th, tl_vd: r_tl_vd,
-          tot_nb, tot_th, tot_vd, tn_cmds, tl_cmds, pts, rowPct
+          tot_nb, tot_th, tot_vd,
+          pts, rowPct
         };
       });
 
-      const mcq_total = mcq_nb + mcq_th + mcq_vd;
-      const tf_total = tf_nb + tf_th + tf_vd;
-      const tn_total_cmds = mcq_total + tf_total;
-      const tn_pts = +(tn_total_cmds * 0.25).toFixed(2);
-      const tl_pts = hasEssay ? cfg.tlTargetPts : 0;
+      const actualP1Pts = mcq_total > 0 ? part1Pts : 0;
+      const actualP2Pts = tf_total > 0 ? part2Pts : 0;
+      const actualP3Pts = (hasEssay && tl_total > 0) ? part3Pts : 0;
+      const tn_pts = +(actualP1Pts + actualP2Pts).toFixed(2);
+      const tl_pts = +actualP3Pts.toFixed(2);
       const grand_pts = +(tn_pts + tl_pts).toFixed(2);
-      const tf_big_questions = Math.ceil(tf_total / 4);
 
-      const tot_nb = mcq_nb + tf_nb + (hasEssay ? tl_nb : 0);
-      const tot_th = mcq_th + tf_th + (hasEssay ? tl_th : 0);
-      const tot_vd = mcq_vd + tf_vd + (hasEssay ? tl_vd : 0);
+      const tot_nb = mcq_nb + tf_nb + tl_nb;
+      const tot_th = mcq_th + tf_th + tl_th;
+      const tot_vd = mcq_vd + tf_vd + tl_vd;
 
-      // Percentages calculated on 10-point scale (each TN command = 0.25đ = 2.5%; TL VD = 3.0đ = 30%)
-      const pctOf10 = (ptsVal) => Math.round(ptsVal * 10 * 10) / 10;
-      const pct_mcq_nb = pctOf10(mcq_nb * 0.25);
-      const pct_mcq_th = pctOf10(mcq_th * 0.25);
-      const pct_mcq_vd = pctOf10(mcq_vd * 0.25);
-      const pct_mcq_total = pctOf10(mcq_total * 0.25);
+      const pct_mcq_nb = toPct(mcq_nb * ptsPerMcq);
+      const pct_mcq_th = toPct(mcq_th * ptsPerMcq);
+      const pct_mcq_vd = toPct(mcq_vd * ptsPerMcq);
+      const pct_mcq_total = toPct(actualP1Pts);
 
-      const pct_tf_nb = pctOf10(tf_nb * 0.25);
-      const pct_tf_th = pctOf10(tf_th * 0.25);
-      const pct_tf_vd = pctOf10(tf_vd * 0.25);
-      const pct_tf_total = pctOf10(tf_total * 0.25);
+      const pct_tf_nb = toPct(tf_nb * ptsPerTf);
+      const pct_tf_th = toPct(tf_th * ptsPerTf);
+      const pct_tf_vd = toPct(tf_vd * ptsPerTf);
+      const pct_tf_total = toPct(actualP2Pts);
 
-      const pct_tl_nb = 0;
-      const pct_tl_th = 0;
-      const pct_tl_vd = hasEssay ? pctOf10(tl_pts) : 0;
-      const pct_tl_total = hasEssay ? pctOf10(tl_pts) : 0;
+      const pct_tl_nb = toPct(tl_nb * ptsPerTl);
+      const pct_tl_th = toPct(tl_th * ptsPerTl);
+      const pct_tl_vd = toPct(tl_vd * ptsPerTl);
+      const pct_tl_total = toPct(actualP3Pts);
 
       const pct_nb = +(pct_mcq_nb + pct_tf_nb + pct_tl_nb).toFixed(1);
       const pct_th = +(pct_mcq_th + pct_tf_th + pct_tl_th).toFixed(1);
@@ -5460,12 +5653,12 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
 
       return {
         hasEssay,
-        tnTargetPts: cfg.tnTargetPts,
-        tlTargetPts: cfg.tlTargetPts,
+        part1Pts, part2Pts, part3Pts, scalePts,
+        ptsPerMcq, ptsPerTf, ptsPerTl,
         enrichedRows,
         mcq_nb, mcq_th, mcq_vd, mcq_total,
         tf_nb, tf_th, tf_vd, tf_total, tf_big_questions,
-        tl_nb, tl_th, tl_vd, totalTlEntered,
+        tl_nb, tl_th, tl_vd, tl_total,
         tn_total_cmds, tn_pts, tl_pts, grand_pts,
         tot_nb, tot_th, tot_vd,
         pct_mcq_nb, pct_mcq_th, pct_mcq_vd, pct_mcq_total,
@@ -5483,13 +5676,35 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       const tfoot = document.getElementById("periodicMatrixBuilderFoot");
       const statsBar = document.getElementById("periodicLiveStatsBar");
 
+      const totals = computePeriodicTotals();
+      const fmtNum = (v) => String(+(v || 0).toFixed(2)).replace(".", ",");
+
+      // Update Part Score unit hints & total scale badge
+      const u1 = document.getElementById("perPart1UnitHint");
+      const u2 = document.getElementById("perPart2UnitHint");
+      const u3 = document.getElementById("perPart3UnitHint");
+      const scaleBadge = document.getElementById("perScoreTotalBadge");
+      if (u1) u1.textContent = totals.mcq_total > 0 ? `${totals.mcq_total} câu × ${fmtNum(totals.ptsPerMcq)}đ` : "Chưa nhập số câu";
+      if (u2) u2.textContent = totals.tf_total > 0 ? `${totals.tf_total} ý × ${fmtNum(totals.ptsPerTf)}đ` : "Chưa nhập số ý";
+      if (u3) u3.textContent = hasEssay ? (totals.tl_total > 0 ? `${totals.tl_total} câu × ${fmtNum(totals.ptsPerTl)}đ` : "Chưa nhập số câu TL") : "Không dùng cho Khối 12";
+      if (scaleBadge) {
+        const is10 = Math.abs(totals.scalePts - 10) < 0.01;
+        scaleBadge.className = is10
+          ? "rounded-xl px-3 py-2.5 bg-emerald-50 border border-emerald-300 text-center"
+          : "rounded-xl px-3 py-2.5 bg-rose-50 border border-rose-300 text-center";
+        scaleBadge.innerHTML = `
+          <div class="text-[10px] uppercase font-bold ${is10 ? 'text-emerald-700' : 'text-rose-700'}">Tổng thang điểm chia</div>
+          <div class="text-base font-extrabold ${is10 ? 'text-emerald-900' : 'text-rose-800'} font-mono">${fmtNum(totals.scalePts)} / 10 đ</div>
+        `;
+      }
+
       thead.innerHTML = `
         <tr class="bg-slate-800 text-white">
           <th rowspan="2" class="py-2 px-1.5 border border-slate-600 w-8">STT</th>
           <th rowspan="2" class="py-2 px-2 border border-slate-600 text-left min-w-[155px]">Bài học (Đơn vị kiến thức)</th>
           <th colspan="3" class="py-1.5 px-1 border border-slate-600 bg-teal-900">${escapeHtml(cfg.colLabels.mcq)} (câu)</th>
           <th colspan="3" class="py-1.5 px-1 border border-slate-600 bg-indigo-900">${escapeHtml(cfg.colLabels.tf)} (ý)</th>
-          ${hasEssay ? `<th class="py-1.5 px-1.5 border border-slate-600 bg-amber-900" title="Để trống mặc định (0) theo mẫu, tổng TL = 3,0đ Vận dụng">${escapeHtml(cfg.colLabels.tl)} (VD)</th>` : ""}
+          ${hasEssay ? `<th colspan="3" class="py-1.5 px-1 border border-slate-600 bg-amber-900">${escapeHtml(cfg.colLabels.tl)} (câu)</th>` : ""}
           <th rowspan="2" class="py-2 px-1.5 border border-slate-600 w-14">Điểm</th>
           <th rowspan="2" class="py-2 px-1 border border-slate-600 w-7">Xóa</th>
         </tr>
@@ -5500,20 +5715,22 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           <th class="py-1 px-1 border border-slate-600 bg-indigo-800">Biết</th>
           <th class="py-1 px-1 border border-slate-600 bg-indigo-800">Hiểu</th>
           <th class="py-1 px-1 border border-slate-600 bg-indigo-800">VD</th>
-          ${hasEssay ? `<th class="py-1 px-1 border border-slate-600 bg-amber-800 text-[10px]">Trống/Số</th>` : ""}
+          ${hasEssay ? `
+            <th class="py-1 px-1 border border-slate-600 bg-amber-800">Biết</th>
+            <th class="py-1 px-1 border border-slate-600 bg-amber-800">Hiểu</th>
+            <th class="py-1 px-1 border border-slate-600 bg-amber-800">VD</th>
+          ` : ""}
         </tr>
       `;
 
-      const colCount = hasEssay ? 11 : 10;
+      const colCount = hasEssay ? 13 : 10;
 
       if (periodicState.rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${colCount}" class="py-8 text-center text-slate-400">Hãy tick chọn các bài học ở cột bên trái (hoặc bấm nút <b>"Nạp Mẫu Ma Trận Chuẩn Theo Khối"</b>) để thiết lập số câu NB, TH, VD.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${colCount}" class="py-8 text-center text-slate-400">Hãy tick chọn các bài học ở cột bên trái (hoặc bấm nút <b>"Nạp Mẫu Ma Trận Chuẩn Theo Khối"</b>) để thiết lập số câu NB, TH, VD cho cả Trắc nghiệm và Tự luận.</td></tr>`;
         tfoot.innerHTML = "";
         statsBar.innerHTML = `<span class="text-slate-600"><i class="fa-solid fa-circle-info text-teal-600 mr-1"></i>Chưa có bài học nào được chọn trong ma trận.</span>`;
         return;
       }
-
-      const totals = computePeriodicTotals();
 
       tbody.innerHTML = totals.enrichedRows.map((r, idx) => {
         const shortLesson = r.lesson.replace(/^Lớp \d+ - /, "");
@@ -5524,14 +5741,18 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
               <div class="font-bold text-slate-900">${escapeHtml(shortLesson)}</div>
               <div class="text-[10px] text-slate-500">${escapeHtml(r.topic)}</div>
             </td>
-            <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_nb}" onchange="updatePeriodicRowCell(${idx}, 'mcq_nb', this.value)" class="w-11 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-            <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_th}" onchange="updatePeriodicRowCell(${idx}, 'mcq_th', this.value)" class="w-11 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-            <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_vd}" onchange="updatePeriodicRowCell(${idx}, 'mcq_vd', this.value)" class="w-11 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-            <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="16" value="${r.tf_nb}" onchange="updatePeriodicRowCell(${idx}, 'tf_nb', this.value)" class="w-11 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-            <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="16" value="${r.tf_th}" onchange="updatePeriodicRowCell(${idx}, 'tf_th', this.value)" class="w-11 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-            <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="16" value="${r.tf_vd}" onchange="updatePeriodicRowCell(${idx}, 'tf_vd', this.value)" class="w-11 text-center border border-slate-300 rounded py-1 font-bold" /></td>
-            ${hasEssay ? `<td class="p-1 border border-slate-200 bg-amber-50/50"><input type="number" min="0" max="10" value="${r.tl_vd > 0 ? r.tl_vd : ''}" placeholder="Trống" onchange="updatePeriodicRowCell(${idx}, 'tl_vd', this.value)" class="w-12 text-center border border-amber-300 rounded py-1 font-bold placeholder:text-[10px] placeholder:font-normal" /></td>` : ""}
-            <td class="py-1.5 px-1 border border-slate-200 font-mono font-bold text-teal-800">${r.pts.toFixed(2)}đ</td>
+            <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_nb}" onchange="updatePeriodicRowCell(${idx}, 'mcq_nb', this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_th}" onchange="updatePeriodicRowCell(${idx}, 'mcq_th', this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-teal-50/40"><input type="number" min="0" max="25" value="${r.mcq_vd}" onchange="updatePeriodicRowCell(${idx}, 'mcq_vd', this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="16" value="${r.tf_nb}" onchange="updatePeriodicRowCell(${idx}, 'tf_nb', this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="16" value="${r.tf_th}" onchange="updatePeriodicRowCell(${idx}, 'tf_th', this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            <td class="p-1 border border-slate-200 bg-indigo-50/40"><input type="number" min="0" max="16" value="${r.tf_vd}" onchange="updatePeriodicRowCell(${idx}, 'tf_vd', this.value)" class="w-10 text-center border border-slate-300 rounded py-1 font-bold" /></td>
+            ${hasEssay ? `
+              <td class="p-1 border border-slate-200 bg-amber-50/50"><input type="number" min="0" max="10" value="${r.tl_nb}" onchange="updatePeriodicRowCell(${idx}, 'tl_nb', this.value)" class="w-10 text-center border border-amber-300 rounded py-1 font-bold" /></td>
+              <td class="p-1 border border-slate-200 bg-amber-50/50"><input type="number" min="0" max="10" value="${r.tl_th}" onchange="updatePeriodicRowCell(${idx}, 'tl_th', this.value)" class="w-10 text-center border border-amber-300 rounded py-1 font-bold" /></td>
+              <td class="p-1 border border-slate-200 bg-amber-50/50"><input type="number" min="0" max="10" value="${r.tl_vd}" onchange="updatePeriodicRowCell(${idx}, 'tl_vd', this.value)" class="w-10 text-center border border-amber-300 rounded py-1 font-bold" /></td>
+            ` : ""}
+            <td class="py-1.5 px-1 border border-slate-200 font-mono font-bold text-teal-800">${fmtNum(r.pts)}đ</td>
             <td class="py-1.5 px-1 border border-slate-200">
               <button type="button" onclick="removePeriodicRow(${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1" title="Bỏ bài này">&times;</button>
             </td>
@@ -5548,41 +5769,56 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           <td class="py-2 px-1 border border-slate-300 text-indigo-800">${totals.tf_nb}</td>
           <td class="py-2 px-1 border border-slate-300 text-indigo-800">${totals.tf_th}</td>
           <td class="py-2 px-1 border border-slate-300 text-indigo-800">${totals.tf_vd}</td>
-          ${hasEssay ? `<td class="py-2 px-1 border border-slate-300 text-amber-800">${totals.tl_vd > 0 ? totals.tl_vd : 'Trống'}</td>` : ""}
-          <td class="py-2 px-1 border border-slate-300 font-mono text-rose-700">${totals.grand_pts.toFixed(2)}đ</td>
+          ${hasEssay ? `
+            <td class="py-2 px-1 border border-slate-300 text-amber-800">${totals.tl_nb}</td>
+            <td class="py-2 px-1 border border-slate-300 text-amber-800">${totals.tl_th}</td>
+            <td class="py-2 px-1 border border-slate-300 text-amber-800">${totals.tl_vd}</td>
+          ` : ""}
+          <td class="py-2 px-1 border border-slate-300 font-mono text-rose-700">${fmtNum(totals.grand_pts)}đ</td>
           <td class="border border-slate-300"></td>
         </tr>
         <tr class="bg-amber-50 text-[11px]">
-          <td colspan="2" class="py-1.5 px-2 border border-slate-300 text-right">Tỉ lệ % (thang 10):</td>
-          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_mcq_nb}%</td>
-          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_mcq_th}%</td>
-          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_mcq_vd}%</td>
-          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_tf_nb}%</td>
-          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_tf_th}%</td>
-          <td class="py-1.5 px-1 border border-slate-300">${totals.pct_tf_vd}%</td>
-          ${hasEssay ? `<td class="py-1.5 px-1 border border-slate-300 font-extrabold text-amber-900">${totals.pct_tl_vd}%</td>` : ""}
-          <td class="py-1.5 px-1 border border-slate-300">${Math.round(totals.grand_pts * 10)}%</td>
+          <td colspan="2" class="py-1.5 px-2 border border-slate-300 text-right">Tỉ lệ % điểm từng cột:</td>
+          <td class="py-1.5 px-1 border border-slate-300">${fmtNum(totals.pct_mcq_nb)}%</td>
+          <td class="py-1.5 px-1 border border-slate-300">${fmtNum(totals.pct_mcq_th)}%</td>
+          <td class="py-1.5 px-1 border border-slate-300">${fmtNum(totals.pct_mcq_vd)}%</td>
+          <td class="py-1.5 px-1 border border-slate-300">${fmtNum(totals.pct_tf_nb)}%</td>
+          <td class="py-1.5 px-1 border border-slate-300">${fmtNum(totals.pct_tf_th)}%</td>
+          <td class="py-1.5 px-1 border border-slate-300">${fmtNum(totals.pct_tf_vd)}%</td>
+          ${hasEssay ? `
+            <td class="py-1.5 px-1 border border-slate-300 text-amber-900">${fmtNum(totals.pct_tl_nb)}%</td>
+            <td class="py-1.5 px-1 border border-slate-300 text-amber-900">${fmtNum(totals.pct_tl_th)}%</td>
+            <td class="py-1.5 px-1 border border-slate-300 font-extrabold text-amber-900">${fmtNum(totals.pct_tl_vd)}%</td>
+          ` : ""}
+          <td class="py-1.5 px-1 border border-slate-300">${Math.round((totals.grand_pts / (totals.scalePts || 10)) * 100)}%</td>
           <td class="border border-slate-300"></td>
         </tr>
       `;
 
-      const tfWarning = (totals.tf_total % 4 !== 0)
-        ? `<div class="text-rose-700 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Lưu ý: Tổng số lệnh hỏi Đúng - Sai hiện là <b>${totals.tf_total}</b> (nên là bội số của 4 để đủ 4 ý a, b, c, d mỗi câu lớn).</div>`
+      const warnings = [];
+      if (totals.tf_total % 4 !== 0) {
+        warnings.push(`<div class="text-rose-700 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Lưu ý: Tổng số lệnh hỏi Đúng - Sai hiện là <b>${totals.tf_total}</b> (nên là bội số của 4 để đủ 4 ý a, b, c, d mỗi câu lớn).</div>`);
+      }
+      if (hasEssay && totals.part3Pts > 0 && totals.tl_total === 0) {
+        warnings.push(`<div class="text-amber-800 font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Bạn đã chia <b>${fmtNum(totals.part3Pts)} điểm</b> cho Phần Tự luận nhưng chưa chọn số câu TL ở bài nào! Hãy nhập số câu vào cột <b>TL (Biết / Hiểu / VD)</b>.</div>`);
+      }
+      if (Math.abs(totals.scalePts - 10) > 0.01) {
+        warnings.push(`<div class="text-rose-700 font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Tổng điểm chia các phần đang là <b>${fmtNum(totals.scalePts)} điểm</b> (hãy điều chỉnh sao cho tổng bằng 10,00 điểm).</div>`);
+      }
+
+      const okMsg = warnings.length === 0 && Math.abs(totals.grand_pts - 10) < 0.01
+        ? `<div class="text-emerald-800 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Ma trận đạt chuẩn 10,00 điểm! (${hasEssay ? `TN ${fmtNum(totals.tn_pts)}đ [${totals.pct_tn_total}%] + Tự luận ${fmtNum(totals.tl_pts)}đ [${totals.pct_tl_total}%]` : `100% Trắc nghiệm = 10,00đ`})</div>`
         : "";
-      const tnOk = Math.abs(totals.tn_pts - totals.tnTargetPts) < 0.01;
-      const ptsStatus = tnOk
-        ? `<div class="text-emerald-800 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Đạt chuẩn thang điểm 10,00 điểm! (${hasEssay ? `Trắc nghiệm ${totals.tn_pts.toFixed(2)}đ [70%] + Tự luận Vận dụng ${totals.tl_pts.toFixed(2)}đ [30%]` : `100% Trắc nghiệm = 10,00đ`})</div>`
-        : `<div class="text-amber-800 font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Tổng điểm Trắc nghiệm đang là <b>${totals.tn_pts.toFixed(2)}đ</b> (mục tiêu chuẩn là <b>${totals.tnTargetPts.toFixed(2)}đ</b> = ${Math.round(totals.tnTargetPts * 4)} câu/lệnh hỏi${hasEssay ? ` + ${totals.tl_pts.toFixed(2)}đ Tự luận = 10,00đ` : ""}).</div>`;
 
       statsBar.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>• Phần I (TNKQ nhiều LC): <b>${totals.mcq_total} câu</b> (${(totals.mcq_total * 0.25).toFixed(2)}đ – ${totals.pct_mcq_total}%)</div>
-          <div>• Phần II (Đúng - Sai): <b>${totals.tf_total} lệnh</b> = <b>${totals.tf_big_questions} câu</b> (${(totals.tf_total * 0.25).toFixed(2)}đ – ${totals.pct_tf_total}%)</div>
-          ${hasEssay ? `<div>• Phần III (Tự luận - để trống): <b>${totals.tl_pts.toFixed(2)}đ</b> (${totals.pct_tl_vd}% Vận dụng)</div>` : ""}
-          <div>• Mức độ nhận thức: <b>Biết ${totals.pct_nb}% • Hiểu ${totals.pct_th}% • Vận dụng ${totals.pct_vd}%</b></div>
+          <div>• Phần I (TN nhiều LC): <b>${totals.mcq_total} câu</b> (${fmtNum(totals.mcq_total > 0 ? totals.part1Pts : 0)}đ – ${fmtNum(totals.pct_mcq_total)}%)</div>
+          <div>• Phần II (Đúng - Sai): <b>${totals.tf_total} lệnh</b> = <b>${totals.tf_big_questions} câu</b> (${fmtNum(totals.tf_total > 0 ? totals.part2Pts : 0)}đ – ${fmtNum(totals.pct_tf_total)}%)</div>
+          ${hasEssay ? `<div>• Phần III (Tự luận): <b>${totals.tl_total} câu</b> (${fmtNum(totals.tl_pts)}đ – ${fmtNum(totals.pct_tl_total)}%)</div>` : ""}
+          <div>• Tỉ lệ nhận thức: <b>Biết ${fmtNum(totals.pct_nb)}% • Hiểu ${fmtNum(totals.pct_th)}% • Vận dụng ${fmtNum(totals.pct_vd)}%</b></div>
         </div>
-        ${ptsStatus}
-        ${tfWarning}
+        ${okMsg}
+        ${warnings.join("")}
       `;
     }
 
@@ -5631,14 +5867,24 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       return bigQuestions;
     }
 
+    function buildPart3BlueprintsFromRows(rows, ptsPerTl) {
+      const units = [];
+      rows.forEach(r => {
+        for (let i = 0; i < Number(r.tl_nb || 0); i++) units.push({ lesson: r.lesson, topic: r.topic, level: "Biết", points: +ptsPerTl.toFixed(2) });
+        for (let i = 0; i < Number(r.tl_th || 0); i++) units.push({ lesson: r.lesson, topic: r.topic, level: "Hiểu", points: +ptsPerTl.toFixed(2) });
+        for (let i = 0; i < Number(r.tl_vd || 0); i++) units.push({ lesson: r.lesson, topic: r.topic, level: "Vận dụng", points: +ptsPerTl.toFixed(2) });
+      });
+      return units;
+    }
+
     async function generatePeriodicExamPackageAI() {
       if (periodicState.rows.length === 0) {
         alert("Vui lòng chọn ít nhất 1 bài học và nhập số câu NB, TH, VD trước khi sinh đề!");
         return;
       }
       const totals = computePeriodicTotals();
-      if (totals.tn_total_cmds === 0) {
-        alert("Tổng số câu trắc nghiệm trong ma trận đang bằng 0! Hãy nhập số câu NB, TH, VD cho các bài học.");
+      if (totals.tn_total_cmds === 0 && totals.tl_total === 0) {
+        alert("Tổng số câu trong ma trận đang bằng 0! Hãy nhập số câu NB, TH, VD cho các bài học.");
         return;
       }
 
@@ -5669,27 +5915,34 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         return `- Câu ${bp.qIndex} (Chủ đề: ${bp.lessons.join(" & ")}): 4 ý gồm ${subDesc}`;
       });
 
+      const p3Blueprints = totals.hasEssay ? buildPart3BlueprintsFromRows(periodicState.rows, totals.ptsPerTl) : [];
+      const p3Specs = p3Blueprints.map((u, idx) =>
+        `- Câu ${idx + 1} (${u.points} điểm) – Mức độ ${u.level} – Bài học: ${u.lesson}`
+      );
+
       const dualCodeRule = `Nếu câu hỏi có mã lập trình Python, bắt buộc kèm khối mã C++ tương đương ngay liền sau (bọc trong \`\`\`python ... \`\`\` và \`\`\`cpp ... \`\`\`).`;
 
       const strictGradeRule = (meta.grade === "10" || meta.grade === "11")
         ? `QUY TẮC TUYỆT ĐỐI CHO TIN HỌC LỚP ${meta.grade}:
-- TẤT CẢ câu hỏi Phần I và Phần II PHẢI BÁM SÁT 100% NỘI DUNG, KHÁI NIỆM, ĐỊNH NGHĨA, VÍ DỤ VÀ BÀI TẬP TRONG SÁCH GIÁO KHOA TIN HỌC ${meta.grade} (BỘ KẾT NỐI TRI THỨC VỚI CUỘC SỐNG).
-- TUYỆT ĐỐI KHÔNG THÊM BẤT KÌ KIẾN THỨC NGOÀI SÁCH GIÁO KHOA, KHÔNG RA CÂU HỎI NÂNG CAO NGOÀI CHƯƠNG TRÌNH SGK.
-- KHÔNG sinh phần Tự luận (phần Tự luận 3,0 điểm giáo viên sẽ tự bổ sung sau).`
+- TẤT CẢ câu hỏi Phần I, Phần II và Phần III (Tự luận) PHẢI BÁM SÁT 100% NỘI DUNG, KHÁI NIỆM, ĐỊNH NGHĨA, VÍ DỤ VÀ BÀI TẬP TRONG SÁCH GIÁO KHOA TIN HỌC ${meta.grade} (BỘ KẾT NỐI TRI THỨC VỚI CUỘC SỐNG).
+- TUYỆT ĐỐI KHÔNG THÊM BẤT KÌ KIẾN THỨC NGOÀI SÁCH GIÁO KHOA, KHÔNG RA CÂU HỎI NÂNG CAO NGOÀI CHƯƠNG TRÌNH SGK.`
         : `QUY TẮC TUYỆT ĐỐI CHO TIN HỌC LỚP 12:
 - Bám sát chương trình và SGK Tin học 12 (Kết nối tri thức với cuộc sống).
 - Đề có câu hỏi mức độ Biết, Hiểu và Vận dụng, TUYỆT ĐỐI KHÔNG RA CÂU HỎI MỨC ĐỘ VẬN DỤNG CAO (chỉ dừng ở mức Vận dụng vừa phải theo đúng SGK).`;
 
       const buildOriginPrompt = (originNum) => `Bạn là giáo viên Tin học giỏi của Trường THPT Số 2 Bảo Thắng. Hãy soạn **ĐỀ GỐC ${originNum}** cho kỳ **${meta.examTitle}** môn Tin học lớp ${meta.grade} (SGK Kết nối tri thức với cuộc sống).
-${originNum === 2 ? "LƯU Ý QUAN TRỌNG: Đây là ĐỀ GỐC 2 — tất cả câu hỏi và tình huống phải KHÁC BIỆT HOÀN TOÀN (không trùng lặp nội dung) so với Đề gốc 1, nhưng bám sát đúng cùng ma trận kiến thức!" : ""}
+${originNum === 2 ? "LƯU Ý QUAN TRỌNG: Đây là ĐỀ GỐC 2 — tất cả câu hỏi, số liệu và tình huống phải KHÁC BIỆT HOÀN TOÀN (không trùng lặp nội dung) so với Đề gốc 1, nhưng bám sát đúng cùng ma trận kiến thức!" : ""}
 ${strictGradeRule}
 ${dualCodeRule}
 
-1. PHẦN I (Trắc nghiệm 4 lựa chọn A, B, C, D - gồm ĐÚNG ${totals.mcq_total} câu theo phân bổ sau):
+1. PHẦN I (Trắc nghiệm 4 lựa chọn A, B, C, D - gồm ĐÚNG ${totals.mcq_total} câu, tổng ${totals.part1Pts} điểm):
 ${p1Specs.length > 0 ? p1Specs.join("\n") : "(Không có câu Phần I)"}
 
-2. PHẦN II (Trắc nghiệm Đúng/Sai - gồm ĐÚNG ${p2Blueprints.length} câu lớn, mỗi câu có đoạn dẫn tình huống và 4 ý a, b, c, d theo phân bổ sau):
+2. PHẦN II (Trắc nghiệm Đúng/Sai - gồm ĐÚNG ${p2Blueprints.length} câu lớn, tổng ${totals.part2Pts} điểm):
 ${p2Specs.length > 0 ? p2Specs.join("\n") : "(Không có câu Phần II)"}
+
+${totals.hasEssay ? `3. PHẦN III (Tự luận - gồm ĐÚNG ${p3Blueprints.length} câu, tổng ${totals.part3Pts} điểm):
+${p3Specs.length > 0 ? p3Specs.join("\n") : "(Không có câu Phần III)"}` : ""}
 
 Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
 {
@@ -5698,11 +5951,14 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
   ],
   "part2": [
     {"id": 1, "group": "CHUNG", "stem": "Đoạn dẫn tình huống câu 1", "topic": "Tên bài học SGK", "items": [{"text": "Ý a", "ans": true, "explain": "..."}, {"text": "Ý b", "ans": false, "explain": "..."}, {"text": "Ý c", "ans": true, "explain": "..."}, {"text": "Ý d", "ans": false, "explain": "..."}]}
+  ],
+  "part3": [
+    {"q": "Nội dung câu hỏi tự luận bám sát SGK", "points": ${p3Blueprints[0]?.points || 1.5}, "topic": "Tên bài học SGK", "level": "Biết|Hiểu|Vận dụng", "answer": "Đáp án / hướng dẫn chấm ngắn gọn, rõ bước"}
   ]
 }`;
 
       try {
-        appendLog("📝 Bước 1/2: Đang sinh Đề Gốc 1 theo đúng ma trận NB – TH – VD từng bài...");
+        appendLog("📝 Bước 1/2: Đang sinh Đề Gốc 1 (Phần I + Phần II" + (p3Blueprints.length > 0 ? " + Phần III Tự luận" : "") + ")...");
         const res1 = await callGeminiWithAutoFallback(buildOriginPrompt(1), appendLog, true);
         const ex1Data = res1.parsed;
         if (!ex1Data || !Array.isArray(ex1Data.part1)) throw new Error("Dữ liệu Đề gốc 1 từ AI không hợp lệ.");
@@ -5715,6 +5971,21 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         (ex1Data.part2 || []).forEach((q, idx) => { q.id = idx + 1; q.group = "CHUNG"; });
         (ex2Data.part2 || []).forEach((q, idx) => { q.id = idx + 1; q.group = "CHUNG"; });
 
+        const normP3 = (arr) => {
+          if (!totals.hasEssay || p3Blueprints.length === 0) return [];
+          const list = Array.isArray(arr) ? arr : [];
+          return p3Blueprints.map((bp, idx) => {
+            const it = list[idx] || {};
+            return {
+              q: it.q || `Câu hỏi tự luận (${bp.level}) thuộc ${bp.lesson}`,
+              points: bp.points,
+              topic: it.topic || bp.lesson,
+              level: it.level || bp.level,
+              answer: it.answer || "Chấm theo mức độ hoàn thành đúng kiến thức SGK."
+            };
+          });
+        };
+
         const exam1 = {
           id: "per_goc1_" + Date.now(),
           code: "GOC1",
@@ -5723,7 +5994,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
           createdAt: new Date().toLocaleString("vi-VN"),
           part1: ex1Data.part1 || [],
           part2: ex1Data.part2 || [],
-          essayText: ""
+          part3: normP3(ex1Data.part3)
         };
 
         const exam2 = {
@@ -5734,7 +6005,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
           createdAt: new Date().toLocaleString("vi-VN"),
           part1: ex2Data.part1 || [],
           part2: ex2Data.part2 || [],
-          essayText: ""
+          part3: normP3(ex2Data.part3)
         };
 
         periodicState.generatedPackage = {
@@ -5747,7 +6018,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         };
         periodicState.editingKey = null;
 
-        appendLog(`🎉 HOÀN TẤT! Đã sinh trọn bộ Ma trận, Bảng đặc tả, Biên bản và 2 Đề gốc (Model: ${res1.model}).`);
+        appendLog(`🎉 HOÀN TẤT! Đã sinh trọn bộ Ma trận, Bảng đặc tả, Biên bản và 2 Đề gốc (${exam1.part1.length} câu P.I, ${exam1.part2.length} câu P.II${exam1.part3.length ? `, ${exam1.part3.length} câu P.III Tự luận` : ""}; Model: ${res1.model}).`);
         renderPeriodicPackagePreview();
       } catch (err) {
         appendLog(`<span class="text-rose-400 font-bold">❌ LỖI: ${err.message}</span>`);
@@ -5764,8 +6035,8 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         return;
       }
       const totals = computePeriodicTotals();
-      if (totals.tn_total_cmds === 0) {
-        alert("Tổng số câu trắc nghiệm trong ma trận đang bằng 0!");
+      if (totals.tn_total_cmds === 0 && totals.tl_total === 0) {
+        alert("Tổng số câu trong ma trận đang bằng 0!");
         return;
       }
 
@@ -5776,7 +6047,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       const poolP2 = [];
       BUILTIN_SAMPLE_EXAMS.forEach(ex => {
         (ex.part1 || []).forEach(q => {
-          if (meta.grade === "12" && /vận dụng cao/i.test(q.level || "")) return; // Lớp 12 không lấy câu VDC
+          if (meta.grade === "12" && /vận dụng cao/i.test(q.level || "")) return;
           poolP1.push(JSON.parse(JSON.stringify(q)));
         });
         (ex.part2 || []).forEach(q => poolP2.push(JSON.parse(JSON.stringify(q))));
@@ -5793,6 +6064,8 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         });
         (ex.part2 || []).forEach(q => poolP2.push(JSON.parse(JSON.stringify(q))));
       });
+
+      const poolP3 = BUILTIN_ESSAY_POOL.map(x => JSON.parse(JSON.stringify(x)));
 
       const pickDistinctForLesson = (lesson, level, count, usedSet) => {
         const gradeKey = `lớp ${meta.grade}`;
@@ -5825,7 +6098,31 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         return picked;
       };
 
-      const buildOfflineOrigin = (originNum, usedP1Set, usedP2Set) => {
+      const pickEssayForBlueprint = (bp, usedP3Set) => {
+        let cands = poolP3.filter(q => !usedP3Set.has(q.q) && doesTopicMatchLesson(q.topic, q.grade, bp.lesson));
+        if (cands.length === 0) cands = poolP3.filter(q => !usedP3Set.has(q.q) && String(q.grade) === String(meta.grade));
+        if (cands.length === 0) cands = poolP3.filter(q => String(q.grade) === String(meta.grade));
+        if (cands.length > 0) {
+          const chosen = shuffleArrayCopy(cands)[0];
+          usedP3Set.add(chosen.q);
+          return {
+            q: chosen.q,
+            points: bp.points,
+            topic: bp.lesson,
+            level: bp.level,
+            answer: chosen.answer
+          };
+        }
+        return {
+          q: `Vận dụng kiến thức SGK thuộc "${bp.lesson.replace(/^Lớp \d+ - /, "")}", hãy trình bày và giải quyết tình huống thực tiễn tương ứng.`,
+          points: bp.points,
+          topic: bp.lesson,
+          level: bp.level,
+          answer: "Chấm theo mức độ trình bày chính xác, đầy đủ các bước theo kiến thức SGK."
+        };
+      };
+
+      const buildOfflineOrigin = (originNum, usedP1Set, usedP2Set, usedP3Set) => {
         const p1 = [];
         periodicState.rows.forEach(r => {
           if (r.mcq_nb > 0) p1.push(...pickDistinctForLesson(r.lesson, "Biết", r.mcq_nb, usedP1Set));
@@ -5849,6 +6146,9 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
           };
         });
 
+        const bp3 = totals.hasEssay ? buildPart3BlueprintsFromRows(periodicState.rows, totals.ptsPerTl) : [];
+        const p3 = bp3.map(bp => pickEssayForBlueprint(bp, usedP3Set));
+
         return {
           id: `per_goc${originNum}_` + Date.now() + originNum,
           code: `GOC${originNum}`,
@@ -5857,14 +6157,15 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
           createdAt: new Date().toLocaleString("vi-VN"),
           part1: p1,
           part2: p2,
-          essayText: ""
+          part3: p3
         };
       };
 
       const usedP1 = new Set();
       const usedP2 = new Set();
-      const exam1 = buildOfflineOrigin(1, usedP1, usedP2);
-      const exam2 = buildOfflineOrigin(2, usedP1, usedP2);
+      const usedP3 = new Set();
+      const exam1 = buildOfflineOrigin(1, usedP1, usedP2, usedP3);
+      const exam2 = buildOfflineOrigin(2, usedP1, usedP2, usedP3);
 
       periodicState.generatedPackage = {
         meta,
@@ -5878,7 +6179,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
 
       const logBox = document.getElementById("periodicAiLogConsole");
       logBox.classList.remove("hidden");
-      logBox.innerHTML = `<div class="text-emerald-300 font-bold">✅ Đã sinh tức thì trọn bộ Ma trận, Bảng đặc tả, Biên bản và 2 Đề gốc (${exam1.part1.length} câu Phần I + ${exam1.part2.length} câu Phần II${templateCfg.hasEssay ? " + Phần III Tự luận để trống" : ""})!</div>`;
+      logBox.innerHTML = `<div class="text-emerald-300 font-bold">✅ Đã sinh tức thì trọn bộ Ma trận, Bảng đặc tả, Biên bản và 2 Đề gốc (${exam1.part1.length} câu Phần I + ${exam1.part2.length} câu Phần II${exam1.part3.length > 0 ? ` + ${exam1.part3.length} câu Phần III Tự luận` : ""})!</div>`;
 
       renderPeriodicPackagePreview();
     }
@@ -5901,9 +6202,9 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       const pkg = periodicState.generatedPackage;
       if (!pkg) return;
       const { meta, totals } = pkg;
-      const fmtScore = (pts) => String(pts).replace(".", ",");
-      const p1Pts = fmtScore(+(totals.mcq_total * 0.25).toFixed(2));
-      const p2Pts = fmtScore(+(totals.tf_total * 0.25).toFixed(2));
+      const fmtScore = (pts) => String(+(pts || 0).toFixed(2)).replace(".", ",");
+      const p1Pts = fmtScore(totals.mcq_total > 0 ? totals.part1Pts : 0);
+      const p2Pts = fmtScore(totals.tf_total > 0 ? totals.part2Pts : 0);
       const p3Pts = fmtScore(totals.tl_pts);
 
       const authorLine = meta.authorName ? escapeHtml(meta.authorName) : ".......................................................................";
@@ -5914,11 +6215,11 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         : "Bảo Thắng, ngày ..... tháng ..... năm 2026";
 
       const structureLine = totals.hasEssay
-        ? `- Cấu trúc đảm bảo ${totals.pct_tl_total}% tự luận (${p3Pts} điểm – mức độ Vận dụng); ${totals.pct_tn_total}% trắc nghiệm (${fmtScore(totals.tn_pts)} điểm).`
-        : `- Cấu trúc đảm bảo 100% trắc nghiệm (${totals.pct_mcq_total}% TNKQ nhiều lựa chọn; ${totals.pct_tf_total}% TNKQ đúng/sai).`;
+        ? `- Cấu trúc đảm bảo ${fmtScore(totals.pct_tl_total)}% tự luận (${p3Pts} điểm); ${fmtScore(totals.pct_tn_total)}% trắc nghiệm (${fmtScore(totals.tn_pts)} điểm: ${fmtScore(totals.pct_mcq_total)}% nhiều lựa chọn, ${fmtScore(totals.pct_tf_total)}% đúng/sai).`
+        : `- Cấu trúc đảm bảo 100% trắc nghiệm (${fmtScore(totals.pct_mcq_total)}% TNKQ nhiều lựa chọn; ${fmtScore(totals.pct_tf_total)}% TNKQ đúng/sai).`;
 
       const detailCountLine = totals.hasEssay
-        ? `- Số lượng đề: 02 đề gốc (Đề gốc 1 và Đề gốc 2); số câu: Trắc nghiệm nhiều lựa chọn ${totals.mcq_total} câu (${p1Pts} điểm); Trắc nghiệm đúng sai ${totals.tf_big_questions} câu lớn tương ứng ${totals.tf_total} lệnh hỏi (${p2Pts} điểm); Tự luận (${p3Pts} điểm – Vận dụng). Mỗi đề đảo thành 04 mã (Tổng số 08 mã đề), đảo theo đúng quy trình và mã đề thi rõ ràng.`
+        ? `- Số lượng đề: 02 đề gốc (Đề gốc 1 và Đề gốc 2); số câu: Trắc nghiệm nhiều lựa chọn ${totals.mcq_total} câu (${p1Pts} điểm); Trắc nghiệm đúng sai ${totals.tf_big_questions} câu lớn tương ứng ${totals.tf_total} lệnh hỏi (${p2Pts} điểm); Tự luận ${totals.tl_total} câu (${p3Pts} điểm). Mỗi đề đảo thành 04 mã (Tổng số 08 mã đề), đảo theo đúng quy trình và mã đề thi rõ ràng.`
         : `- Số lượng đề: 02 đề gốc (Đề gốc 1 và Đề gốc 2); số câu: Trắc nghiệm nhiều lựa chọn ${totals.mcq_total} câu (${p1Pts} điểm); Trắc nghiệm đúng sai ${totals.tf_big_questions} câu lớn tương ứng ${totals.tf_total} lệnh hỏi (${p2Pts} điểm). Mỗi đề đảo thành 04 mã (Tổng số 08 mã đề), đảo theo đúng quy trình và mã đề thi rõ ràng.`;
 
       document.getElementById("perPrevPane-minutes").innerHTML = `
@@ -5961,7 +6262,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
             <div class="pl-5">${detailCountLine}</div>
 
             <div class="font-bold pt-1">2. Đáp án và hướng dẫn chấm.</div>
-            <div class="pl-5">- Trắc nghiệm: Đảm bảo đáp án đúng cụ thể. Thống nhất giữa đề và đáp án, chính xác từng đáp án.</div>
+            <div class="pl-5">- Trắc nghiệm${totals.hasEssay ? " và Tự luận" : ""}: Đảm bảo đáp án đúng cụ thể. Thống nhất giữa đề và đáp án, chính xác từng đáp án và biểu điểm.</div>
 
             <div class="font-bold pt-1">3. Tồn tại.</div>
             <div class="pl-5">- Không</div>
@@ -5986,7 +6287,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
     }
 
     // =========================================================================
-    // INLINE QUESTION EDITOR FOR 2 ORIGIN EXAMS IN PREVIEW
+    // INLINE QUESTION EDITOR FOR 2 ORIGIN EXAMS IN PREVIEW (PART I, II, III)
     // =========================================================================
     function startEditPeriodicQuestion(key) {
       periodicState.editingKey = key;
@@ -6092,12 +6393,42 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       renderPeriodicOriginsPaneOnly();
     }
 
-    function savePeriodicEssayEdit(originIndex) {
+    function savePeriodicP3Edit(originIndex, qIdx) {
       const pkg = periodicState.generatedPackage;
       if (!pkg) return;
       const examObj = originIndex === 1 ? pkg.exam1 : pkg.exam2;
-      examObj.essayText = document.getElementById(`edit_p3_essay_${originIndex}`).value;
+      if (!Array.isArray(examObj.part3) || !examObj.part3[qIdx]) return;
+
+      examObj.part3[qIdx].q = document.getElementById(`edit_p3_q_${originIndex}_${qIdx}`).value.trim();
+      examObj.part3[qIdx].points = Math.max(0.25, parseFloat(document.getElementById(`edit_p3_pts_${originIndex}_${qIdx}`).value) || 1);
+      examObj.part3[qIdx].level = document.getElementById(`edit_p3_lvl_${originIndex}_${qIdx}`).value || "Vận dụng";
+      examObj.part3[qIdx].answer = document.getElementById(`edit_p3_ans_${originIndex}_${qIdx}`).value.trim();
+
       periodicState.editingKey = null;
+      renderPeriodicOriginsPaneOnly();
+    }
+
+    function deletePeriodicP3Question(originIndex, qIdx) {
+      if (!confirm(`Xóa Câu ${qIdx + 1} (Phần III Tự luận) của Đề gốc ${originIndex}?`)) return;
+      const pkg = periodicState.generatedPackage;
+      const examObj = originIndex === 1 ? pkg.exam1 : pkg.exam2;
+      if (Array.isArray(examObj.part3)) examObj.part3.splice(qIdx, 1);
+      periodicState.editingKey = null;
+      renderPeriodicOriginsPaneOnly();
+    }
+
+    function addPeriodicP3Question(originIndex) {
+      const pkg = periodicState.generatedPackage;
+      const examObj = originIndex === 1 ? pkg.exam1 : pkg.exam2;
+      if (!Array.isArray(examObj.part3)) examObj.part3 = [];
+      examObj.part3.push({
+        q: "Nhập nội dung câu hỏi Tự luận mới tại đây...",
+        points: 1.0,
+        topic: `Lớp ${pkg.meta.grade}`,
+        level: "Vận dụng",
+        answer: "Nhập gợi ý chấm / đáp án tại đây..."
+      });
+      periodicState.editingKey = `${originIndex}_p3_${examObj.part3.length - 1}`;
       renderPeriodicOriginsPaneOnly();
     }
 
@@ -6107,10 +6438,11 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       const hasEssay = pkg.totals.hasEssay;
       const letters = ["A", "B", "C", "D"];
       const subLetters = ["a", "b", "c", "d"];
+      const fmtScore = (v) => String(+(v || 0).toFixed(2)).replace(".", ",");
 
       const renderSingleOriginPreview = (examObj, originIndex) => {
-        const essayKey = `${originIndex}_p3`;
-        const isEditingEssay = periodicState.editingKey === essayKey;
+        const p3List = Array.isArray(examObj.part3) ? examObj.part3 : [];
+        const p3SumPts = p3List.reduce((acc, it) => acc + Number(it.points || 0), 0);
 
         return `
           <div class="border-2 border-slate-300 rounded-2xl p-5 bg-white space-y-4">
@@ -6132,7 +6464,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
             <div class="space-y-3 text-sm">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <div class="font-extrabold text-slate-900">PHẦN I. CÂU HỎI TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN</div>
+                  <div class="font-extrabold text-slate-900">PHẦN I. CÂU HỎI TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN (${fmtScore(pkg.totals.part1Pts)} điểm)</div>
                   <div class="italic text-xs text-slate-600">Học sinh trả lời từ câu 1 đến câu ${examObj.part1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án đúng.</div>
                 </div>
                 <button type="button" onclick="addPeriodicP1Question(${originIndex})" class="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 text-xs font-bold px-2.5 py-1 rounded-lg">
@@ -6201,7 +6533,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
               ${examObj.part2.length > 0 ? `
                 <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
                   <div>
-                    <div class="font-extrabold text-slate-900">PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG/SAI</div>
+                    <div class="font-extrabold text-slate-900">PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG/SAI (${fmtScore(pkg.totals.part2Pts)} điểm)</div>
                     <div class="italic text-xs text-slate-600">Học sinh trả lời từ câu 1 đến câu ${examObj.part2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</div>
                   </div>
                   <button type="button" onclick="addPeriodicP2Question(${originIndex})" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs font-bold px-2.5 py-1 rounded-lg">
@@ -6264,28 +6596,76 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
               ` : ""}
 
               ${hasEssay ? `
-                <div class="pt-3 border-t border-slate-200 space-y-2">
+                <div class="pt-3 border-t border-slate-200 space-y-2.5">
                   <div class="flex items-center justify-between gap-2">
-                    <div class="font-extrabold text-slate-900">PHẦN III. TỰ LUẬN (${String(pkg.totals.tl_pts).replace('.', ',')} điểm – Mức độ Vận dụng)</div>
-                    <button type="button" onclick="startEditPeriodicQuestion('${essayKey}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-2.5 py-1 rounded-lg">
-                      <i class="fa-solid fa-pen mr-1"></i>Nhập / Sửa Tự luận
+                    <div>
+                      <div class="font-extrabold text-slate-900">PHẦN III. TỰ LUẬN (${fmtScore(p3SumPts > 0 ? p3SumPts : pkg.totals.part3Pts)} điểm)</div>
+                      <div class="italic text-xs text-slate-600">Học sinh trình bày chi tiết lời giải cho các câu hỏi tự luận dưới đây.</div>
+                    </div>
+                    <button type="button" onclick="addPeriodicP3Question(${originIndex})" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-2.5 py-1 rounded-lg">
+                      <i class="fa-solid fa-plus mr-1"></i>Thêm câu Tự luận
                     </button>
                   </div>
-                  ${isEditingEssay ? `
-                    <div class="p-3 bg-amber-50 border-2 border-amber-400 rounded-xl space-y-2 text-xs">
-                      <textarea id="edit_p3_essay_${originIndex}" rows="4" placeholder="Để trống nếu muốn giáo viên tự điền sau, hoặc nhập câu hỏi Tự luận (3,0 điểm) tại đây..." class="w-full border border-slate-300 rounded-lg p-2 bg-white">${escapeHtml(examObj.essayText || "")}</textarea>
-                      <div class="flex justify-end gap-2">
-                        <button type="button" onclick="cancelEditPeriodicQuestion()" class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-semibold">Hủy</button>
-                        <button type="button" onclick="savePeriodicEssayEdit(${originIndex})" class="px-3.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Lưu phần Tự luận</button>
+
+                  ${p3List.length === 0 ? `
+                    <div class="p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-500 italic">
+                      Chưa có câu hỏi Tự luận nào. Hãy nhập số câu vào cột TL trên Ma trận rồi sinh lại, hoặc bấm "+ Thêm câu Tự luận".
+                    </div>
+                  ` : p3List.map((eq, idx) => {
+                    const editKey = `${originIndex}_p3_${idx}`;
+                    if (periodicState.editingKey === editKey) {
+                      return `
+                        <div class="p-4 rounded-xl border-2 border-amber-500 bg-amber-50/50 space-y-2.5 text-xs">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-extrabold text-amber-950">Đang sửa Câu ${idx + 1} (Phần III Tự luận – Đề gốc ${originIndex})</span>
+                            <div class="flex items-center gap-2">
+                              <label class="font-bold">Điểm:</label>
+                              <input type="number" step="0.25" min="0.25" max="10" id="edit_p3_pts_${originIndex}_${idx}" value="${eq.points}" class="w-16 text-center border border-amber-400 rounded px-1.5 py-1 bg-white font-bold" />
+                              <select id="edit_p3_lvl_${originIndex}_${idx}" class="border border-slate-300 rounded px-2 py-1 bg-white font-semibold">
+                                <option value="Biết" ${eq.level === 'Biết' ? 'selected' : ''}>Biết</option>
+                                <option value="Hiểu" ${eq.level === 'Hiểu' ? 'selected' : ''}>Hiểu</option>
+                                <option value="Vận dụng" ${eq.level === 'Vận dụng' ? 'selected' : ''}>Vận dụng</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div>
+                            <label class="block font-bold text-slate-700 mb-1">Nội dung câu hỏi Tự luận:</label>
+                            <textarea id="edit_p3_q_${originIndex}_${idx}" rows="3" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-medium">${escapeHtml(eq.q)}</textarea>
+                          </div>
+                          <div>
+                            <label class="block font-bold text-slate-700 mb-1">Gợi ý đáp án / Hướng dẫn chấm:</label>
+                            <textarea id="edit_p3_ans_${originIndex}_${idx}" rows="3" class="w-full border border-slate-300 rounded-lg p-2 bg-white">${escapeHtml(eq.answer || '')}</textarea>
+                          </div>
+                          <div class="flex justify-end gap-2 pt-1">
+                            <button type="button" onclick="cancelEditPeriodicQuestion()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">Hủy</button>
+                            <button type="button" onclick="savePeriodicP3Edit(${originIndex}, ${idx})" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
+                              <i class="fa-solid fa-check mr-1"></i>Lưu thay đổi
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    }
+                    return `
+                      <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/30 space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="flex-1">
+                            <b>Câu ${idx + 1} (${fmtScore(eq.points)} điểm).</b>
+                            <span class="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-bold ml-1">${escapeHtml(eq.level || 'Vận dụng')}</span>
+                            <div class="mt-1">${formatQuestionText(eq.q)}</div>
+                          </div>
+                          <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="startEditPeriodicQuestion('${editKey}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-md">
+                              <i class="fa-solid fa-pen mr-1"></i>Sửa
+                            </button>
+                            <button type="button" onclick="deletePeriodicP3Question(${originIndex}, ${idx})" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold px-2 py-0.5 rounded-md">
+                              <i class="fa-solid fa-trash"></i>
+                            </button>
+                          </div>
+                        </div>
+                        ${eq.answer ? `<div class="text-xs bg-white p-2.5 rounded-lg border border-amber-200 text-slate-700"><b class="text-teal-800">Gợi ý chấm:</b> ${formatQuestionText(eq.answer)}</div>` : ""}
                       </div>
-                    </div>
-                  ` : `
-                    <div class="p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-600">
-                      ${examObj.essayText && examObj.essayText.trim()
-                        ? formatQuestionText(examObj.essayText)
-                        : `<span class="italic text-slate-400">(Để trống nội dung Tự luận 3,0 điểm theo mẫu — bấm "Nhập / Sửa Tự luận" nếu muốn điền trực tiếp)</span>`}
-                    </div>
-                  `}
+                    `;
+                  }).join("")}
                 </div>
               ` : ""}
 
@@ -6311,10 +6691,9 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       const { meta, totals, templateCfg } = pkg;
       const hasEssay = totals.hasEssay;
       const fmtCell = (v) => v > 0 ? String(v) : "";
-      const fmtScore = (pts) => String(pts).replace(".", ",");
-      const fmtPct = (v) => v > 0 ? String(v).replace(".", ",") : "";
+      const fmtScore = (pts) => String(+(pts || 0).toFixed(2)).replace(".", ",");
+      const fmtPct = (v) => v > 0 ? String(+(v || 0).toFixed(1)).replace(".", ",") : "";
 
-      // Compute topic rowSpans
       const topicRowSpans = [];
       let i = 0;
       while (i < totals.enrichedRows.length) {
@@ -6327,7 +6706,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         i += span;
       }
 
-      // 1. RENDER MATRIX PREVIEW (16 cols for Grade 10/11 with TL; 13 cols for Grade 12)
+      // 1. RENDER MATRIX PREVIEW (Exact 16-col for L10/11; 13-col for L12)
       let sttCounter = 0;
       const matrixBodyHtml = totals.enrichedRows.map((r, idx) => {
         const span = topicRowSpans[idx];
@@ -6407,8 +6786,8 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
               <td class="border border-slate-400 p-1.5">${fmtCell(totals.tf_th)}</td>
               <td class="border border-slate-400 p-1.5">${fmtCell(totals.tf_vd)}</td>
               ${hasEssay ? `
-                <td class="border border-slate-400 p-1.5 bg-amber-50/40"></td>
-                <td class="border border-slate-400 p-1.5 bg-amber-50/40"></td>
+                <td class="border border-slate-400 p-1.5 bg-amber-50/40">${fmtCell(totals.tl_nb)}</td>
+                <td class="border border-slate-400 p-1.5 bg-amber-50/40">${fmtCell(totals.tl_th)}</td>
                 <td class="border border-slate-400 p-1.5 bg-amber-50/40">${fmtCell(totals.tl_vd)}</td>
               ` : ""}
               <td class="border border-slate-400 p-1.5">${fmtCell(totals.tot_nb)}</td>
@@ -6425,8 +6804,8 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
               <td class="border border-slate-400 p-1.5">${fmtPct(totals.pct_tf_th)}</td>
               <td class="border border-slate-400 p-1.5">${fmtPct(totals.pct_tf_vd)}</td>
               ${hasEssay ? `
-                <td class="border border-slate-400 p-1.5 bg-amber-50/40"></td>
-                <td class="border border-slate-400 p-1.5 bg-amber-50/40"></td>
+                <td class="border border-slate-400 p-1.5 bg-amber-50/40 text-amber-900">${fmtPct(totals.pct_tl_nb)}</td>
+                <td class="border border-slate-400 p-1.5 bg-amber-50/40 text-amber-900">${fmtPct(totals.pct_tl_th)}</td>
                 <td class="border border-slate-400 p-1.5 bg-amber-50/40 text-amber-900">${fmtPct(totals.pct_tl_vd)}</td>
               ` : ""}
               <td class="border border-slate-400 p-1.5">${fmtPct(totals.pct_nb)}</td>
@@ -6439,7 +6818,9 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
               <td colspan="3" class="border border-slate-400 p-1.5">${fmtPct(totals.pct_mcq_total)}</td>
               <td colspan="3" class="border border-slate-400 p-1.5">${fmtPct(totals.pct_tf_total)}</td>
               ${hasEssay ? `<td colspan="3" class="border border-slate-400 p-1.5 bg-amber-50 text-amber-900">${fmtPct(totals.pct_tl_total)}</td>` : ""}
-              <td colspan="3" class="border border-slate-400 p-1.5"></td>
+              <td class="border border-slate-400 p-1.5">${fmtPct(totals.pct_nb)}</td>
+              <td class="border border-slate-400 p-1.5">${fmtPct(totals.pct_th)}</td>
+              <td class="border border-slate-400 p-1.5">${fmtPct(totals.pct_vd)}</td>
               <td class="border border-slate-400 p-1.5">100</td>
             </tr>
           </tbody>
@@ -6515,8 +6896,8 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
               <td class="border border-slate-400 p-1.5">${fmtCell(totals.tf_th)}</td>
               <td class="border border-slate-400 p-1.5">${fmtCell(totals.tf_vd)}</td>
               ${hasEssay ? `
-                <td class="border border-slate-400 p-1.5 bg-amber-50/40"></td>
-                <td class="border border-slate-400 p-1.5 bg-amber-50/40"></td>
+                <td class="border border-slate-400 p-1.5 bg-amber-50/40">${fmtCell(totals.tl_nb)}</td>
+                <td class="border border-slate-400 p-1.5 bg-amber-50/40">${fmtCell(totals.tl_th)}</td>
                 <td class="border border-slate-400 p-1.5 bg-amber-50/40">${fmtCell(totals.tl_vd)}</td>
               ` : ""}
             </tr>
@@ -6529,8 +6910,8 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
               <td class="border border-slate-400 p-1.5">${fmtPct(totals.pct_tf_th)}</td>
               <td class="border border-slate-400 p-1.5">${fmtPct(totals.pct_tf_vd)}</td>
               ${hasEssay ? `
-                <td class="border border-slate-400 p-1.5 bg-amber-50/40"></td>
-                <td class="border border-slate-400 p-1.5 bg-amber-50/40"></td>
+                <td class="border border-slate-400 p-1.5 bg-amber-50/40 text-amber-900">${fmtPct(totals.pct_tl_nb)}</td>
+                <td class="border border-slate-400 p-1.5 bg-amber-50/40 text-amber-900">${fmtPct(totals.pct_tl_th)}</td>
                 <td class="border border-slate-400 p-1.5 bg-amber-50/40 text-amber-900">${fmtPct(totals.pct_tl_vd)}</td>
               ` : ""}
             </tr>
@@ -6561,10 +6942,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
     }
 
     // =========================================================================
-    // 15. EXPORT WORD (.DOCX) FOR PERIODIC EXAM PACKAGE:
-    //     1) MA TRẬN & BẢNG ĐẶC TẢ (Landscape A4, 16 cols for L10/11, 13 cols for L12)
-    //     2) BIÊN BẢN PHẢN BIỆN ĐỀ (Portrait A4, editable author/reviewer names)
-    //     3) ĐỀ GỐC 1 & ĐỀ GỐC 2 (Portrait A4, underlined <u>A.</u> & <u>a)</u>, + Phần III TL trống for L10/11)
+    // 15. EXPORT WORD (.DOCX) FOR PERIODIC EXAM PACKAGE
     // =========================================================================
     async function downloadPeriodicMatrixSpecDocx() {
       const pkg = periodicState.generatedPackage;
@@ -6575,8 +6953,8 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       const hasEssay = totals.hasEssay;
       const lbl = templateCfg?.colLabels || { mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "TL" };
       const fmtCell = (v) => v > 0 ? String(v) : "";
-      const fmtScore = (pts) => String(pts).replace(".", ",");
-      const fmtPct = (v) => v > 0 ? String(v).replace(".", ",") : "";
+      const fmtScore = (pts) => String(+(pts || 0).toFixed(2)).replace(".", ",");
+      const fmtPct = (v) => v > 0 ? String(+(v || 0).toFixed(1)).replace(".", ",") : "";
 
       const makeCell = (text, opts = {}) => new TableCell({
         rowSpan: opts.rowSpan || 1,
@@ -6685,7 +7063,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         makeCell(fmtCell(totals.tf_th), { bold: true }),
         makeCell(fmtCell(totals.tf_vd), { bold: true })
       ];
-      if (hasEssay) sumCells.push(makeCell("", { bold: true }), makeCell("", { bold: true }), makeCell(fmtCell(totals.tl_vd), { bold: true }));
+      if (hasEssay) sumCells.push(makeCell(fmtCell(totals.tl_nb), { bold: true }), makeCell(fmtCell(totals.tl_th), { bold: true }), makeCell(fmtCell(totals.tl_vd), { bold: true }));
       sumCells.push(
         makeCell(fmtCell(totals.tot_nb), { bold: true }),
         makeCell(fmtCell(totals.tot_th), { bold: true }),
@@ -6702,7 +7080,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         makeCell(fmtPct(totals.pct_tf_th), { bold: true }),
         makeCell(fmtPct(totals.pct_tf_vd), { bold: true })
       ];
-      if (hasEssay) pctRow1Cells.push(makeCell("", { bold: true }), makeCell("", { bold: true }), makeCell(fmtPct(totals.pct_tl_vd), { bold: true }));
+      if (hasEssay) pctRow1Cells.push(makeCell(fmtPct(totals.pct_tl_nb), { bold: true }), makeCell(fmtPct(totals.pct_tl_th), { bold: true }), makeCell(fmtPct(totals.pct_tl_vd), { bold: true }));
       pctRow1Cells.push(
         makeCell(fmtPct(totals.pct_nb), { bold: true }),
         makeCell(fmtPct(totals.pct_th), { bold: true }),
@@ -6716,7 +7094,12 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         makeCell(fmtPct(totals.pct_tf_total), { colSpan: 3, bold: true })
       ];
       if (hasEssay) pctRow2Cells.push(makeCell(fmtPct(totals.pct_tl_total), { colSpan: 3, bold: true }));
-      pctRow2Cells.push(makeCell("", { colSpan: 3 }), makeCell("100", { bold: true }));
+      pctRow2Cells.push(
+        makeCell(fmtPct(totals.pct_nb), { bold: true }),
+        makeCell(fmtPct(totals.pct_th), { bold: true }),
+        makeCell(fmtPct(totals.pct_vd), { bold: true }),
+        makeCell("100", { bold: true })
+      );
 
       matrixRows.push(
         new TableRow({ children: sumCells }),
@@ -6790,7 +7173,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         makeCell(fmtCell(totals.tf_th), { bold: true }),
         makeCell(fmtCell(totals.tf_vd), { bold: true })
       ];
-      if (hasEssay) specSumCells.push(makeCell("", { bold: true }), makeCell("", { bold: true }), makeCell(fmtCell(totals.tl_vd), { bold: true }));
+      if (hasEssay) specSumCells.push(makeCell(fmtCell(totals.tl_nb), { bold: true }), makeCell(fmtCell(totals.tl_th), { bold: true }), makeCell(fmtCell(totals.tl_vd), { bold: true }));
 
       const specPct1Cells = [
         makeCell("Tỷ lệ %", { colSpan: 4, bold: true }),
@@ -6801,7 +7184,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         makeCell(fmtPct(totals.pct_tf_th), { bold: true }),
         makeCell(fmtPct(totals.pct_tf_vd), { bold: true })
       ];
-      if (hasEssay) specPct1Cells.push(makeCell("", { bold: true }), makeCell("", { bold: true }), makeCell(fmtPct(totals.pct_tl_vd), { bold: true }));
+      if (hasEssay) specPct1Cells.push(makeCell(fmtPct(totals.pct_tl_nb), { bold: true }), makeCell(fmtPct(totals.pct_tl_th), { bold: true }), makeCell(fmtPct(totals.pct_tl_vd), { bold: true }));
 
       const specPct2Cells = [
         makeCell("Tỷ lệ %", { colSpan: 4, bold: true }),
@@ -6845,11 +7228,11 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       if (!pkg) { alert("Chưa có dữ liệu biên bản để xuất!"); return; }
 
       const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, UnderlineType } = window.docx;
-      const meta = getPeriodicMeta(); // always use latest edited names/team
+      const meta = getPeriodicMeta();
       const { totals } = pkg;
-      const fmtScore = (pts) => String(pts).replace(".", ",");
-      const p1Pts = fmtScore(+(totals.mcq_total * 0.25).toFixed(2));
-      const p2Pts = fmtScore(+(totals.tf_total * 0.25).toFixed(2));
+      const fmtScore = (pts) => String(+(pts || 0).toFixed(2)).replace(".", ",");
+      const p1Pts = fmtScore(totals.mcq_total > 0 ? totals.part1Pts : 0);
+      const p2Pts = fmtScore(totals.tf_total > 0 ? totals.part2Pts : 0);
       const p3Pts = fmtScore(totals.tl_pts);
 
       const authorText = meta.authorName || ".......................................................................";
@@ -6860,11 +7243,11 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         : "Bảo Thắng, ngày ..... tháng ..... năm 2026";
 
       const structureText = totals.hasEssay
-        ? `- Cấu trúc đảm bảo ${totals.pct_tl_total}% tự luận (${p3Pts} điểm – mức độ Vận dụng); ${totals.pct_tn_total}% trắc nghiệm (${fmtScore(totals.tn_pts)} điểm).`
-        : `- Cấu trúc đảm bảo 100% trắc nghiệm (${totals.pct_mcq_total}% TNKQ nhiều lựa chọn; ${totals.pct_tf_total}% TNKQ đúng/sai).`;
+        ? `- Cấu trúc đảm bảo ${fmtScore(totals.pct_tl_total)}% tự luận (${p3Pts} điểm); ${fmtScore(totals.pct_tn_total)}% trắc nghiệm (${fmtScore(totals.tn_pts)} điểm: ${fmtScore(totals.pct_mcq_total)}% nhiều lựa chọn, ${fmtScore(totals.pct_tf_total)}% đúng/sai).`
+        : `- Cấu trúc đảm bảo 100% trắc nghiệm (${fmtScore(totals.pct_mcq_total)}% TNKQ nhiều lựa chọn; ${fmtScore(totals.pct_tf_total)}% TNKQ đúng/sai).`;
 
       const detailCountText = totals.hasEssay
-        ? `- Số lượng đề: 02 đề gốc (Đề gốc 1 và Đề gốc 2); số câu: Trắc nghiệm nhiều lựa chọn ${totals.mcq_total} câu (${p1Pts} điểm); Trắc nghiệm đúng sai ${totals.tf_big_questions} câu lớn tương ứng ${totals.tf_total} lệnh hỏi (${p2Pts} điểm); Tự luận (${p3Pts} điểm – Vận dụng). Mỗi đề đảo thành 04 mã (Tổng số 08 mã đề), đảo theo đúng quy trình và mã đề thi rõ ràng.`
+        ? `- Số lượng đề: 02 đề gốc (Đề gốc 1 và Đề gốc 2); số câu: Trắc nghiệm nhiều lựa chọn ${totals.mcq_total} câu (${p1Pts} điểm); Trắc nghiệm đúng sai ${totals.tf_big_questions} câu lớn tương ứng ${totals.tf_total} lệnh hỏi (${p2Pts} điểm); Tự luận ${totals.tl_total} câu (${p3Pts} điểm). Mỗi đề đảo thành 04 mã (Tổng số 08 mã đề), đảo theo đúng quy trình và mã đề thi rõ ràng.`
         : `- Số lượng đề: 02 đề gốc (Đề gốc 1 và Đề gốc 2); số câu: Trắc nghiệm nhiều lựa chọn ${totals.mcq_total} câu (${p1Pts} điểm); Trắc nghiệm đúng sai ${totals.tf_big_questions} câu lớn tương ứng ${totals.tf_total} lệnh hỏi (${p2Pts} điểm). Mỗi đề đảo thành 04 mã (Tổng số 08 mã đề), đảo theo đúng quy trình và mã đề thi rõ ràng.`;
 
       const noBorder = {
@@ -6929,7 +7312,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
             bodyLine(detailCountText, { indent: true }),
 
             bodyLine("2. Đáp án và hướng dẫn chấm.", { bold: true }),
-            bodyLine("- Trắc nghiệm: Đảm bảo đáp án đúng cụ thể. Thống nhất giữa đề và đáp án, chính xác từng đáp án.", { indent: true }),
+            bodyLine(`- Trắc nghiệm${totals.hasEssay ? " và Tự luận" : ""}: Đảm bảo đáp án đúng cụ thể. Thống nhất giữa đề và đáp án, chính xác từng đáp án và biểu điểm.`, { indent: true }),
 
             bodyLine("3. Tồn tại.", { bold: true }),
             bodyLine("- Không", { indent: true }),
@@ -6974,9 +7357,12 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       const pkg = periodicState.generatedPackage;
       if (!pkg) { alert("Chưa có dữ liệu đề gốc để xuất!"); return; }
 
-      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, UnderlineType } = window.docx;
+      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, UnderlineType, PageBreak } = window.docx;
       const examObj = originIndex === 1 ? pkg.exam1 : pkg.exam2;
       const hasEssay = pkg.totals.hasEssay;
+      const p3List = Array.isArray(examObj.part3) ? examObj.part3 : [];
+      const includeRubric = document.getElementById("perIncludeEssayRubric")?.checked !== false;
+      const fmtScore = (v) => String(+(v || 0).toFixed(2)).replace(".", ",");
       const letters = ["A", "B", "C", "D"];
       const subLetters = ["a", "b", "c", "d"];
       const children = [];
@@ -7023,20 +7409,25 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
             }));
           }
         } else {
-          children.push(new Paragraph({
-            spacing: { before: 80, after: 30 },
-            children: [
-              new TextRun({ text: prefixLabel, bold: true, font: "Times New Roman", size: 26 }),
-              new TextRun({ text: cleanPlainText(rawText), font: "Times New Roman", size: 26 })
-            ]
-          }));
+          const lines = cleanPlainText(rawText).split(/\r?\n/);
+          lines.forEach((ln, lIdx) => {
+            children.push(new Paragraph({
+              spacing: { before: lIdx === 0 ? 80 : 15, after: 25 },
+              children: lIdx === 0
+                ? [
+                    new TextRun({ text: prefixLabel, bold: true, font: "Times New Roman", size: 26 }),
+                    new TextRun({ text: ln, font: "Times New Roman", size: 26 })
+                  ]
+                : [new TextRun({ text: ln, font: "Times New Roman", size: 26 })]
+            }));
+          });
         }
       };
 
       // Part I — matching Gốc 1.docx exactly (underline ONLY "A.", "B.", "C.", "D.")
       children.push(new Paragraph({
         spacing: { after: 40 },
-        children: [new TextRun({ text: "PHẦN I. CÂU HỎI TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN", bold: true, font: "Times New Roman", size: 26 })]
+        children: [new TextRun({ text: `PHẦN I. CÂU HỎI TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN (${fmtScore(pkg.totals.part1Pts)} điểm)`, bold: true, font: "Times New Roman", size: 26 })]
       }));
       children.push(new Paragraph({
         spacing: { after: 80 },
@@ -7070,7 +7461,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       if (examObj.part2 && examObj.part2.length > 0) {
         children.push(new Paragraph({
           spacing: { before: 140, after: 40 },
-          children: [new TextRun({ text: "PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG/SAI", bold: true, font: "Times New Roman", size: 26 })]
+          children: [new TextRun({ text: `PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG/SAI (${fmtScore(pkg.totals.part2Pts)} điểm)`, bold: true, font: "Times New Roman", size: 26 })]
         }));
         children.push(new Paragraph({
           spacing: { after: 80 },
@@ -7100,25 +7491,16 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         });
       }
 
-      // Part III — Essay section for Grade 10 & 11 (blank by default unless teacher filled it in preview)
-      if (hasEssay) {
+      // Part III — Essay section with full generated & editable questions
+      if (hasEssay && p3List.length > 0) {
+        const p3Sum = p3List.reduce((a, b) => a + Number(b.points || 0), 0);
         children.push(new Paragraph({
           spacing: { before: 140, after: 40 },
-          children: [new TextRun({ text: `PHẦN III. TỰ LUẬN (${String(pkg.totals.tl_pts).replace('.', ',')} điểm)`, bold: true, font: "Times New Roman", size: 26 })]
+          children: [new TextRun({ text: `PHẦN III. TỰ LUẬN (${fmtScore(p3Sum)} điểm)`, bold: true, font: "Times New Roman", size: 26 })]
         }));
-        if (examObj.essayText && examObj.essayText.trim()) {
-          examObj.essayText.split(/\r?\n/).forEach(line => {
-            children.push(new Paragraph({
-              spacing: { after: 35 },
-              children: [new TextRun({ text: line, font: "Times New Roman", size: 26 })]
-            }));
-          });
-        } else {
-          children.push(new Paragraph({
-            spacing: { after: 200 },
-            children: [new TextRun({ text: "", font: "Times New Roman", size: 26 })]
-          }));
-        }
+        p3List.forEach((eq, idx) => {
+          pushOriginQuestion(`Câu ${idx + 1} (${fmtScore(eq.points)} điểm). `, eq.q);
+        });
       }
 
       children.push(new Paragraph({
@@ -7126,6 +7508,19 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
         spacing: { before: 140 },
         children: [new TextRun({ text: "---HẾT---", bold: true, font: "Times New Roman", size: 26 })]
       }));
+
+      // Optional Essay Grading Guide on separate page for Teacher
+      if (hasEssay && p3List.length > 0 && includeRubric) {
+        children.push(new Paragraph({ children: [new PageBreak()] }));
+        children.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 100 },
+          children: [new TextRun({ text: `HƯỚNG DẪN CHẤM PHẦN TỰ LUẬN – ĐỀ GỐC ${originIndex}`, bold: true, font: "Times New Roman", size: 26 })]
+        }));
+        p3List.forEach((eq, idx) => {
+          pushOriginQuestion(`Câu ${idx + 1} (${fmtScore(eq.points)} điểm): `, eq.answer || "Chấm theo mức độ hoàn thành đúng kiến thức SGK.");
+        });
+      }
 
       const doc = new Document({
         sections: [{
