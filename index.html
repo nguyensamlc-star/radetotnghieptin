@@ -1007,6 +1007,190 @@
           </div>
         </div>
 
+        <!-- MODE SWITCHER: TỰ THIẾT LẬP MA TRẬN VS NẠP MA TRẬN & BẢNG ĐẶC TẢ CÓ SẴN -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div onclick="setPeriodicWorkMode('builder')" id="perModeCard-builder" class="cursor-pointer rounded-2xl p-4 border-2 border-teal-600 bg-teal-50/70 transition shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-teal-950 text-sm"><i class="fa-solid fa-table-list mr-2 text-teal-600"></i>Chế độ 1: Tự Thiết Lập Ma Trận &amp; Đặc Tả Theo Bài SGK</span>
+              <i class="fa-solid fa-circle-check text-teal-600 text-lg" id="perModeIcon-builder"></i>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">Chọn Khối lớp (10, 11, 12), tick chọn các bài SGK, chia điểm từng phần và nhập số câu NB–TH–VD để sinh trọn bộ 4 file Word.</p>
+          </div>
+
+          <div onclick="setPeriodicWorkMode('from_ready')" id="perModeCard-from_ready" class="cursor-pointer rounded-2xl p-4 border-2 border-slate-200 bg-white hover:border-indigo-500 transition shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-800 text-sm"><i class="fa-solid fa-file-arrow-up mr-2 text-indigo-600"></i>Chế độ 2: Nạp Ma Trận &amp; Bảng Đặc Tả Có Sẵn → Sinh Đề Ngay</span>
+              <i class="fa-regular fa-circle text-slate-400 text-lg" id="perModeIcon-from_ready"></i>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">Đã có sẵn file Word Ma trận &amp; Bảng đặc tả (1 file gộp hoặc 2 file tách rời)? Tải lên ngay để AI sinh 2 Đề gốc (+ Biên bản) bám sát 100% ma trận đó.</p>
+          </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- MODE 2 PANEL: NẠP MA TRẬN & BẢNG ĐẶC TẢ CÓ SẴN -> SINH ĐỀ NGAY     -->
+        <!-- =================================================================== -->
+        <div id="perModePane-from_ready" class="hidden space-y-5">
+          <!-- Upload Dropzones -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-indigo-50/70 border-2 border-dashed border-indigo-400 rounded-2xl p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="bg-indigo-700 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">File chính (Bắt buộc)</span>
+                  <h3 class="font-extrabold text-indigo-950 text-sm mt-1">1. Tải File Ma Trận (hoặc file gộp Ma trận + Bảng đặc tả)</h3>
+                  <p class="text-[11px] text-indigo-800 mt-0.5">Hỗ trợ file Word (<code>.docx</code>) gộp chung cả Ma trận &amp; Đặc tả (như mẫu GK10, GK11, GK12) hoặc file riêng chỉ có Ma trận.</p>
+                </div>
+                <i class="fa-solid fa-file-word text-3xl text-indigo-600 shrink-0"></i>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition inline-flex items-center gap-2">
+                  <i class="fa-solid fa-upload"></i>Chọn File Word Ma Trận (.docx)
+                  <input type="file" id="readyMatrixFileInput" accept=".docx" class="hidden" onchange="handleReadyMatrixUpload(event, 'matrix')" />
+                </label>
+                <span id="readyMatrixFileName" class="text-xs font-bold text-slate-500 italic">Chưa chọn file...</span>
+              </div>
+            </div>
+
+            <div class="bg-teal-50/70 border-2 border-dashed border-teal-400 rounded-2xl p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="bg-teal-700 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Tùy chọn (nếu tách riêng file)</span>
+                  <h3 class="font-extrabold text-teal-950 text-sm mt-1">2. Tải Thêm File Bảng Đặc Tả Riêng (Nếu có)</h3>
+                  <p class="text-[11px] text-teal-800 mt-0.5">Nếu file ở mục 1 đã chứa sẵn cả Bảng đặc tả thì không cần nạp thêm ở đây. Nếu tách 2 file riêng, hãy nạp thêm file Bảng đặc tả.</p>
+                </div>
+                <i class="fa-solid fa-file-lines text-3xl text-teal-600 shrink-0"></i>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition inline-flex items-center gap-2">
+                  <i class="fa-solid fa-upload"></i>Chọn File Bảng Đặc Tả (.docx)
+                  <input type="file" id="readySpecFileInput" accept=".docx" class="hidden" onchange="handleReadyMatrixUpload(event, 'spec')" />
+                </label>
+                <span id="readySpecFileName" class="text-xs font-bold text-slate-500 italic">Không bắt buộc nếu đã gộp chung</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Manual Paste Box (for PDF / Excel / Text Matrix) -->
+          <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs">
+            <summary class="font-bold text-slate-700 cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-paste text-amber-600"></i>Hoặc dán trực tiếp nội dung Ma trận / Bảng đặc tả (nếu copy từ PDF, Google Docs, Excel...)
+            </summary>
+            <div class="mt-3 space-y-2">
+              <textarea id="readyPastedText" rows="5" placeholder="Dán toàn bộ nội dung bảng Ma trận và Bảng đặc tả vào đây rồi bấm Nạp nội dung dán..." class="w-full border border-slate-300 rounded-xl p-3 font-mono text-xs bg-white outline-none focus:border-indigo-500"></textarea>
+              <button type="button" onclick="applyReadyPastedMatrixText()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">
+                <i class="fa-solid fa-check mr-1"></i>Nạp Nội Dung Dán Vào Ma Trận
+              </button>
+            </div>
+          </details>
+
+          <!-- Auto-Detected Summary & Confirmation Box -->
+          <div id="readyMatrixSummaryBox" class="hidden bg-white border-2 border-indigo-500/60 rounded-2xl p-5 space-y-4 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <div>
+                <span class="bg-emerald-100 text-emerald-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                  <i class="fa-solid fa-circle-check mr-1"></i>Đã Nhận Diện Ma Trận &amp; Bảng Đặc Tả
+                </span>
+                <h4 class="font-extrabold text-slate-900 text-sm sm:text-base mt-1" id="readyDetectedHeadline">Kiểm tra lại thông số trích xuất trước khi sinh đề:</h4>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="transferReadyMatrixToBuilder()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs px-3 py-1.5 rounded-xl" title="Chuyển toàn bộ dòng bài học sang Chế độ 1 để tự chỉnh từng ô">
+                  <i class="fa-solid fa-arrows-turn-right mr-1"></i>Mở ở Bảng Thiết Lập (Chế độ 1)
+                </button>
+                <button type="button" onclick="clearReadyMatrixData()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs px-3 py-1.5 rounded-xl">
+                  <i class="fa-solid fa-trash mr-1"></i>Xóa nạp lại
+                </button>
+              </div>
+            </div>
+
+            <!-- Editable Detected Parameters -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Khối lớp</label>
+                <select id="readyGradeSelect" class="w-full border-2 border-teal-600 rounded-xl px-2.5 py-1.5 font-extrabold bg-white">
+                  <option value="10">Lớp 10</option>
+                  <option value="11">Lớp 11</option>
+                  <option value="12">Lớp 12</option>
+                </select>
+              </div>
+              <div class="col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Tên kỳ kiểm tra</label>
+                <input type="text" id="readyExamTitle" value="KIỂM TRA GIỮA HỌC KÌ I" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 font-bold uppercase bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Thời gian (phút)</label>
+                <input type="number" id="readyDuration" value="45" min="10" max="180" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 font-bold text-center bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Người ra đề (BB)</label>
+                <input type="text" id="readyAuthorName" oninput="document.getElementById('perAuthorName').value=this.value; syncPeriodicMinutesLive();" placeholder="Để trống hoặc điền" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 font-semibold bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Người phản biện (BB)</label>
+                <input type="text" id="readyReviewerName" oninput="document.getElementById('perReviewerName').value=this.value; syncPeriodicMinutesLive();" placeholder="Để trống hoặc điền" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 font-semibold bg-white" />
+              </div>
+            </div>
+
+            <!-- Counts & Score Split Confirmation -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="bg-teal-50 border border-teal-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div class="font-extrabold text-teal-900">Phần I (TN nhiều LC)</div>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="readyP1Count" value="12" min="0" max="50" class="w-12 text-center border border-teal-400 rounded-lg py-1 font-extrabold bg-white" />
+                  <span class="text-teal-800">câu</span>
+                  <input type="number" id="readyP1Pts" value="3" min="0" max="10" step="0.25" class="w-14 text-center border border-teal-400 rounded-lg py-1 font-extrabold bg-white" />
+                  <span class="text-teal-800">đ</span>
+                </div>
+              </div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div class="font-extrabold text-indigo-900">Phần II (Đúng - Sai)</div>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="readyP2Count" value="4" min="0" max="20" class="w-12 text-center border border-indigo-400 rounded-lg py-1 font-extrabold bg-white" />
+                  <span class="text-indigo-800">câu</span>
+                  <input type="number" id="readyP2Pts" value="4" min="0" max="10" step="0.25" class="w-14 text-center border border-indigo-400 rounded-lg py-1 font-extrabold bg-white" />
+                  <span class="text-indigo-800">đ</span>
+                </div>
+              </div>
+              <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div class="font-extrabold text-amber-950">Phần III (Tự luận)</div>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="readyP3Count" value="2" min="0" max="15" class="w-12 text-center border border-amber-400 rounded-lg py-1 font-extrabold bg-white" />
+                  <span class="text-amber-900">câu</span>
+                  <input type="number" id="readyP3Pts" value="3" min="0" max="10" step="0.25" class="w-14 text-center border border-amber-400 rounded-lg py-1 font-extrabold bg-white" />
+                  <span class="text-amber-900">đ</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Yêu cầu bổ sung cho AI khi sinh đề từ ma trận này (Tùy chọn):</label>
+              <input type="text" id="readyExtraNote" placeholder="VD: Bám sát bộ sách Kết nối tri thức, tự luận tập trung đổi hệ cơ số và đơn vị lưu trữ..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-indigo-500" />
+            </div>
+
+            <!-- Collapsible Uploaded Matrix & Spec Preview -->
+            <details open class="border border-slate-200 rounded-xl bg-slate-50/70 p-3">
+              <summary class="text-xs font-extrabold text-slate-800 cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-eye text-indigo-600"></i>Xem nội dung Ma trận &amp; Bảng đặc tả đã nạp (Hệ thống gửi nguyên văn cho AI để sinh đề chuẩn xác 100%)
+              </summary>
+              <div id="readyMatrixPreviewHtml" class="mt-3 overflow-x-auto max-h-72 overflow-y-auto bg-white border border-slate-200 rounded-lg p-3 text-xs"></div>
+            </details>
+
+            <!-- Generate Action Buttons for Ready Matrix Mode -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" onclick="generatePeriodicFromReadyMatrixAI()" id="btnGenFromReadyAI" class="flex-1 bg-gradient-to-r from-indigo-700 to-teal-600 hover:from-indigo-600 hover:to-teal-500 text-white font-extrabold text-xs sm:text-sm py-3.5 px-5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>Sinh 2 Đề Gốc (+ Biên Bản) Theo Ma Trận &amp; Đặc Tả Đã Nạp (Gemini AI)
+              </button>
+              <button type="button" onclick="generatePeriodicFromReadyMatrixOffline()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-bolt text-amber-400"></i>Sinh Nhanh Từ Ngân Hàng Đề
+              </button>
+            </div>
+
+            <div id="readyAiLogConsole" class="hidden bg-slate-900 text-emerald-300 font-mono text-xs p-3.5 rounded-xl border border-slate-700 space-y-1 max-h-44 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- MODE 1 PANEL: TỰ THIẾT LẬP MA TRẬN & ĐẶC TẢ (GIỮ NGUYÊN 100%)      -->
+        <!-- =================================================================== -->
+        <div id="perModePane-builder" class="space-y-6">
         <!-- CUSTOM MATRIX TEMPLATE MANAGER (UPLOAD NEW .DOCX TEMPLATE IF FORMAT CHANGES) -->
         <div class="bg-indigo-50/70 p-4 rounded-2xl border border-indigo-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div class="space-y-1">
@@ -1192,6 +1376,9 @@
 
             <div id="periodicAiLogConsole" class="hidden bg-slate-900 text-emerald-300 font-mono text-xs p-3.5 rounded-xl border border-slate-700 space-y-1 max-h-44 overflow-y-auto"></div>
           </div>
+        </div>
+
+
         </div>
 
         <!-- STEP 3: PREVIEW & EXPORT WORD (.DOCX) FOR ALL 4 ARTIFACTS -->
@@ -2688,7 +2875,7 @@ Yêu cầu:
 2. ${dualCodeRule}
 3. Mức độ phân hóa: ${state.genMode === "by_lesson" ? "Bám sát 100% SGK (chủ yếu Nhận biết và Thông hiểu, có câu Vận dụng trong phạm vi SGK)" : diff}. ${customNote ? "Lưu ý bổ sung: " + customNote : ""}
 4. Trả về JSON có khóa "part1" là mảng gồm ĐÚNG ${p1Count} câu hỏi, mỗi phần tử dạng:
-   {"q": "Nội dung câu hỏi (nếu có code lập trình bắt buộc ghi đủ cả \\n\`\`\`python...\`\`\`\\n\`\`\`cpp...\`\`\`; nếu là HTML/CSS thì bọc trong \`\`\`html hoặc \`\`\`css)", "options": ["Lựa chọn A", "Lựa chọn B", "Lựa chọn C", "Lựa chọn D"], "ans": 0, "grade": "12", "topic": "Lớp - Tên bài học SGK", "level": "Nhận biết|Thông hiểu|Vận dụng|Vận dụng cao", "explain": "Giải thích ngắn gọn 1 câu bám sát SGK"}
+   {"q": "Nội dung câu hỏi (KHÔNG ghi chữ Câu 1.; nếu có code lập trình bắt buộc ghi đủ cả \\n\`\`\`python...\`\`\`\\n\`\`\`cpp...\`\`\`; nếu là HTML/CSS thì bọc trong \`\`\`html hoặc \`\`\`css)", "options": ["Nội dung phương án 1 (KHÔNG ghi A.)", "Nội dung phương án 2 (KHÔNG ghi B.)", "Nội dung phương án 3 (KHÔNG ghi C.)", "Nội dung phương án 4 (KHÔNG ghi D.)"], "ans": 0, "grade": "12", "topic": "Lớp - Tên bài học SGK", "level": "Nhận biết|Thông hiểu|Vận dụng|Vận dụng cao", "explain": "Giải thích ngắn gọn 1 câu bám sát SGK"}
    (ans là số nguyên 0, 1, 2 hoặc 3). CHỈ TRẢ VỀ JSON HỢP LỆ.`;
 
       const promptPart2 = `Bạn là chuyên gia khảo thí môn Tin học THPT Việt Nam. Hãy tạo PHẦN II (trắc nghiệm Đúng/Sai 4 ý a, b, c, d) cho đề thi Tin học (Mã đề: ${code}).
@@ -2741,6 +2928,7 @@ Yêu cầu:
           part2: part2Arr
         };
 
+        sanitizeExamData(newExam);
         saveExamObjectToBank(newExam);
         loadExamIntoWorkspace(newExam);
         appendLog(`🎉 HOÀN TẤT! Đã sinh thành công ${newExam.part1.length} câu Phần I và ${newExam.part2.length} câu Phần II (Model: ${resP1.model}). Đề đã lưu vào Kho Đề và nạp sẵn vào Phòng Thi!`);
@@ -3163,7 +3351,7 @@ Yêu cầu:
                     <span class="w-6 h-6 rounded-full border border-slate-400 flex items-center justify-center text-xs font-extrabold shrink-0 ${chosen === optIdx ? 'bg-teal-600 text-white border-teal-600' : 'text-slate-700'}">
                       ${letters[optIdx]}
                     </span>
-                    <span class="text-sm text-slate-800 pt-0.5">${formatQuestionText(opt)}</span>
+                    <span class="text-sm text-slate-800 pt-0.5">${formatQuestionText(stripOptionPrefix(opt, letters[optIdx]))}</span>
                   </button>
                 `;
               }).join("")}
@@ -3210,7 +3398,7 @@ Yêu cầu:
                 return `
                   <div class="border rounded-xl p-3 ${rowBg} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="text-sm text-slate-800 flex-1">
-                      <b class="text-teal-800 mr-1">${subLabels[sIdx]})</b> ${formatQuestionText(item.text)}
+                      <b class="text-teal-800 mr-1">${subLabels[sIdx]})</b> ${formatQuestionText(stripSubItemPrefix(item.text, subLabels[sIdx]))}
                       ${state.isSubmitted ? `<div class="text-xs mt-1 font-medium ${val === item.ans ? 'text-emerald-700' : 'text-rose-700'}">→ Đáp án chuẩn: <b>${item.ans ? 'Đúng' : 'Sai'}</b>. ${escapeHtml(item.explain || '')}</div>` : ""}
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
@@ -4454,6 +4642,77 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       return str.replace(/```[a-zA-Z0-9]*\n?/g, "").replace(/```/g, "").replace(/`/g, "");
     }
 
+    function stripOptionPrefix(raw, expectedLetter = "") {
+      let s = String(raw ?? "").trim();
+      if (!s) return "";
+      let prev;
+      do {
+        prev = s;
+        // Xóa các tiền tố như A., A), A:, A -, (A), [A], **A.**, <u>A.</u> lặp lại ở đầu phương án
+        s = s.replace(/^\s*(?:\*{1,2}|_{1,2}|<u>|<b>|<strong>)*\s*[\(\[]?[A-Da-d][\)\]]?\s*[.):\-]\s*(?:\*{1,2}|_{1,2}|<\/u>|<\/b>|<\/strong>)*\s*/i, "");
+        if (expectedLetter) {
+          const L = String(expectedLetter).toUpperCase();
+          // Trường hợp AI trả về dạng "A Nội dung..." hoặc "A. A Nội dung..."
+          const reBare = new RegExp(`^\\s*(?:\\*{1,2}|_{1,2}|<u>|<b>|<strong>)*${L}(?:\\*{1,2}|_{1,2}|<\\/u>|<\\/b>|<\\/strong>)*\\s+(?=[A-ZÀÁẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬĐÈÉẺẼẸÊẾỀỂỄỆÌÍỈĨỊÒÓỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÙÚỦŨỤƯỨỪỬỮỰỲÝỶỸỴ0-9\x60"'(<])`);
+          const reKeepFormula = /^[A-D]\s+(?:và|hoặc|là|có|của|trong|bằng|lớn|nhỏ|khác|chia|nhân|cộng|trừ|với|được|chứa|gồm|thuộc|từ|đến|->|=>|=|\+|-|\*|\/|%|<|>)/i;
+          if (reBare.test(s) && !reKeepFormula.test(s)) {
+            s = s.replace(reBare, "");
+          }
+        }
+      } while (s !== prev);
+      return s.trim();
+    }
+
+    function stripSubItemPrefix(raw, expectedSub = "") {
+      let s = String(raw ?? "").trim();
+      if (!s) return "";
+      let prev;
+      do {
+        prev = s;
+        s = s.replace(/^\s*(?:\*{1,2}|_{1,2}|<u>|<b>|<strong>)*\s*(?:Ý\s+)?[\(\[]?[a-d][\)\]]?\s*[.):\-]\s*(?:\*{1,2}|_{1,2}|<\/u>|<\/b>|<\/strong>)*\s*/i, "");
+      } while (s !== prev);
+      return s.trim();
+    }
+
+    function stripQuestionPrefix(raw) {
+      let s = String(raw ?? "").trim();
+      if (!s) return "";
+      return s.replace(/^\s*(?:\*{1,2}|<b>|<strong>)*\s*(?:Câu|Bài)\s*\d+(?:\s*\([^)]*điểm[^)]*\))?\s*[.:\-]\s*(?:\*{1,2}|<\/b>|<\/strong>)*\s*/i, "").trim();
+    }
+
+    function sanitizeExamData(examObj) {
+      if (!examObj) return examObj;
+      const letters = ["A", "B", "C", "D"];
+      const subLetters = ["a", "b", "c", "d"];
+      if (Array.isArray(examObj.part1)) {
+        examObj.part1.forEach(q => {
+          if (!q) return;
+          q.q = stripQuestionPrefix(q.q);
+          if (Array.isArray(q.options)) {
+            q.options = q.options.map((opt, idx) => stripOptionPrefix(opt, letters[idx] || ""));
+          }
+        });
+      }
+      if (Array.isArray(examObj.part2)) {
+        examObj.part2.forEach(q => {
+          if (!q) return;
+          q.stem = stripQuestionPrefix(q.stem);
+          if (Array.isArray(q.items)) {
+            q.items.forEach((it, idx) => {
+              if (it) it.text = stripSubItemPrefix(it.text, subLetters[idx] || "");
+            });
+          }
+        });
+      }
+      if (Array.isArray(examObj.part3)) {
+        examObj.part3.forEach(eq => {
+          if (!eq) return;
+          eq.q = stripQuestionPrefix(eq.q);
+        });
+      }
+      return examObj;
+    }
+
     async function exportToWord(templateType, shouldShuffle = false, customFileName = null) {
       const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, UnderlineType, PageBreak } = window.docx;
 
@@ -4612,20 +4871,20 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
             children.push(new Paragraph({
               spacing: { after: 30 },
               children: [
-                new TextRun({ text: `A. ${cleanPlainText(q.options[0])}          B. ${cleanPlainText(q.options[1])}`, size: 22 })
+                new TextRun({ text: `A. ${cleanPlainText(stripOptionPrefix(q.options[0], "A"))}          B. ${cleanPlainText(stripOptionPrefix(q.options[1], "B"))}`, size: 22 })
               ]
             }));
             children.push(new Paragraph({
               spacing: { after: 40 },
               children: [
-                new TextRun({ text: `C. ${cleanPlainText(q.options[2])}          D. ${cleanPlainText(q.options[3])}`, size: 22 })
+                new TextRun({ text: `C. ${cleanPlainText(stripOptionPrefix(q.options[2], "C"))}          D. ${cleanPlainText(stripOptionPrefix(q.options[3], "D"))}`, size: 22 })
               ]
             }));
           } else {
             q.options.forEach((opt, oIdx) => {
               children.push(new Paragraph({
                 spacing: { after: 20 },
-                children: [new TextRun({ text: `${letters[oIdx]}. ${cleanPlainText(opt)}`, size: 22 })]
+                children: [new TextRun({ text: `${letters[oIdx]}. ${cleanPlainText(stripOptionPrefix(opt, letters[oIdx]))}`, size: 22 })]
               }));
             });
           }
@@ -4658,7 +4917,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           q.items.forEach((it, sIdx) => {
             children.push(new Paragraph({
               spacing: { after: 20 },
-              children: [new TextRun({ text: `${subLetters[sIdx]}) ${cleanPlainText(it.text)}`, size: 22 })]
+              children: [new TextRun({ text: `${subLetters[sIdx]}) ${cleanPlainText(stripSubItemPrefix(it.text, subLetters[sIdx]))}`, size: 22 })]
             }));
           });
         });
@@ -4756,7 +5015,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
                   underline: isCorrect ? { type: UnderlineType.SINGLE } : undefined,
                   size: 22
                 }),
-                new TextRun({ text: ` ${cleanPlainText(opt)}`, size: 22 })
+                new TextRun({ text: ` ${cleanPlainText(stripOptionPrefix(opt, letters[oIdx]))}`, size: 22 })
               ]
             }));
           });
@@ -4777,7 +5036,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
                   underline: it.ans ? { type: UnderlineType.SINGLE } : undefined,
                   size: 22
                 }),
-                new TextRun({ text: ` ${cleanPlainText(it.text)}`, size: 22 })
+                new TextRun({ text: ` ${cleanPlainText(stripSubItemPrefix(it.text, subLetters[sIdx]))}`, size: 22 })
               ]
             }));
           });
@@ -5944,16 +6203,21 @@ ${p2Specs.length > 0 ? p2Specs.join("\n") : "(Không có câu Phần II)"}
 ${totals.hasEssay ? `3. PHẦN III (Tự luận - gồm ĐÚNG ${p3Blueprints.length} câu, tổng ${totals.part3Pts} điểm):
 ${p3Specs.length > 0 ? p3Specs.join("\n") : "(Không có câu Phần III)"}` : ""}
 
+QUY TẮC ĐỊNH DẠNG BẮT BUỘC (KHÔNG LẶP KÍ HIỆU):
+- Trong mảng "options": CHỈ ghi nội dung phương án, TUYỆT ĐỐI KHÔNG ghi tiền tố "A.", "B.", "C.", "D." hay "A)", "B)" ở đầu mỗi phương án!
+- Trong "items" Phần II: CHỈ ghi nội dung mệnh đề, TUYỆT ĐỐI KHÔNG ghi "a)", "b)", "c)", "d)" ở đầu!
+- Trong "q" và "stem": KHÔNG ghi "Câu 1.", "Câu 2." ở đầu!
+
 Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
 {
   "part1": [
-    {"q": "Nội dung câu hỏi", "options": ["Phương án A", "Phương án B", "Phương án C", "Phương án D"], "ans": 0, "grade": "${meta.grade}", "topic": "Tên bài học SGK", "level": "Biết|Hiểu|Vận dụng", "explain": "Giải thích ngắn"}
+    {"q": "Nội dung câu hỏi (không ghi Câu 1.)", "options": ["Nội dung phương án 1 (không ghi A.)", "Nội dung phương án 2 (không ghi B.)", "Nội dung phương án 3 (không ghi C.)", "Nội dung phương án 4 (không ghi D.)"], "ans": 0, "grade": "${meta.grade}", "topic": "Tên bài học SGK", "level": "Biết|Hiểu|Vận dụng", "explain": "Giải thích ngắn"}
   ],
   "part2": [
-    {"id": 1, "group": "CHUNG", "stem": "Đoạn dẫn tình huống câu 1", "topic": "Tên bài học SGK", "items": [{"text": "Ý a", "ans": true, "explain": "..."}, {"text": "Ý b", "ans": false, "explain": "..."}, {"text": "Ý c", "ans": true, "explain": "..."}, {"text": "Ý d", "ans": false, "explain": "..."}]}
+    {"id": 1, "group": "CHUNG", "stem": "Đoạn dẫn tình huống (không ghi Câu 1.)", "topic": "Tên bài học SGK", "items": [{"text": "Nội dung mệnh đề 1 (không ghi a))", "ans": true, "explain": "..."}, {"text": "Nội dung mệnh đề 2 (không ghi b))", "ans": false, "explain": "..."}, {"text": "Nội dung mệnh đề 3 (không ghi c))", "ans": true, "explain": "..."}, {"text": "Nội dung mệnh đề 4 (không ghi d))", "ans": false, "explain": "..."}]}
   ],
   "part3": [
-    {"q": "Nội dung câu hỏi tự luận bám sát SGK", "points": ${p3Blueprints[0]?.points || 1.5}, "topic": "Tên bài học SGK", "level": "Biết|Hiểu|Vận dụng", "answer": "Đáp án / hướng dẫn chấm ngắn gọn, rõ bước"}
+    {"q": "Nội dung câu hỏi tự luận bám sát SGK (không ghi Câu 1.)", "points": ${p3Blueprints[0]?.points || 1.5}, "topic": "Tên bài học SGK", "level": "Biết|Hiểu|Vận dụng", "answer": "Đáp án / hướng dẫn chấm ngắn gọn, rõ bước"}
   ]
 }`;
 
@@ -6008,6 +6272,8 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
           part3: normP3(ex2Data.part3)
         };
 
+        sanitizeExamData(exam1);
+        sanitizeExamData(exam2);
         periodicState.generatedPackage = {
           meta,
           templateCfg,
@@ -6167,6 +6433,8 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       const exam1 = buildOfflineOrigin(1, usedP1, usedP2, usedP3);
       const exam2 = buildOfflineOrigin(2, usedP1, usedP2, usedP3);
 
+      sanitizeExamData(exam1);
+      sanitizeExamData(exam2);
       periodicState.generatedPackage = {
         meta,
         templateCfg,
@@ -6307,7 +6575,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       if (!q) return;
 
       const qText = document.getElementById(`edit_p1_q_${originIndex}_${qIdx}`).value.trim();
-      const opts = [0, 1, 2, 3].map(oIdx => document.getElementById(`edit_p1_opt_${originIndex}_${qIdx}_${oIdx}`).value.trim());
+      const opts = [0, 1, 2, 3].map(oIdx => stripOptionPrefix(document.getElementById(`edit_p1_opt_${originIndex}_${qIdx}_${oIdx}`).value.trim(), ["A","B","C","D"][oIdx]));
       const ansRadio = document.querySelector(`input[name="edit_p1_ans_${originIndex}_${qIdx}"]:checked`);
       const ans = ansRadio ? parseInt(ansRadio.value, 10) : q.ans;
       const lvl = document.getElementById(`edit_p1_lvl_${originIndex}_${qIdx}`)?.value || q.level;
@@ -6355,7 +6623,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
 
       q.stem = document.getElementById(`edit_p2_stem_${originIndex}_${qIdx}`).value.trim();
       q.items = [0, 1, 2, 3].map(sIdx => ({
-        text: document.getElementById(`edit_p2_it_${originIndex}_${qIdx}_${sIdx}`).value.trim(),
+        text: stripSubItemPrefix(document.getElementById(`edit_p2_it_${originIndex}_${qIdx}_${sIdx}`).value.trim(), ["a","b","c","d"][sIdx]),
         ans: document.getElementById(`edit_p2_ans_${originIndex}_${qIdx}_${sIdx}`).value === "true",
         explain: q.items[sIdx]?.explain || ""
       }));
@@ -6523,7 +6791,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
                     </div>
                     <div class="pl-4 space-y-0.5">
                       ${(q.options || []).map((opt, oIdx) => `
-                        <div>${oIdx === q.ans ? `<u>${letters[oIdx]}.</u>` : `${letters[oIdx]}.`} ${formatQuestionText(opt)}</div>
+                        <div>${oIdx === q.ans ? `<u>${letters[oIdx]}.</u>` : `${letters[oIdx]}.`} ${formatQuestionText(stripOptionPrefix(opt, letters[oIdx]))}</div>
                       `).join("")}
                     </div>
                   </div>
@@ -6587,7 +6855,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
                       </div>
                       <div class="pl-4 space-y-0.5">
                         ${(q.items || []).map((it, sIdx) => `
-                          <div>${it.ans ? `<u>${subLetters[sIdx]})</u>` : `${subLetters[sIdx]})`} ${formatQuestionText(it.text)}</div>
+                          <div>${it.ans ? `<u>${subLetters[sIdx]})</u>` : `${subLetters[sIdx]})`} ${formatQuestionText(stripSubItemPrefix(it.text, subLetters[sIdx]))}</div>
                         `).join("")}
                       </div>
                     </div>
@@ -7368,7 +7636,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       const children = [];
 
       const pushOriginQuestion = (prefixLabel, rawText) => {
-        const str = String(rawText || "");
+        const str = stripQuestionPrefix(String(rawText || ""));
         let dualMatch = str.match(/([\s\S]*?)```python\s*\n([\s\S]*?)```\s*```(?:cpp|c\+\+)\s*\n([\s\S]*?)```([\s\S]*)/i);
         let pyCode = "", cppCode = "", beforeText = "", afterText = "";
         if (dualMatch) {
@@ -7448,7 +7716,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
                 size: 26
               }),
               new TextRun({
-                text: ` ${cleanPlainText(opt)}`,
+                text: ` ${cleanPlainText(stripOptionPrefix(opt, letters[oIdx]))}`,
                 font: "Times New Roman",
                 size: 26
               })
@@ -7481,7 +7749,7 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
                   size: 26
                 }),
                 new TextRun({
-                  text: ` ${cleanPlainText(it.text)}`,
+                  text: ` ${cleanPlainText(stripSubItemPrefix(it.text, subLetters[sIdx]))}`,
                   font: "Times New Roman",
                   size: 26
                 })
@@ -7544,6 +7812,535 @@ Trả về DUY NHẤT đối tượng JSON chuẩn cấu trúc:
       await downloadPeriodicOriginDocx(1);
       await new Promise(r => setTimeout(r, 350));
       await downloadPeriodicOriginDocx(2);
+    }
+
+
+    // =========================================================================
+    // 16. CHẾ ĐỘ 2 MỤC 6: NẠP MA TRẬN & BẢNG ĐẶC TẢ CÓ SẴN -> SINH ĐỀ NGAY
+    // =========================================================================
+    let readyMatrixState = {
+      workMode: "builder", // "builder" or "from_ready"
+      matrixFileName: "",
+      specFileName: "",
+      matrixHtml: "",
+      specHtml: "",
+      matrixStructuredText: "",
+      specStructuredText: "",
+      parsedTemplate: null // from parseUploadedMatrixDocxHtml
+    };
+
+    function setPeriodicWorkMode(mode) {
+      readyMatrixState.workMode = mode;
+      const paneB = document.getElementById("perModePane-builder");
+      const paneR = document.getElementById("perModePane-from_ready");
+      const cardB = document.getElementById("perModeCard-builder");
+      const cardR = document.getElementById("perModeCard-from_ready");
+      const iconB = document.getElementById("perModeIcon-builder");
+      const iconR = document.getElementById("perModeIcon-from_ready");
+
+      if (mode === "builder") {
+        paneB.classList.remove("hidden");
+        paneR.classList.add("hidden");
+        cardB.className = "cursor-pointer rounded-2xl p-4 border-2 border-teal-600 bg-teal-50/70 transition shadow-2xs";
+        iconB.className = "fa-solid fa-circle-check text-teal-600 text-lg";
+        cardR.className = "cursor-pointer rounded-2xl p-4 border-2 border-slate-200 bg-white hover:border-indigo-500 transition shadow-2xs";
+        iconR.className = "fa-regular fa-circle text-slate-400 text-lg";
+      } else {
+        paneR.classList.remove("hidden");
+        paneB.classList.add("hidden");
+        cardR.className = "cursor-pointer rounded-2xl p-4 border-2 border-indigo-600 bg-indigo-50/70 transition shadow-2xs";
+        iconR.className = "fa-solid fa-circle-check text-indigo-600 text-lg";
+        cardB.className = "cursor-pointer rounded-2xl p-4 border-2 border-slate-200 bg-white hover:border-teal-500 transition shadow-2xs";
+        iconB.className = "fa-regular fa-circle text-slate-400 text-lg";
+        const a1 = document.getElementById("perAuthorName")?.value || "";
+        const r1 = document.getElementById("perReviewerName")?.value || "";
+        const a2 = document.getElementById("readyAuthorName");
+        const r2 = document.getElementById("readyReviewerName");
+        if (a2 && !a2.value && a1) a2.value = a1;
+        if (r2 && !r2.value && r1) r2.value = r1;
+      }
+    }
+
+    function htmlDocxToStructuredText(html) {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      const lines = [];
+      const walk = (node) => {
+        if (!node) return;
+        const tag = (node.tagName || "").toUpperCase();
+        if (tag === "TABLE") {
+          lines.push("\n[BẢNG]");
+          Array.from(node.querySelectorAll("tr")).forEach(tr => {
+            const cells = Array.from(tr.children).map(c => c.textContent.replace(/\s+/g, " ").trim());
+            if (cells.some(x => x.length > 0)) {
+              lines.push(" | " + cells.join(" | ") + " |");
+            }
+          });
+          lines.push("[/BẢNG]\n");
+          return;
+        }
+        if (["P", "H1", "H2", "H3", "H4", "LI"].includes(tag)) {
+          const t = node.textContent.replace(/\s+/g, " ").trim();
+          if (t) lines.push(t);
+          return;
+        }
+        Array.from(node.children || []).forEach(walk);
+      };
+      walk(div);
+      return lines.join("\n").trim();
+    }
+
+    function extractSmartCountsFromHtml(html) {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      const fullText = div.textContent || "";
+      const tables = Array.from(div.querySelectorAll("table"));
+
+      const gradeMatch = fullText.match(/TIN\s*HỌC\s*(10|11|12)/i);
+      const grade = gradeMatch ? gradeMatch[1] : null;
+      const titleMatch = fullText.match(/MA\s*TRẬN\s*ĐỀ\s*([^\n\r]+)/i) || fullText.match(/BẢNG\s*ĐẶC\s*TẢ\s*ĐỀ\s*([^\n\r]+)/i);
+      const examTitle = titleMatch ? titleMatch[1].replace(/MÔN\s*:.*$/i, "").trim().toUpperCase() : null;
+      const durMatch = fullText.match(/THỜI\s*GIAN\s*LÀM\s*BÀI\s*[:\-]?\s*(\d+)/i);
+      const duration = durMatch ? parseInt(durMatch[1], 10) : null;
+
+      let hasEssay = /\bTL\b|Tự\s*luận/i.test(fullText);
+      let p1Count = null, p2Cmds = null, p3Count = null;
+      let p1Pts = null, p2Pts = null, p3Pts = null;
+
+      const scanTable = (tbl) => {
+        const rows = Array.from(tbl.querySelectorAll("tr"));
+        rows.forEach(tr => {
+          const cells = Array.from(tr.children).map(c => c.textContent.replace(/\s+/g, " ").trim());
+          const first = (cells[0] || "").toLowerCase();
+          const nums = cells.slice(1).map(c => {
+            const m = c.match(/^(\d+(?:[.,]\d+)?)$/);
+            return m ? parseFloat(m[1].replace(",", ".")) : null;
+          }).filter(v => v !== null);
+
+          if (/t[ỉỷ]\s*lệ|^$/i.test(first) && nums.length >= 2) {
+            const cleanPct = nums.filter(x => x > 0 && x < 100);
+            if (hasEssay && cleanPct.length >= 3 && Math.abs(cleanPct[0] + cleanPct[1] + cleanPct[2] - 100) < 0.5 && p1Pts === null) {
+              p1Pts = +(cleanPct[0] / 10).toFixed(2);
+              p2Pts = +(cleanPct[1] / 10).toFixed(2);
+              p3Pts = +(cleanPct[2] / 10).toFixed(2);
+            } else if (!hasEssay && cleanPct.length >= 2 && Math.abs(cleanPct[0] + cleanPct[1] - 100) < 0.5 && p1Pts === null) {
+              p1Pts = +(cleanPct[0] / 10).toFixed(2);
+              p2Pts = +(cleanPct[1] / 10).toFixed(2);
+              p3Pts = 0;
+            }
+          }
+        });
+      };
+      tables.forEach(scanTable);
+
+      return { grade, examTitle, duration, hasEssay, p1Count, p2Cmds, p3Count, p1Pts, p2Pts, p3Pts };
+    }
+
+    async function handleReadyMatrixUpload(event, kind) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await mammoth.convertToHtml({ arrayBuffer });
+        const htmlContent = result.value;
+        const structText = htmlDocxToStructuredText(htmlContent);
+
+        if (kind === "matrix") {
+          readyMatrixState.matrixFileName = file.name;
+          readyMatrixState.matrixHtml = htmlContent;
+          readyMatrixState.matrixStructuredText = structText;
+          document.getElementById("readyMatrixFileName").textContent = file.name;
+          document.getElementById("readyMatrixFileName").className = "text-xs font-extrabold text-indigo-800";
+
+          const parsed = parseUploadedMatrixDocxHtml(htmlContent, file.name);
+          readyMatrixState.parsedTemplate = parsed;
+        } else {
+          readyMatrixState.specFileName = file.name;
+          readyMatrixState.specHtml = htmlContent;
+          readyMatrixState.specStructuredText = structText;
+          document.getElementById("readySpecFileName").textContent = file.name;
+          document.getElementById("readySpecFileName").className = "text-xs font-extrabold text-teal-800";
+        }
+
+        refreshReadyMatrixSummaryUI();
+      } catch (err) {
+        alert("Lỗi đọc file Word: " + err.message);
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function applyReadyPastedMatrixText() {
+      const txt = (document.getElementById("readyPastedText")?.value || "").trim();
+      if (!txt) {
+        alert("Vui lòng dán nội dung Ma trận / Bảng đặc tả vào ô trên trước!");
+        return;
+      }
+      readyMatrixState.matrixFileName = "Nội dung dán trực tiếp";
+      readyMatrixState.matrixHtml = `<pre class="whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-slate-800">${escapeHtml(txt)}</pre>`;
+      readyMatrixState.matrixStructuredText = txt;
+      readyMatrixState.parsedTemplate = null;
+      document.getElementById("readyMatrixFileName").textContent = "Đã nạp từ văn bản dán";
+      refreshReadyMatrixSummaryUI();
+    }
+
+    function refreshReadyMatrixSummaryUI() {
+      const combinedHtml = [readyMatrixState.matrixHtml, readyMatrixState.specHtml].filter(Boolean).join("<hr class='my-4 border-slate-300' />");
+      const combinedText = [readyMatrixState.matrixStructuredText, readyMatrixState.specStructuredText].filter(Boolean).join("\n\n");
+      if (!combinedText) return;
+
+      const box = document.getElementById("readyMatrixSummaryBox");
+      box.classList.remove("hidden");
+
+      const smart = extractSmartCountsFromHtml(combinedHtml);
+      const parsed = readyMatrixState.parsedTemplate;
+
+      const grade = smart.grade || parsed?.grade || periodicState.grade || "12";
+      const examTitle = smart.examTitle || parsed?.examTitle || "KIỂM TRA GIỮA HỌC KÌ I";
+      const duration = smart.duration || parsed?.duration || 45;
+      const hasEssay = (parsed ? parsed.hasEssay : smart.hasEssay) || (grade === "10" || grade === "11");
+
+      let p1Count = hasEssay ? 12 : 24;
+      let p2Big = 4;
+      let p3Count = hasEssay ? 2 : 0;
+
+      if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+        const sumMcq = parsed.rows.reduce((a, r) => a + r.mcq_nb + r.mcq_th + r.mcq_vd, 0);
+        const sumTf = parsed.rows.reduce((a, r) => a + r.tf_nb + r.tf_th + r.tf_vd, 0);
+        const sumTl = parsed.rows.reduce((a, r) => a + r.tl_nb + r.tl_th + r.tl_vd, 0);
+        if (sumMcq > 0) p1Count = sumMcq;
+        if (sumTf > 0) p2Big = Math.max(1, Math.ceil(sumTf / 4));
+        if (hasEssay) p3Count = sumTl > 0 ? sumTl : 2;
+        else p3Count = 0;
+      }
+
+      const p1Pts = smart.p1Pts ?? (hasEssay ? 3 : 6);
+      const p2Pts = smart.p2Pts ?? 4;
+      const p3Pts = hasEssay ? (smart.p3Pts ?? 3) : 0;
+
+      document.getElementById("readyGradeSelect").value = grade;
+      document.getElementById("readyExamTitle").value = examTitle;
+      document.getElementById("readyDuration").value = duration;
+      document.getElementById("readyP1Count").value = p1Count;
+      document.getElementById("readyP1Pts").value = p1Pts;
+      document.getElementById("readyP2Count").value = p2Big;
+      document.getElementById("readyP2Pts").value = p2Pts;
+      document.getElementById("readyP3Count").value = p3Count;
+      document.getElementById("readyP3Pts").value = p3Pts;
+
+      const filesLabel = [readyMatrixState.matrixFileName, readyMatrixState.specFileName].filter(Boolean).join(" + ");
+      const rowInfo = (parsed && parsed.rows.length > 0) ? ` • Nhận diện ${parsed.rows.length} bài học` : "";
+      document.getElementById("readyDetectedHeadline").textContent = `Nguồn đã nạp: ${filesLabel}${rowInfo}`;
+
+      const prevEl = document.getElementById("readyMatrixPreviewHtml");
+      prevEl.innerHTML = combinedHtml;
+      prevEl.querySelectorAll("table").forEach(tbl => {
+        tbl.className = "w-full border-collapse text-[11px] mb-3";
+        tbl.querySelectorAll("td, th").forEach(c => {
+          c.className = "border border-slate-300 p-1.5";
+        });
+      });
+    }
+
+    function clearReadyMatrixData() {
+      readyMatrixState.matrixFileName = "";
+      readyMatrixState.specFileName = "";
+      readyMatrixState.matrixHtml = "";
+      readyMatrixState.specHtml = "";
+      readyMatrixState.matrixStructuredText = "";
+      readyMatrixState.specStructuredText = "";
+      readyMatrixState.parsedTemplate = null;
+      document.getElementById("readyMatrixFileName").textContent = "Chưa chọn file...";
+      document.getElementById("readyMatrixFileName").className = "text-xs font-bold text-slate-500 italic";
+      document.getElementById("readySpecFileName").textContent = "Không bắt buộc nếu đã gộp chung";
+      document.getElementById("readySpecFileName").className = "text-xs font-bold text-slate-500 italic";
+      document.getElementById("readyMatrixSummaryBox").classList.add("hidden");
+    }
+
+    function transferReadyMatrixToBuilder() {
+      const parsed = readyMatrixState.parsedTemplate;
+      if (!parsed || !Array.isArray(parsed.rows) || parsed.rows.length === 0) {
+        alert("File vừa nạp không có bảng bài học chuẩn dạng 'Bài 1...', 'Bài 2...' để tự điền vào Chế độ 1. Bạn vẫn có thể bấm nút Sinh Đề Bằng Gemini AI ngay ở Chế độ 2!");
+        return;
+      }
+      const grade = document.getElementById("readyGradeSelect").value;
+      document.getElementById("perGradeSelect").value = grade;
+      periodicState.grade = grade;
+      document.getElementById("perGradeBadgeLabel").textContent = `Lớp ${grade}`;
+      document.getElementById("perExamTitleInput").value = document.getElementById("readyExamTitle").value;
+      document.getElementById("perDuration").value = document.getElementById("readyDuration").value;
+      periodicState.part1Pts = parseFloat(document.getElementById("readyP1Pts").value) || 0;
+      periodicState.part2Pts = parseFloat(document.getElementById("readyP2Pts").value) || 0;
+      periodicState.part3Pts = parseFloat(document.getElementById("readyP3Pts").value) || 0;
+      periodicState.templateMode = periodicState.part3Pts > 0 ? "builtin_16col" : "builtin_13col";
+      periodicState.rows = JSON.parse(JSON.stringify(parsed.rows));
+      renderPeriodicTemplateDropdown();
+      syncPartScoreInputsUI();
+      updatePeriodicGradeHintUI();
+      renderPeriodicLessonPicker();
+      renderPeriodicMatrixBuilder();
+      setPeriodicWorkMode("builder");
+    }
+
+    function buildTotalsFromReadyInputs() {
+      const grade = document.getElementById("readyGradeSelect").value;
+      const p1Count = Math.max(0, parseInt(document.getElementById("readyP1Count").value, 10) || 0);
+      const p2Big = Math.max(0, parseInt(document.getElementById("readyP2Count").value, 10) || 0);
+      const p3Count = Math.max(0, parseInt(document.getElementById("readyP3Count").value, 10) || 0);
+      const p1Pts = Math.max(0, parseFloat(document.getElementById("readyP1Pts").value) || 0);
+      const p2Pts = Math.max(0, parseFloat(document.getElementById("readyP2Pts").value) || 0);
+      const p3Pts = Math.max(0, parseFloat(document.getElementById("readyP3Pts").value) || 0);
+      const hasEssay = p3Count > 0 || p3Pts > 0;
+
+      if (readyMatrixState.parsedTemplate && Array.isArray(readyMatrixState.parsedTemplate.rows) && readyMatrixState.parsedTemplate.rows.length > 0) {
+        periodicState.grade = grade;
+        periodicState.part1Pts = p1Pts;
+        periodicState.part2Pts = p2Pts;
+        periodicState.part3Pts = hasEssay ? p3Pts : 0;
+        periodicState.rows = JSON.parse(JSON.stringify(readyMatrixState.parsedTemplate.rows));
+      }
+
+      const scalePts = +(p1Pts + p2Pts + (hasEssay ? p3Pts : 0)).toFixed(2) || 10;
+      const tf_total = p2Big * 4;
+      const pctOf = (v) => Math.round((v / scalePts) * 1000) / 10;
+
+      const parsedRows = (readyMatrixState.parsedTemplate && readyMatrixState.parsedTemplate.rows) ? readyMatrixState.parsedTemplate.rows : [];
+      if (parsedRows.length > 0) {
+        const t = computePeriodicTotals();
+        t.hasEssay = hasEssay;
+        t.part1Pts = p1Pts; t.part2Pts = p2Pts; t.part3Pts = hasEssay ? p3Pts : 0;
+        t.mcq_total = p1Count;
+        t.tf_big_questions = p2Big;
+        t.tf_total = tf_total;
+        t.tl_total = hasEssay ? p3Count : 0;
+        t.tn_pts = +(p1Pts + p2Pts).toFixed(2);
+        t.tl_pts = hasEssay ? p3Pts : 0;
+        t.grand_pts = +(t.tn_pts + t.tl_pts).toFixed(2);
+        t.pct_mcq_total = pctOf(p1Pts);
+        t.pct_tf_total = pctOf(p2Pts);
+        t.pct_tl_total = hasEssay ? pctOf(p3Pts) : 0;
+        t.pct_tn_total = +(t.pct_mcq_total + t.pct_tf_total).toFixed(1);
+        t.ptsPerTl = (hasEssay && p3Count > 0) ? (p3Pts / p3Count) : 0;
+        return t;
+      }
+
+      return {
+        hasEssay,
+        part1Pts: p1Pts, part2Pts: p2Pts, part3Pts: hasEssay ? p3Pts : 0, scalePts,
+        ptsPerMcq: p1Count > 0 ? p1Pts / p1Count : 0,
+        ptsPerTf: tf_total > 0 ? p2Pts / tf_total : 0,
+        ptsPerTl: (hasEssay && p3Count > 0) ? p3Pts / p3Count : 0,
+        enrichedRows: [],
+        mcq_nb: p1Count, mcq_th: 0, mcq_vd: 0, mcq_total: p1Count,
+        tf_nb: tf_total, tf_th: 0, tf_vd: 0, tf_total, tf_big_questions: p2Big,
+        tl_nb: 0, tl_th: 0, tl_vd: hasEssay ? p3Count : 0, tl_total: hasEssay ? p3Count : 0,
+        tn_total_cmds: p1Count + tf_total, tn_pts: +(p1Pts + p2Pts).toFixed(2), tl_pts: hasEssay ? p3Pts : 0, grand_pts: scalePts,
+        tot_nb: p1Count + tf_total, tot_th: 0, tot_vd: hasEssay ? p3Count : 0,
+        pct_mcq_nb: pctOf(p1Pts), pct_mcq_th: 0, pct_mcq_vd: 0, pct_mcq_total: pctOf(p1Pts),
+        pct_tf_nb: pctOf(p2Pts), pct_tf_th: 0, pct_tf_vd: 0, pct_tf_total: pctOf(p2Pts),
+        pct_tl_nb: 0, pct_tl_th: 0, pct_tl_vd: hasEssay ? pctOf(p3Pts) : 0, pct_tl_total: hasEssay ? pctOf(p3Pts) : 0,
+        pct_tn_total: +(pctOf(p1Pts) + pctOf(p2Pts)).toFixed(1),
+        pct_nb: 40, pct_th: 30, pct_vd: 30
+      };
+    }
+
+    async function generatePeriodicFromReadyMatrixAI() {
+      const matrixContent = [readyMatrixState.matrixStructuredText, readyMatrixState.specStructuredText].filter(Boolean).join("\n\n=== BẢNG ĐẶC TẢ BỔ SUNG ===\n\n");
+      if (!matrixContent.trim()) {
+        alert("Vui lòng nạp file Word Ma trận / Bảng đặc tả (hoặc dán nội dung) trước khi sinh đề!");
+        return;
+      }
+
+      const grade = document.getElementById("readyGradeSelect").value;
+      const examTitle = (document.getElementById("readyExamTitle").value.trim() || "KIỂM TRA ĐỊNH KÌ").toUpperCase();
+      const duration = parseInt(document.getElementById("readyDuration").value, 10) || 45;
+      const extraNote = (document.getElementById("readyExtraNote")?.value || "").trim();
+
+      document.getElementById("perGradeSelect").value = grade;
+      document.getElementById("perExamTitleInput").value = examTitle;
+      document.getElementById("perDuration").value = duration;
+
+      const meta = getPeriodicMeta();
+      const totals = buildTotalsFromReadyInputs();
+      const p1Count = totals.mcq_total;
+      const p2Big = totals.tf_big_questions;
+      const p3Count = totals.hasEssay ? totals.tl_total : 0;
+      const perEssayPts = p3Count > 0 ? +(totals.part3Pts / p3Count).toFixed(2) : 0;
+
+      const logBox = document.getElementById("readyAiLogConsole");
+      const btn = document.getElementById("btnGenFromReadyAI");
+      logBox.classList.remove("hidden");
+      logBox.innerHTML = `<div class="text-amber-300 font-bold">🚀 Đang sinh 2 Đề gốc bám sát 100% Ma trận &amp; Bảng đặc tả đã nạp (${examTitle} - Tin học ${grade})...</div>`;
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      const appendLog = (msg) => {
+        logBox.innerHTML += `<div>${msg}</div>`;
+        logBox.scrollTop = logBox.scrollHeight;
+      };
+
+      const strictGradeRule = (grade === "10" || grade === "11")
+        ? `QUY TẮC TUYỆT ĐỐI CHO TIN HỌC LỚP ${grade}: TẤT CẢ câu hỏi Phần I, Phần II và Phần III (Tự luận) PHẢI bám sát 100% nội dung, khái niệm, ví dụ trong SÁCH GIÁO KHOA TIN HỌC ${grade} (Kết nối tri thức với cuộc sống), KHÔNG đưa kiến thức ngoài SGK.`
+        : `QUY TẮC TUYỆT ĐỐI CHO TIN HỌC LỚP 12: Bám sát SGK Tin học 12 (Kết nối tri thức). Đề có câu hỏi mức độ Biết, Hiểu và Vận dụng, TUYỆT ĐỐI KHÔNG RA CÂU HỎI MỨC ĐỘ VẬN DỤNG CAO.`;
+
+      const dualCodeRule = `Nếu câu hỏi có mã lập trình Python, bắt buộc viết kèm khối mã C++ tương đương ngay liền sau (bọc trong \`\`\`python ... \`\`\` và \`\`\`cpp ... \`\`\`).`;
+
+      const buildReadyPrompt = (originNum) => `Bạn là giáo viên Tin học giỏi của Trường THPT Số 2 Bảo Thắng.
+Hãy soạn **ĐỀ GỐC ${originNum}** cho kỳ **${examTitle}** – Môn Tin học lớp ${grade} (${duration} phút) BÁM SÁT 100% MA TRẬN VÀ BẢNG ĐẶC TẢ DƯỚI ĐÂY.
+${originNum === 2 ? "LƯU Ý QUAN TRỌNG: Đây là ĐỀ GỐC 2 — tất cả câu hỏi, số liệu và tình huống phải KHÁC BIỆT HOÀN TOÀN (không trùng lặp) so với Đề gốc 1, nhưng tuân thủ chính xác cùng Ma trận & Bảng đặc tả!" : ""}
+${strictGradeRule}
+${dualCodeRule}
+${extraNote ? "Yêu cầu bổ sung của giáo viên: " + extraNote : ""}
+
+=== NỘI DUNG MA TRẬN & BẢNG ĐẶC TẢ ĐÃ NẠP ===
+${matrixContent.slice(0, 14000)}
+=== HẾT MA TRẬN & BẢNG ĐẶC TẢ ===
+
+YÊU CẦU SỐ LƯỢNG CÂU CHÍNH XÁC:
+- PHẦN I (Trắc nghiệm nhiều lựa chọn): ĐÚNG ${p1Count} câu (tổng ${totals.part1Pts} điểm).
+- PHẦN II (Trắc nghiệm Đúng/Sai): ĐÚNG ${p2Big} câu lớn, mỗi câu có đúng 4 ý a, b, c, d (tổng ${totals.part2Pts} điểm).
+${p3Count > 0 ? `- PHẦN III (Tự luận): ĐÚNG ${p3Count} câu tự luận (mỗi câu ${perEssayPts} điểm, tổng ${totals.part3Pts} điểm) theo đúng bài học và mức độ trong Ma trận & Bảng đặc tả.` : "- PHẦN III (Tự luận): Không có (trả về mảng rỗng [])."}
+
+QUY TẮC ĐỊNH DẠNG BẮT BUỘC (KHÔNG LẶP KÍ HIỆU):
+- Trong mảng "options": CHỈ ghi nội dung phương án, TUYỆT ĐỐI KHÔNG ghi "A.", "B.", "C.", "D." hay "A)", "B)" ở đầu mỗi phương án!
+- Trong "items" Phần II: CHỈ ghi nội dung mệnh đề, TUYỆT ĐỐI KHÔNG ghi "a)", "b)", "c)", "d)" ở đầu!
+- Trong "q" và "stem": KHÔNG ghi "Câu 1.", "Câu 2." ở đầu!
+
+Trả về DUY NHẤT đối tượng JSON hợp lệ:
+{
+  "part1": [
+    {"q": "Nội dung câu hỏi", "options": ["Phương án 1", "Phương án 2", "Phương án 3", "Phương án 4"], "ans": 0, "grade": "${grade}", "topic": "Tên bài học trong ma trận", "level": "Biết|Hiểu|Vận dụng", "explain": "Giải thích ngắn"}
+  ],
+  "part2": [
+    {"id": 1, "group": "CHUNG", "stem": "Đoạn dẫn tình huống câu 1", "topic": "Tên bài học trong ma trận", "items": [{"text": "Nội dung mệnh đề 1", "ans": true, "explain": "..."}, {"text": "Nội dung mệnh đề 2", "ans": false, "explain": "..."}, {"text": "Nội dung mệnh đề 3", "ans": true, "explain": "..."}, {"text": "Nội dung mệnh đề 4", "ans": false, "explain": "..."}]}
+  ],
+  "part3": [
+    {"q": "Nội dung câu hỏi tự luận", "points": ${perEssayPts || 1.5}, "topic": "Tên bài học trong ma trận", "level": "Biết|Hiểu|Vận dụng", "answer": "Gợi ý đáp án và thang điểm"}
+  ]
+}`;
+
+      try {
+        appendLog("📝 Bước 1/2: Đang sinh Đề Gốc 1 theo đúng Ma trận & Bảng đặc tả đã nạp...");
+        const res1 = await callGeminiWithAutoFallback(buildReadyPrompt(1), appendLog, true);
+        const d1 = res1.parsed;
+        if (!d1 || !Array.isArray(d1.part1)) throw new Error("Dữ liệu Đề gốc 1 từ AI không hợp lệ.");
+
+        appendLog("📝 Bước 2/2: Đang sinh Đề Gốc 2 (độc lập câu hỏi, cùng Ma trận & Đặc tả)...");
+        const res2 = await callGeminiWithAutoFallback(buildReadyPrompt(2), appendLog, true);
+        const d2 = res2.parsed;
+        if (!d2 || !Array.isArray(d2.part1)) throw new Error("Dữ liệu Đề gốc 2 từ AI không hợp lệ.");
+
+        (d1.part2 || []).forEach((q, idx) => { q.id = idx + 1; q.group = "CHUNG"; });
+        (d2.part2 || []).forEach((q, idx) => { q.id = idx + 1; q.group = "CHUNG"; });
+
+        const normReadyP3 = (arr) => {
+          if (p3Count <= 0) return [];
+          const list = Array.isArray(arr) ? arr : [];
+          return list.slice(0, p3Count).map((it, idx) => ({
+            q: it.q || `Câu hỏi tự luận số ${idx + 1}`,
+            points: Number(it.points) || perEssayPts,
+            topic: it.topic || `Tin học ${grade}`,
+            level: it.level || "Vận dụng",
+            answer: it.answer || "Chấm theo hướng dẫn SGK."
+          }));
+        };
+
+        const exam1 = sanitizeExamData({
+          id: "per_ready1_" + Date.now(),
+          code: "GOC1",
+          title: `${examTitle} – MÔN TIN HỌC ${grade} (ĐỀ GỐC 1)`,
+          source: "AI",
+          createdAt: new Date().toLocaleString("vi-VN"),
+          part1: d1.part1 || [],
+          part2: d1.part2 || [],
+          part3: normReadyP3(d1.part3)
+        });
+
+        const exam2 = sanitizeExamData({
+          id: "per_ready2_" + (Date.now() + 1),
+          code: "GOC2",
+          title: `${examTitle} – MÔN TIN HỌC ${grade} (ĐỀ GỐC 2)`,
+          source: "AI",
+          createdAt: new Date().toLocaleString("vi-VN"),
+          part1: d2.part1 || [],
+          part2: d2.part2 || [],
+          part3: normReadyP3(d2.part3)
+        });
+
+        periodicState.generatedPackage = {
+          meta,
+          templateCfg: {
+            id: "from_ready",
+            name: readyMatrixState.matrixFileName || "Ma trận đã nạp",
+            hasEssay: totals.hasEssay,
+            colLabels: { mcq: "TNKQ nhiều LC", tf: "TNKQ đúng - sai", tl: "TL" }
+          },
+          rows: JSON.parse(JSON.stringify(periodicState.rows || [])),
+          totals,
+          exam1,
+          exam2,
+          uploadedRawMatrixHtml: readyMatrixState.matrixHtml,
+          uploadedRawSpecHtml: readyMatrixState.specHtml
+        };
+        periodicState.editingKey = null;
+
+        appendLog(`🎉 HOÀN TẤT! Đã sinh thành công 2 Đề gốc (${exam1.part1.length} câu P.I, ${exam1.part2.length} câu P.II${exam1.part3.length ? `, ${exam1.part3.length} câu P.III Tự luận` : ""}) theo đúng Ma trận & Bảng đặc tả đã nạp (Model: ${res1.model})!`);
+        renderPeriodicPackagePreview();
+        if (!totals.enrichedRows || totals.enrichedRows.length === 0) {
+          document.getElementById("perPrevPane-matrix").innerHTML = readyMatrixState.matrixHtml || "";
+          document.getElementById("perPrevPane-spec").innerHTML = readyMatrixState.specHtml || readyMatrixState.matrixHtml || "";
+        }
+        switchPeriodicPreviewTab("origins");
+        document.getElementById("periodicOutputSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        appendLog(`<span class="text-rose-400 font-bold">❌ LỖI: ${err.message}</span>`);
+        appendLog(`<span class="text-amber-200">💡 Mẹo: Bạn có thể bấm nút <b>"Sinh Nhanh Từ Ngân Hàng Đề"</b> bên cạnh để tạo ngay đề không cần API Key!</span>`);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    function generatePeriodicFromReadyMatrixOffline() {
+      const parsed = readyMatrixState.parsedTemplate;
+      const grade = document.getElementById("readyGradeSelect").value;
+      const examTitle = (document.getElementById("readyExamTitle").value.trim() || "KIỂM TRA ĐỊNH KÌ").toUpperCase();
+      const duration = parseInt(document.getElementById("readyDuration").value, 10) || 45;
+
+      document.getElementById("perGradeSelect").value = grade;
+      document.getElementById("perExamTitleInput").value = examTitle;
+      document.getElementById("perDuration").value = duration;
+      periodicState.grade = grade;
+      periodicState.part1Pts = parseFloat(document.getElementById("readyP1Pts").value) || 0;
+      periodicState.part2Pts = parseFloat(document.getElementById("readyP2Pts").value) || 0;
+      periodicState.part3Pts = parseFloat(document.getElementById("readyP3Pts").value) || 0;
+      periodicState.templateMode = periodicState.part3Pts > 0 ? "builtin_16col" : "builtin_13col";
+
+      if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+        periodicState.rows = JSON.parse(JSON.stringify(parsed.rows));
+      } else {
+        const p1Count = parseInt(document.getElementById("readyP1Count").value, 10) || 12;
+        const p2Big = parseInt(document.getElementById("readyP2Count").value, 10) || 4;
+        const p3Count = parseInt(document.getElementById("readyP3Count").value, 10) || 0;
+        periodicState.rows = [{
+          grade,
+          topic: `Tổng hợp Tin học ${grade}`,
+          lesson: `Lớp ${grade} - Bài 1: Kiến thức theo Ma trận đã nạp`,
+          mcq_nb: Math.ceil(p1Count * 0.5),
+          mcq_th: Math.floor(p1Count * 0.5),
+          mcq_vd: 0,
+          tf_nb: p2Big * 2,
+          tf_th: p2Big * 2,
+          tf_vd: 0,
+          tl_nb: 0,
+          tl_th: 0,
+          tl_vd: p3Count
+        }];
+      }
+
+      generatePeriodicExamPackageOffline();
+      switchPeriodicPreviewTab("origins");
+      document.getElementById("periodicOutputSection").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function escapeHtml(str) {
