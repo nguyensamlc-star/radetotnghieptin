@@ -956,7 +956,7 @@
                 <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
                   <i class="fa-solid fa-table-cells text-emerald-700"></i>Xem Trước Bảng Đáp Án Chuẩn Bộ GD&amp;ĐT (Khổ A4 Ngang • 1 Trang In)
                 </h4>
-                <p class="text-[11px] text-slate-500">Câu 1–24 hiển thị đáp án <code>A/B/C/D</code>; Câu 25–30 hiển thị Phần II Đúng/Sai dạng <code>Đ,S,Đ,S</code> đúng chuẩn bảng đáp án chính thức của Bộ GD&amp;ĐT.</p>
+                <p class="text-[11px] text-slate-500">Câu 1–24 hiển thị đáp án <code>A/B/C/D</code>; Câu 25–30 hiển thị Phần II Đúng/Sai viết liền không dấu phẩy dạng <code>ĐSSĐ</code>, xếp liền một cột từ câu 1 đến hết.</p>
               </div>
               <button type="button" onclick="downloadBatchAnswerKeyDocx()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow-xs flex items-center gap-1.5">
                 <i class="fa-solid fa-file-word"></i>Tải Bảng Đáp Án Này (.docx)
@@ -5078,7 +5078,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
     function formatPart2MoetString(q) {
       const items = (q && Array.isArray(q.items)) ? q.items : [];
       const arr = [0, 1, 2, 3].map(sIdx => (items[sIdx] && items[sIdx].ans) ? "Đ" : "S");
-      return arr.join(",");
+      return arr.join("");
     }
 
     function buildSingleExamAnswerKeyNodes(exam, includeDocBanner = false) {
@@ -5105,14 +5105,14 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
                   children: [
                     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 15 }, children: [new TextRun({ text: meta.deptName.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
                     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 15 }, children: [new TextRun({ text: meta.schoolName.toUpperCase(), bold: true, font: "Times New Roman", size: 21 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 20 }, children: [new TextRun({ text: "ĐÁP ÁN CHÍNH THỨC", bold: true, font: "Times New Roman", size: 21 })] })
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 40 }, children: [new TextRun({ text: "ĐÁP ÁN CHÍNH THỨC", bold: true, font: "Times New Roman", size: 21 })] })
                   ]
                 }),
                 new TableCell({
                   width: { size: 54, type: WidthType.PERCENTAGE },
                   children: [
                     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 15 }, children: [new TextRun({ text: meta.examHeader.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 20 }, children: [new TextRun({ text: meta.subjectLine || "Môn: Tin học", bold: true, font: "Times New Roman", size: 21 })] })
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 40 }, children: [new TextRun({ text: meta.subjectLine || "Môn: Tin học", bold: true, font: "Times New Roman", size: 21 })] })
                   ]
                 })
               ]
@@ -5139,16 +5139,15 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         }));
       }
 
-      // 2 side-by-side compact blocks of 15 rows (Câu/Đề | Mã đề || Câu/Đề | Mã đề) so 30 questions fit in half an A4 portrait page
-      const half = Math.ceil(allEntries.length / 2);
-      const cellPad = { top: 22, bottom: 22, left: 40, right: 40 };
-      const makeCell = (txt, isBold = false, wPct = 25) => new TableCell({
-        width: { size: wPct, type: WidthType.PERCENTAGE },
+      // Single continuous vertical column from Câu 1 to end (no column splitting), compact to fit 1 A4 page
+      const cellPad = { top: 14, bottom: 14, left: 60, right: 60 };
+      const makeCell = (txt, isBold = false, wDxa = 2200) => new TableCell({
+        width: { size: wDxa, type: WidthType.DXA },
         verticalAlign: VerticalAlign.CENTER,
         margins: cellPad,
         children: [new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { before: 10, after: 10 },
+          spacing: { before: 6, after: 6 },
           children: [new TextRun({ text: String(txt), bold: isBold, font: "Times New Roman", size: 20 })]
         })]
       });
@@ -5158,30 +5157,25 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell("Câu/Đề", true, 18),
-            makeCell(String(exam.code), true, 32),
-            makeCell("Câu/Đề", true, 18),
-            makeCell(String(exam.code), true, 32)
+            makeCell("Câu/Đề", true, 1800),
+            makeCell(String(exam.code), true, 2800)
           ]
         })
       ];
 
-      for (let r = 0; r < half; r++) {
-        const left = allEntries[r];
-        const right = allEntries[r + half];
+      allEntries.forEach(entry => {
         rows.push(new TableRow({
           cantSplit: true,
           children: [
-            makeCell(left ? left.num : "", false, 18),
-            makeCell(left ? left.val : "", false, 32),
-            makeCell(right ? right.num : "", false, 18),
-            makeCell(right ? right.val : "", false, 32)
+            makeCell(entry.num, false, 1800),
+            makeCell(entry.val, false, 2800)
           ]
         }));
-      }
+      });
 
       nodes.push(new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
+        alignment: AlignmentType.CENTER,
+        width: { size: 4600, type: WidthType.DXA },
         borders: fullBorders,
         rows
       }));
@@ -5512,8 +5506,8 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         let padH = 36;
         let lineSpace = 12;
         if (n >= 17) {
-          cellFontSize = 14;     // 7pt for 17-24 codes (fits "Đ,S,Đ,S" on 1 line across 24 columns)
-          headerFontSize = 15;
+          cellFontSize = 16;     // 8pt for 17-24 codes (fits "ĐSSĐ" cleanly on 1 line across 24 columns)
+          headerFontSize = 16;
           padV = 14;
           padH = 12;
           lineSpace = 6;
@@ -5595,7 +5589,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           }));
         }
 
-        // Rows (maxP1 + 1) .. (maxP1 + maxP2): Part II (Đ,S,Đ,S)
+        // Rows (maxP1 + 1) .. (maxP1 + maxP2): Part II (ĐSSĐ)
         for (let p2Idx = 0; p2Idx < maxP2; p2Idx++) {
           const rowNum = maxP1 + p2Idx + 1;
           tableRows.push(new TableRow({
