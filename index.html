@@ -866,12 +866,15 @@
                   <input type="checkbox" id="exportIncludeAnsInExam" class="accent-emerald-600 rounded" />
                   <span>Kèm thêm bảng đáp án ở trang cuối file đề thi (bỏ tick để in phát trực tiếp cho học sinh)</span>
                 </label>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="exportSingleBoGdExam()" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs py-2.5 px-3.5 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button type="button" onclick="exportSingleBoGdExam()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow transition flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-file-word"></i>Xuất Đề Gốc (.docx)
                   </button>
-                  <button type="button" onclick="exportSingleBoGdAnswerKey()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs py-2.5 px-3.5 rounded-xl shadow transition flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-table-list"></i>Tải Đáp Án Đề Này (.docx)
+                  <button type="button" onclick="exportSingleBoGdAnswerKey()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-table-list"></i>Đáp Án Word (.docx)
+                  </button>
+                  <button type="button" onclick="exportSingleBoGdAnswerKeyExcel()" class="bg-green-700 hover:bg-green-600 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-file-excel"></i>Đáp Án Excel (.xlsx)
                   </button>
                 </div>
               </div>
@@ -937,14 +940,17 @@
               <p class="text-xs text-teal-100 mt-0.5">Mỗi mã đề đã được đảo ngẫu nhiên thứ tự câu hỏi Phần I, đảo phương án A/B/C/D và đảo các ý a/b/c/d trong Phần II (giữ đúng nhóm Chung, CS, ICT).</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" onclick="downloadBatchAnswerKeyDocx()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                <i class="fa-solid fa-table"></i>Tải Bảng Đáp Án Chuẩn Bộ GD&amp;ĐT (<span id="batchAnsBtnCount">8</span> Đề)
+              <button type="button" onclick="downloadBatchAnswerKeyDocx()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-word"></i>Đáp Án Word (<span id="batchAnsBtnCount">8</span> Đề)
               </button>
-              <button type="button" onclick="downloadBatchAllZip()" id="btnDownloadBatchZip" class="bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                <i class="fa-solid fa-file-zipper"></i>Tải Trọn Bộ Đề + Đáp Án (.zip)
+              <button type="button" onclick="downloadBatchAnswerKeyExcel()" class="bg-green-500 hover:bg-green-400 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i>Tải Đáp Án Excel (.xlsx)
               </button>
-              <button type="button" onclick="downloadBatchCombinedExamsDocx()" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5">
-                <i class="fa-solid fa-book-open"></i>Gộp Tất Cả Đề Vào 1 File Word
+              <button type="button" onclick="downloadBatchAllZip()" id="btnDownloadBatchZip" class="bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-file-zipper"></i>Trọn Bộ Đề + Đáp Án (.zip)
+              </button>
+              <button type="button" onclick="downloadBatchCombinedExamsDocx()" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-xs px-3 py-2.5 rounded-xl flex items-center gap-1.5">
+                <i class="fa-solid fa-book-open"></i>Gộp 1 File Word
               </button>
             </div>
           </div>
@@ -958,9 +964,14 @@
                 </h4>
                 <p class="text-[11px] text-slate-500">Câu 1–24 hiển thị đáp án <code>A/B/C/D</code>; Câu 25–30 hiển thị Phần II Đúng/Sai viết liền không dấu phẩy dạng <code>ĐSSĐ</code>, xếp liền một cột từ câu 1 đến hết.</p>
               </div>
-              <button type="button" onclick="downloadBatchAnswerKeyDocx()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow-xs flex items-center gap-1.5">
-                <i class="fa-solid fa-file-word"></i>Tải Bảng Đáp Án Này (.docx)
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="downloadBatchAnswerKeyDocx()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow-xs flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-word"></i>Tải File Word (.docx)
+                </button>
+                <button type="button" onclick="downloadBatchAnswerKeyExcel()" class="bg-green-700 hover:bg-green-600 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow-xs flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-excel"></i>Tải File Excel (.xlsx)
+                </button>
+              </div>
             </div>
             <div id="shuffledBatchMoetPreview" class="overflow-x-auto max-h-[420px] overflow-y-auto"></div>
           </div>
@@ -5626,6 +5637,227 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       return await Packer.toBlob(doc);
     }
 
+    function excelColLetter(colIndex1Based) {
+      let s = "";
+      let n = colIndex1Based;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function escapeXmlText(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    async function buildAnswerKeyXlsxBlob(examsList) {
+      if (typeof JSZip === "undefined") {
+        throw new Error("Thư viện JSZip chưa sẵn sàng để tạo file Excel (.xlsx).");
+      }
+      const list = Array.isArray(examsList) ? examsList : [];
+      if (list.length === 0) {
+        throw new Error("Không có dữ liệu mã đề để xuất Excel.");
+      }
+
+      const letters = ["A", "B", "C", "D"];
+      const shared = [];
+      const sharedMap = new Map();
+      const addSharedStr = (val) => {
+        const s = String(val ?? "");
+        if (!sharedMap.has(s)) {
+          sharedMap.set(s, shared.length);
+          shared.push(s);
+        }
+        return sharedMap.get(s);
+      };
+
+      const nExams = list.length;
+      const totalCols = 1 + nExams;
+      const lastCol = excelColLetter(totalCols);
+      const maxP1 = Math.max(0, ...list.map(e => (e.part1 || []).length));
+      const maxP2 = Math.max(0, ...list.map(e => (e.part2 || []).length));
+      const totalRows = 2 + maxP1 + maxP2;
+
+      const rowsXml = [];
+
+      // Row 1: A1="Câu hỏi", B1="Mã đề thi" (merged B1:<lastCol>1 when nExams > 1)
+      let r1 = `<c r="A1" s="1" t="s"><v>${addSharedStr("Câu hỏi")}</v></c>`;
+      r1 += `<c r="B1" s="1" t="s"><v>${addSharedStr("Mã đề thi")}</v></c>`;
+      for (let i = 1; i < nExams; i++) {
+        r1 += `<c r="${excelColLetter(2 + i)}1" s="1"/>`;
+      }
+      rowsXml.push(`<row r="1">${r1}</row>`);
+
+      // Row 2: A2 (merged with A1), B2..lastCol2 = mã đề (stored as text so leading zeros like 0501 are preserved)
+      let r2 = `<c r="A2" s="1"/>`;
+      list.forEach((ex, i) => {
+        r2 += `<c r="${excelColLetter(2 + i)}2" s="1" t="s"><v>${addSharedStr(String(ex.code || ""))}</v></c>`;
+      });
+      rowsXml.push(`<row r="2">${r2}</row>`);
+
+      // Rows 3 .. (2 + maxP1): Part I (A/B/C/D)
+      for (let qIdx = 0; qIdx < maxP1; qIdx++) {
+        const rn = 3 + qIdx;
+        let rowCells = `<c r="A${rn}" s="1"><v>${qIdx + 1}</v></c>`;
+        list.forEach((ex, i) => {
+          const q = (ex.part1 || [])[qIdx];
+          const ansChar = q ? (letters[q.ans] || "A") : "";
+          rowCells += `<c r="${excelColLetter(2 + i)}${rn}" s="2" t="s"><v>${addSharedStr(ansChar)}</v></c>`;
+        });
+        rowsXml.push(`<row r="${rn}">${rowCells}</row>`);
+      }
+
+      // Rows (3 + maxP1) .. (2 + maxP1 + maxP2): Part II (ĐSSĐ)
+      for (let p2Idx = 0; p2Idx < maxP2; p2Idx++) {
+        const rn = 3 + maxP1 + p2Idx;
+        const qNum = maxP1 + p2Idx + 1;
+        let rowCells = `<c r="A${rn}" s="1"><v>${qNum}</v></c>`;
+        list.forEach((ex, i) => {
+          const q = (ex.part2 || [])[p2Idx];
+          const valStr = q ? formatPart2MoetString(q) : "";
+          rowCells += `<c r="${excelColLetter(2 + i)}${rn}" s="2" t="s"><v>${addSharedStr(valStr)}</v></c>`;
+        });
+        rowsXml.push(`<row r="${rn}">${rowCells}</row>`);
+      }
+
+      const merges = [`<mergeCell ref="A1:A2"/>`];
+      if (nExams > 1) {
+        merges.push(`<mergeCell ref="B1:${lastCol}1"/>`);
+      }
+
+      const sheet1Xml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<dimension ref="A1:${lastCol}${totalRows}"/>` +
+        `<sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews>` +
+        `<sheetFormatPr defaultRowHeight="15"/>` +
+        `<cols><col min="1" max="1" width="10" customWidth="1"/><col min="2" max="${totalCols}" width="12" customWidth="1"/></cols>` +
+        `<sheetData>${rowsXml.join("")}</sheetData>` +
+        `<mergeCells count="${merges.length}">${merges.join("")}</mergeCells>` +
+        `</worksheet>`;
+
+      const sstXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${shared.length}" uniqueCount="${shared.length}">` +
+        shared.map(s => `<si><t>${escapeXmlText(s)}</t></si>`).join("") +
+        `</sst>`;
+
+      const stylesXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<fonts count="2">` +
+        `<font><sz val="11"/><name val="Calibri"/></font>` +
+        `<font><b/><sz val="11"/><name val="Calibri"/></font>` +
+        `</fonts>` +
+        `<fills count="2">` +
+        `<fill><patternFill patternType="none"/></fill>` +
+        `<fill><patternFill patternType="gray125"/></fill>` +
+        `</fills>` +
+        `<borders count="2">` +
+        `<border><left/><right/><top/><bottom/><diagonal/></border>` +
+        `<border><left style="thin"><color rgb="FFD9D9D9"/></left><right style="thin"><color rgb="FFD9D9D9"/></right><top style="thin"><color rgb="FFD9D9D9"/></top><bottom style="thin"><color rgb="FFD9D9D9"/></bottom><diagonal/></border>` +
+        `</borders>` +
+        `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+        `<cellXfs count="3">` +
+        `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+        `<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+        `</cellXfs>` +
+        `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
+        `</styleSheet>`;
+
+      const contentTypesXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+        `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+        `<Default Extension="xml" ContentType="application/xml"/>` +
+        `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+        `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+        `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+        `<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>` +
+        `</Types>`;
+
+      const rootRelsXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+        `</Relationships>`;
+
+      const workbookXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+        `<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>` +
+        `</workbook>`;
+
+      const wbRelsXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+        `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+        `<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>` +
+        `</Relationships>`;
+
+      const zip = new JSZip();
+      zip.file("[Content_Types].xml", contentTypesXml);
+      zip.file("_rels/.rels", rootRelsXml);
+      zip.file("xl/workbook.xml", workbookXml);
+      zip.file("xl/_rels/workbook.xml.rels", wbRelsXml);
+      zip.file("xl/styles.xml", stylesXml);
+      zip.file("xl/sharedStrings.xml", sstXml);
+      zip.file("xl/worksheets/sheet1.xml", sheet1Xml);
+
+      return await zip.generateAsync({
+        type: "blob",
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+    }
+
+    async function exportSingleBoGdAnswerKeyExcel() {
+      try {
+        const codeInput = document.getElementById("exportSingleCode");
+        const customCode = (codeInput?.value || state.currentExam.code || "0501").trim().toUpperCase();
+        const examCopy = sanitizeExamData(JSON.parse(JSON.stringify(state.currentExam)));
+        examCopy.code = customCode;
+        const blob = await buildAnswerKeyXlsxBlob([examCopy]);
+        saveAs(blob, `DapAn_Ma_${customCode}.xlsx`);
+      } catch (err) {
+        alert("Lỗi khi xuất file Excel đáp án: " + err.message);
+      }
+    }
+
+    async function downloadBatchAnswerExcelAt(idx) {
+      try {
+        const ex = exportBatchState.exams[idx];
+        if (!ex) return;
+        const blob = await buildAnswerKeyXlsxBlob([ex]);
+        saveAs(blob, `DapAn_Ma_${ex.code}.xlsx`);
+      } catch (err) {
+        alert("Lỗi khi xuất file Excel đáp án: " + err.message);
+      }
+    }
+
+    async function downloadBatchAnswerKeyExcel() {
+      if (!exportBatchState.exams || exportBatchState.exams.length === 0) {
+        alert("Vui lòng bấm 'Trộn Bộ Đề' trước khi tải đáp án Excel!");
+        return;
+      }
+      try {
+        const blob = await buildAnswerKeyXlsxBlob(exportBatchState.exams);
+        const firstCode = exportBatchState.exams[0].code;
+        const lastCode = exportBatchState.exams[exportBatchState.exams.length - 1].code;
+        saveAs(blob, `DapAn_Excel_${firstCode}_${lastCode}.xlsx`);
+      } catch (err) {
+        alert("Lỗi khi xuất file Excel đáp án: " + err.message);
+      }
+    }
+
     async function exportSingleBoGdExam() {
       const codeInput = document.getElementById("exportSingleCode");
       const customCode = (codeInput?.value || state.currentExam.code || "0501").trim().toUpperCase();
@@ -5746,12 +5978,15 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
                 P.I: ${escapeHtml(sampleP1)}${(ex.part1 || []).length > 5 ? " ..." : ""}
               </div>
             </div>
-            <div class="flex items-center gap-1.5 pt-1">
-              <button type="button" onclick="downloadBatchExamAt(${idx})" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px] py-1.5 px-2 rounded-lg transition">
-                <i class="fa-solid fa-file-word mr-1"></i>Đề (.docx)
+            <div class="flex items-center gap-1 pt-1">
+              <button type="button" onclick="downloadBatchExamAt(${idx})" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px] py-1.5 px-1.5 rounded-lg transition">
+                <i class="fa-solid fa-file-word mr-1"></i>Đề
               </button>
-              <button type="button" onclick="downloadBatchAnswerAt(${idx})" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-[11px] py-1.5 px-2 rounded-lg transition">
-                <i class="fa-solid fa-table mr-1"></i>Đáp án
+              <button type="button" onclick="downloadBatchAnswerAt(${idx})" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-[11px] py-1.5 px-1.5 rounded-lg transition" title="Tải đáp án Word (.docx)">
+                <i class="fa-solid fa-table mr-1"></i>Word
+              </button>
+              <button type="button" onclick="downloadBatchAnswerExcelAt(${idx})" class="flex-1 bg-green-100 hover:bg-green-200 text-green-900 border border-green-300 font-bold text-[11px] py-1.5 px-1.5 rounded-lg transition" title="Tải đáp án Excel (.xlsx)">
+                <i class="fa-solid fa-file-excel mr-1"></i>Excel
               </button>
             </div>
           </div>
@@ -5841,6 +6076,9 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
 
         const masterAnsBlob = await buildBatchAnswerKeyBlob(exportBatchState.exams);
         zip.file(`Dap_An_Chuan_Bo_GD_${firstCode}_${lastCode}.docx`, masterAnsBlob);
+
+        const masterExcelBlob = await buildAnswerKeyXlsxBlob(exportBatchState.exams);
+        zip.file(`DapAn_Excel_${firstCode}_${lastCode}.xlsx`, masterExcelBlob);
 
         const zipBlob = await zip.generateAsync({ type: "blob" });
         saveAs(zipBlob, `Bo_${exportBatchState.exams.length}_De_Tin_Hoc_${firstCode}_${lastCode}.zip`);
