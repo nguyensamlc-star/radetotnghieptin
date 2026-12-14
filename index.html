@@ -783,19 +783,56 @@
           </div>
         </div>
 
-        <!-- Export Settings Form -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Tên Sở GD&amp;ĐT (Tiêu đề trên)</label>
-            <input type="text" id="exportDeptName" value="SỞ GD&ĐT LÀO CAI" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white" />
+        <!-- Export Settings Form (Header & Footer chuẩn mẫu 1001.docx — điền trước khi đảo/xuất) -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-heading text-emerald-700"></i>Cấu Hình Phần Đầu Trang &amp; Chân Trang Đề Thi (Điền tiêu đề trước khi đảo đề)
+            </div>
+            <div class="flex flex-wrap items-center gap-1 text-[10px]">
+              <span class="text-slate-500 font-semibold mr-1">Chọn nhanh:</span>
+              <button type="button" onclick="applyExportHeaderPreset('ĐỀ KIỂM TRA GIỮA HỌC KÌ I', 'MÔN: Tin - Khối lớp: 12', 45)" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-50 text-slate-800 font-bold border border-slate-300">Giữa HK I (45p)</button>
+              <button type="button" onclick="applyExportHeaderPreset('ĐỀ KIỂM TRA CUỐI HỌC KÌ I', 'MÔN: Tin - Khối lớp: 12', 45)" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-50 text-slate-800 font-bold border border-slate-300">Cuối HK I (45p)</button>
+              <button type="button" onclick="applyExportHeaderPreset('ĐỀ KIỂM TRA GIỮA HỌC KÌ II', 'MÔN: Tin - Khối lớp: 12', 45)" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-50 text-slate-800 font-bold border border-slate-300">Giữa HK II (45p)</button>
+              <button type="button" onclick="applyExportHeaderPreset('ĐỀ KIỂM TRA CUỐI HỌC KÌ II', 'MÔN: Tin - Khối lớp: 12', 45)" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-50 text-slate-800 font-bold border border-slate-300">Cuối HK II (45p)</button>
+              <button type="button" onclick="applyExportHeaderPreset('KỲ THI THỬ TỐT NGHIỆP THPT', 'MÔN: Tin học - Khối lớp: 12', 50)" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold border border-emerald-300">Thi thử TN THPT (50p)</button>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Tên Trường THPT</label>
-            <input type="text" id="exportSchoolName" value="TRƯỜNG THPT SỐ 2 BẢO THẮNG" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white" />
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tên Sở GD&amp;ĐT (Góc trái trên)</label>
+              <input type="text" id="exportDeptName" value="SỞ GD&ĐT LÀO CAI" oninput="refreshExportHeaderPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tên Trường THPT (Góc trái dưới)</label>
+              <input type="text" id="exportSchoolName" value="TRƯỜNG THPT SỐ 2 BẢO THẮNG" oninput="refreshExportHeaderPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tên Tiêu Đề Đề Thi / Kỳ Thi (Góc phải trên)</label>
+              <input type="text" id="exportExamHeader" value="KỲ THI THỬ TỐT NGHIỆP THPT" oninput="refreshExportHeaderPreview()" placeholder="VD: ĐỀ KIỂM TRA GIỮA HỌC KÌ I" class="w-full border-2 border-emerald-500 rounded-lg px-3 py-2 text-xs font-extrabold bg-white outline-none focus:ring-2 focus:ring-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Môn &amp; Khối lớp (Góc phải dòng 2)</label>
+              <input type="text" id="exportSubjectLine" value="MÔN: Tin - Khối lớp: 12" oninput="refreshExportHeaderPreview()" placeholder="VD: MÔN: Tin - Khối lớp: 12" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian làm bài (phút)</label>
+              <input type="number" id="exportDurationMinutes" value="50" min="5" max="180" oninput="refreshExportHeaderPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Số trang hiển thị <span class="font-normal text-slate-500">(Để trống = Word tự đếm)</span></label>
+              <input type="text" id="exportPageCount" value="" maxlength="4" oninput="refreshExportHeaderPreview()" placeholder="Tự động (hoặc nhập VD: 04)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white outline-none focus:border-emerald-600" />
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Tên Kỳ Thi</label>
-            <input type="text" id="exportExamHeader" value="KỲ THI THỬ TỐT NGHIỆP THPT" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white" />
+
+          <!-- Live Preview of Official Header & Footer (Exact 1001.docx Layout) -->
+          <div class="bg-white border border-slate-300 rounded-xl p-4 shadow-2xs">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 mb-2 flex items-center justify-between">
+              <span><i class="fa-regular fa-eye mr-1"></i>Xem trước phần Đầu trang &amp; Cuối trang file Word tải về</span>
+              <span class="text-slate-400 font-normal normal-case">Áp dụng cho cả Đề gốc &amp; Bộ đề đã đảo</span>
+            </div>
+            <div id="exportHeaderFooterPreview" class="font-serif text-slate-900 text-xs border border-dashed border-slate-300 rounded-lg p-3.5 bg-slate-50/40"></div>
           </div>
         </div>
 
@@ -822,7 +859,7 @@
                   </label>
                   <div class="flex items-center gap-1.5">
                     <span class="text-[11px] font-bold text-slate-600">Mã đề:</span>
-                    <input type="text" id="exportSingleCode" value="0501" maxlength="10" placeholder="VD: 5001" class="w-24 border-2 border-emerald-500 rounded-lg px-2.5 py-1 font-mono font-extrabold text-xs text-center uppercase text-emerald-950 bg-emerald-50/40 outline-none focus:ring-2 focus:ring-emerald-400" />
+                    <input type="text" id="exportSingleCode" value="0501" oninput="refreshExportHeaderPreview()" maxlength="10" placeholder="VD: 5001" class="w-24 border-2 border-emerald-500 rounded-lg px-2.5 py-1 font-mono font-extrabold text-xs text-center uppercase text-emerald-950 bg-emerald-50/40 outline-none focus:ring-2 focus:ring-emerald-400" />
                   </div>
                 </div>
                 <label class="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
@@ -848,6 +885,7 @@
                   <div class="flex flex-wrap items-center gap-1 text-[10px]">
                     <button type="button" onclick="setBatchCodePreset('5001-5008')" class="px-2 py-0.5 rounded bg-amber-200/80 hover:bg-amber-300 text-amber-950 font-bold">5001-5008</button>
                     <button type="button" onclick="setBatchCodePreset('0501-0508')" class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-amber-950 font-bold border border-amber-300">0501-0508</button>
+                    <button type="button" onclick="setBatchCodePreset('0501-0524')" class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-amber-950 font-bold border border-amber-300" title="24 mã đề chuẩn Bộ GD&ĐT">0501-0524 (24 đề)</button>
                     <button type="button" onclick="setBatchCodePreset('101-108')" class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 text-amber-950 font-bold border border-amber-300">101-108</button>
                   </div>
                 </div>
@@ -900,7 +938,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button type="button" onclick="downloadBatchAnswerKeyDocx()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5">
-                <i class="fa-solid fa-table"></i>Tải File Word Đáp Án Tổng Hợp (<span id="batchAnsBtnCount">8</span> Đề)
+                <i class="fa-solid fa-table"></i>Tải Bảng Đáp Án Chuẩn Bộ GD&amp;ĐT (<span id="batchAnsBtnCount">8</span> Đề)
               </button>
               <button type="button" onclick="downloadBatchAllZip()" id="btnDownloadBatchZip" class="bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5">
                 <i class="fa-solid fa-file-zipper"></i>Tải Trọn Bộ Đề + Đáp Án (.zip)
@@ -909,6 +947,22 @@
                 <i class="fa-solid fa-book-open"></i>Gộp Tất Cả Đề Vào 1 File Word
               </button>
             </div>
+          </div>
+
+          <!-- Live Preview of Official MOET Unified Answer Key Table -->
+          <div class="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-2xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+              <div>
+                <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-table-cells text-emerald-700"></i>Xem Trước Bảng Đáp Án Chuẩn Bộ GD&amp;ĐT (Khổ A4 Ngang • 1 Trang In)
+                </h4>
+                <p class="text-[11px] text-slate-500">Câu 1–24 hiển thị đáp án <code>A/B/C/D</code>; Câu 25–30 hiển thị Phần II Đúng/Sai dạng <code>Đ,S,Đ,S</code> đúng chuẩn bảng đáp án chính thức của Bộ GD&amp;ĐT.</p>
+              </div>
+              <button type="button" onclick="downloadBatchAnswerKeyDocx()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-file-word"></i>Tải Bảng Đáp Án Này (.docx)
+              </button>
+            </div>
+            <div id="shuffledBatchMoetPreview" class="overflow-x-auto max-h-[420px] overflow-y-auto"></div>
           </div>
 
           <!-- Individual Cards for Each Shuffled Exam Code -->
@@ -4733,6 +4787,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         codeInput.value = state.currentExam.code || "0501";
       }
       updateBatchCodesPreview();
+      refreshExportHeaderPreview();
     }
 
     function parseBatchExamCodes(rawInput) {
@@ -4870,11 +4925,65 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
     }
 
     function getExportHeaderMeta() {
+      const durRaw = parseInt(document.getElementById("exportDurationMinutes")?.value || "50", 10);
       return {
-        deptName: document.getElementById("exportDeptName")?.value || "SỞ GD&ĐT LÀO CAI",
-        schoolName: document.getElementById("exportSchoolName")?.value || "TRƯỜNG THPT SỐ 2 BẢO THẮNG",
-        examHeader: document.getElementById("exportExamHeader")?.value || "KỲ THI THỬ TỐT NGHIỆP THPT"
+        deptName: (document.getElementById("exportDeptName")?.value || "SỞ GD&ĐT LÀO CAI").trim(),
+        schoolName: (document.getElementById("exportSchoolName")?.value || "TRƯỜNG THPT SỐ 2 BẢO THẮNG").trim(),
+        examHeader: (document.getElementById("exportExamHeader")?.value || "KỲ THI THỬ TỐT NGHIỆP THPT").trim(),
+        subjectLine: (document.getElementById("exportSubjectLine")?.value || "MÔN: Tin - Khối lớp: 12").trim(),
+        durationMinutes: Number.isFinite(durRaw) && durRaw > 0 ? durRaw : 50,
+        pageCountText: (document.getElementById("exportPageCount")?.value || "").trim()
       };
+    }
+
+    function applyExportHeaderPreset(examHeader, subjectLine, durationMin) {
+      const hEl = document.getElementById("exportExamHeader");
+      const sEl = document.getElementById("exportSubjectLine");
+      const dEl = document.getElementById("exportDurationMinutes");
+      if (hEl) hEl.value = examHeader;
+      if (sEl) sEl.value = subjectLine;
+      if (dEl) dEl.value = String(durationMin);
+      refreshExportHeaderPreview();
+    }
+
+    function refreshExportHeaderPreview() {
+      const box = document.getElementById("exportHeaderFooterPreview");
+      if (!box) return;
+      const meta = getExportHeaderMeta();
+      const previewCode = (document.getElementById("exportSingleCode")?.value || state.currentExam?.code || "1001").trim().toUpperCase();
+      const pagesLabel = meta.pageCountText ? meta.pageCountText : "04";
+
+      box.innerHTML = `
+        <div class="grid grid-cols-12 gap-2 text-center leading-snug">
+          <div class="col-span-5 space-y-0.5">
+            <div class="uppercase">${escapeHtml(meta.deptName)}</div>
+            <div class="font-bold uppercase">${escapeHtml(meta.schoolName)}</div>
+            <div>(<i>Đề thi có ${escapeHtml(pagesLabel)} trang</i>)</div>
+          </div>
+          <div class="col-span-7 space-y-0.5">
+            <div class="font-bold uppercase">${escapeHtml(meta.examHeader)}</div>
+            <div class="font-bold">${escapeHtml(meta.subjectLine)}</div>
+            <div class="italic">Thời gian làm bài : ${meta.durationMinutes} phút</div>
+            <div class="italic">(không kể thời gian phát đề)</div>
+            <div class="italic tracking-tight">-------------------------</div>
+          </div>
+        </div>
+        <div class="mt-2.5 font-bold space-y-0.5 text-left">
+          <div>Họ tên thí sinh: .................................................................</div>
+          <div>Số báo danh: ......................................................................</div>
+          <div>Mã Đề: ${escapeHtml(previewCode)}</div>
+        </div>
+        <div class="my-2 text-center text-[11px] text-slate-400 italic">[ ... Nội dung câu hỏi Phần I &amp; Phần II ... ]</div>
+        <div class="text-center font-bold">----HẾT---</div>
+        <div class="mt-2.5 pt-1 border-t border-slate-900 flex items-center justify-between text-[11px]">
+          <span>Mã đề ${escapeHtml(previewCode)}</span>
+          <span>Trang 1/${escapeHtml(pagesLabel)}</span>
+        </div>
+      `;
+
+      if (exportBatchState && Array.isArray(exportBatchState.exams) && exportBatchState.exams.length > 0) {
+        renderShuffledBatchMoetPreview();
+      }
     }
 
     function buildRichQuestionNodesForExport(prefixLabel, rawText) {
@@ -4966,12 +5075,19 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       return nodes;
     }
 
+    function formatPart2MoetString(q) {
+      const items = (q && Array.isArray(q.items)) ? q.items : [];
+      const arr = [0, 1, 2, 3].map(sIdx => (items[sIdx] && items[sIdx].ans) ? "Đ" : "S");
+      return arr.join(",");
+    }
+
     function buildSingleExamAnswerKeyNodes(exam, includeDocBanner = false) {
-      const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle } = window.docx;
+      const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, VerticalAlign, BorderStyle } = window.docx;
       const letters = ["A", "B", "C", "D"];
-      const subLetters = ["a", "b", "c", "d"];
       const nodes = [];
       const meta = getExportHeaderMeta();
+      const thinBorder = { style: BorderStyle.SINGLE, size: 4, color: "000000" };
+      const fullBorders = { top: thinBorder, bottom: thinBorder, left: thinBorder, right: thinBorder, insideHorizontal: thinBorder, insideVertical: thinBorder };
 
       if (includeDocBanner) {
         nodes.push(new Table({
@@ -4985,17 +5101,18 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
             new TableRow({
               children: [
                 new TableCell({
-                  width: { size: 48, type: WidthType.PERCENTAGE },
+                  width: { size: 46, type: WidthType.PERCENTAGE },
                   children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.deptName.toUpperCase(), font: "Times New Roman", size: 22 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.schoolName.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] })
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 15 }, children: [new TextRun({ text: meta.deptName.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 15 }, children: [new TextRun({ text: meta.schoolName.toUpperCase(), bold: true, font: "Times New Roman", size: 21 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 20 }, children: [new TextRun({ text: "ĐÁP ÁN CHÍNH THỨC", bold: true, font: "Times New Roman", size: 21 })] })
                   ]
                 }),
                 new TableCell({
-                  width: { size: 52, type: WidthType.PERCENTAGE },
+                  width: { size: 54, type: WidthType.PERCENTAGE },
                   children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.examHeader.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "ĐÁP ÁN & HƯỚNG DẪN CHẤM • MÔN TIN HỌC", bold: true, font: "Times New Roman", size: 21 })] })
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 15 }, children: [new TextRun({ text: meta.examHeader.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 20 }, children: [new TextRun({ text: meta.subjectLine || "Môn: Tin học", bold: true, font: "Times New Roman", size: 21 })] })
                   ]
                 })
               ]
@@ -5004,85 +5121,158 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         }));
       }
 
-      nodes.push(new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { before: includeDocBanner ? 120 : 100, after: 60 },
-        children: [new TextRun({ text: `BẢNG ĐÁP ÁN – MÃ ĐỀ ${exam.code}`, bold: true, font: "Times New Roman", size: 23 })]
-      }));
-
-      // Part I compact grid (12 columns per row -> 24 questions fit in 4 compact rows)
       const p1 = exam.part1 || [];
-      if (p1.length > 0) {
-        nodes.push(new Paragraph({
-          spacing: { before: 30, after: 35 },
-          children: [new TextRun({ text: `Phần I. Trắc nghiệm nhiều phương án lựa chọn (${p1.length} câu – 0,25 điểm/câu)`, bold: true, font: "Times New Roman", size: 20 })]
-        }));
-
-        const colsPerRow = Math.min(12, Math.max(6, p1.length));
-        const p1Rows = [];
-        for (let start = 0; start < p1.length; start += colsPerRow) {
-          const headerCells = [];
-          const ansCells = [];
-          for (let c = 0; c < colsPerRow; c++) {
-            const qIdx = start + c;
-            headerCells.push(new TableCell({
-              shading: { fill: "E2E8F0" },
-              children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 20, after: 20 }, children: [new TextRun({ text: qIdx < p1.length ? `C${qIdx + 1}` : "", bold: true, font: "Times New Roman", size: 19 })] })]
-            }));
-            ansCells.push(new TableCell({
-              children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 20, after: 20 }, children: [new TextRun({ text: qIdx < p1.length ? (letters[p1[qIdx].ans] || "A") : "", bold: true, font: "Times New Roman", size: 20 })] })]
-            }));
-          }
-          p1Rows.push(new TableRow({ children: headerCells }));
-          p1Rows.push(new TableRow({ children: ansCells }));
-        }
-        nodes.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: p1Rows }));
-      }
-
-      // Part II compact table
       const p2 = exam.part2 || [];
-      if (p2.length > 0) {
+      const allEntries = [];
+      p1.forEach((q, idx) => {
+        allEntries.push({ num: idx + 1, val: letters[q.ans] || "A" });
+      });
+      p2.forEach((q, idx) => {
+        allEntries.push({ num: p1.length + idx + 1, val: formatPart2MoetString(q) });
+      });
+
+      if (!includeDocBanner) {
         nodes.push(new Paragraph({
-          spacing: { before: 80, after: 35 },
-          children: [new TextRun({ text: "Phần II. Trắc nghiệm Đúng / Sai (1 ý: 0,1đ | 2 ý: 0,25đ | 3 ý: 0,5đ | 4 ý: 1,0đ)", bold: true, font: "Times New Roman", size: 20 })]
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 40, after: 60 },
+          children: [new TextRun({ text: `ĐÁP ÁN MÔN TIN HỌC – MÃ ĐỀ ${exam.code}`, bold: true, font: "Times New Roman", size: 22 })]
         }));
-
-        const p2HeaderRow = new TableRow({
-          children: [
-            new TableCell({ shading: { fill: "E2E8F0" }, children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 20, after: 20 }, children: [new TextRun({ text: "Ý \\ Câu", bold: true, font: "Times New Roman", size: 19 })] })] }),
-            ...p2.map((q, idx) => new TableCell({
-              shading: { fill: "E2E8F0" },
-              children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 20, after: 20 }, children: [new TextRun({ text: `Câu ${idx + 1} (${q.group || "Chung"})`, bold: true, font: "Times New Roman", size: 19 })] })]
-            }))
-          ]
-        });
-
-        const p2SubRows = [0, 1, 2, 3].map(sIdx => new TableRow({
-          children: [
-            new TableCell({ children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 15, after: 15 }, children: [new TextRun({ text: `${subLetters[sIdx]})`, bold: true, font: "Times New Roman", size: 19 })] })] }),
-            ...p2.map(q => {
-              const isTrue = !!(q.items && q.items[sIdx] && q.items[sIdx].ans);
-              return new TableCell({
-                children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 15, after: 15 }, children: [new TextRun({ text: isTrue ? "Đúng" : "Sai", bold: isTrue, font: "Times New Roman", size: 19 })] })]
-              });
-            })
-          ]
-        }));
-
-        nodes.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [p2HeaderRow, ...p2SubRows] }));
       }
+
+      // 2 side-by-side compact blocks of 15 rows (Câu/Đề | Mã đề || Câu/Đề | Mã đề) so 30 questions fit in half an A4 portrait page
+      const half = Math.ceil(allEntries.length / 2);
+      const cellPad = { top: 22, bottom: 22, left: 40, right: 40 };
+      const makeCell = (txt, isBold = false, wPct = 25) => new TableCell({
+        width: { size: wPct, type: WidthType.PERCENTAGE },
+        verticalAlign: VerticalAlign.CENTER,
+        margins: cellPad,
+        children: [new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 10, after: 10 },
+          children: [new TextRun({ text: String(txt), bold: isBold, font: "Times New Roman", size: 20 })]
+        })]
+      });
+
+      const rows = [
+        new TableRow({
+          tableHeader: true,
+          cantSplit: true,
+          children: [
+            makeCell("Câu/Đề", true, 18),
+            makeCell(String(exam.code), true, 32),
+            makeCell("Câu/Đề", true, 18),
+            makeCell(String(exam.code), true, 32)
+          ]
+        })
+      ];
+
+      for (let r = 0; r < half; r++) {
+        const left = allEntries[r];
+        const right = allEntries[r + half];
+        rows.push(new TableRow({
+          cantSplit: true,
+          children: [
+            makeCell(left ? left.num : "", false, 18),
+            makeCell(left ? left.val : "", false, 32),
+            makeCell(right ? right.num : "", false, 18),
+            makeCell(right ? right.val : "", false, 32)
+          ]
+        }));
+      }
+
+      nodes.push(new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: fullBorders,
+        rows
+      }));
 
       return nodes;
     }
 
-    function buildBoGdExamNodes(exam, includeAnswerKey = false) {
-      const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, PageBreak } = window.docx;
+    function buildBoGdExamFooter(examCode, useSectionPages = false) {
+      const { Footer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, PageNumber } = window.docx;
+      const totalPagesField = (useSectionPages && PageNumber.TOTAL_PAGES_IN_SECTION)
+        ? PageNumber.TOTAL_PAGES_IN_SECTION
+        : PageNumber.TOTAL_PAGES;
+
+      return new Footer({
+        children: [
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: {
+              top: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+              bottom: { style: BorderStyle.NONE },
+              left: { style: BorderStyle.NONE },
+              right: { style: BorderStyle.NONE },
+              insideHorizontal: { style: BorderStyle.NONE },
+              insideVertical: { style: BorderStyle.NONE }
+            },
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 50, type: WidthType.PERCENTAGE },
+                    margins: { top: 40, bottom: 0, left: 0, right: 0 },
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.LEFT,
+                        spacing: { before: 0, after: 0 },
+                        children: [
+                          new TextRun({ text: `Mã đề ${examCode}`, font: "Times New Roman", size: 22, color: "000000" })
+                        ]
+                      })
+                    ]
+                  }),
+                  new TableCell({
+                    width: { size: 50, type: WidthType.PERCENTAGE },
+                    margins: { top: 40, bottom: 0, left: 0, right: 0 },
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.RIGHT,
+                        spacing: { before: 0, after: 0 },
+                        children: [
+                          new TextRun({ text: "Trang ", font: "Times New Roman", size: 22, color: "000000" }),
+                          new TextRun({ children: [PageNumber.CURRENT], font: "Times New Roman", size: 22, color: "000000" }),
+                          new TextRun({ text: "/", font: "Times New Roman", size: 22, color: "000000" }),
+                          new TextRun({ children: [totalPagesField], font: "Times New Roman", size: 22, color: "000000" })
+                        ]
+                      })
+                    ]
+                  })
+                ]
+              })
+            ]
+          })
+        ]
+      });
+    }
+
+    function buildBoGdExamNodes(exam, includeAnswerKey = false, useSectionPages = false) {
+      const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, PageBreak, PageNumber } = window.docx;
       const meta = getExportHeaderMeta();
       const letters = ["A", "B", "C", "D"];
       const subLetters = ["a", "b", "c", "d"];
       const children = [];
 
-      // Header 2-column table (Left: Sở/Trường, Right: Kỳ thi + Khung Mã đề)
+      const totalPagesField = (useSectionPages && PageNumber.TOTAL_PAGES_IN_SECTION)
+        ? PageNumber.TOTAL_PAGES_IN_SECTION
+        : PageNumber.TOTAL_PAGES;
+
+      const pageCountRuns = meta.pageCountText
+        ? [
+            new TextRun({ text: "(", font: "Times New Roman", size: 22 }),
+            new TextRun({ text: `Đề thi có ${meta.pageCountText} trang`, italics: true, font: "Times New Roman", size: 22 }),
+            new TextRun({ text: ")", font: "Times New Roman", size: 22 })
+          ]
+        : [
+            new TextRun({ text: "(", font: "Times New Roman", size: 22 }),
+            new TextRun({ text: "Đề thi có ", italics: true, font: "Times New Roman", size: 22 }),
+            new TextRun({ children: [totalPagesField], italics: true, font: "Times New Roman", size: 22 }),
+            new TextRun({ text: " trang", italics: true, font: "Times New Roman", size: 22 }),
+            new TextRun({ text: ")", font: "Times New Roman", size: 22 })
+          ];
+
+      // Header 2-column borderless table — chuẩn 100% mẫu 1001.docx
       children.push(
         new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
@@ -5095,27 +5285,21 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
             new TableRow({
               children: [
                 new TableCell({
-                  width: { size: 45, type: WidthType.PERCENTAGE },
+                  width: { size: 38, type: WidthType.PERCENTAGE },
                   children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.deptName.toUpperCase(), font: "Times New Roman", size: 22 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.schoolName.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "ĐỀ THI CHÍNH THỨC", bold: true, font: "Times New Roman", size: 22 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "(Đề thi có ... trang)", italics: true, font: "Times New Roman", size: 20 })] })
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 20 }, children: [new TextRun({ text: meta.deptName.toUpperCase(), font: "Times New Roman", size: 22 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 20 }, children: [new TextRun({ text: meta.schoolName.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 20 }, children: pageCountRuns })
                   ]
                 }),
                 new TableCell({
-                  width: { size: 55, type: WidthType.PERCENTAGE },
+                  width: { size: 62, type: WidthType.PERCENTAGE },
                   children: [
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.examHeader.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Bài thi: MÔN TIN HỌC", bold: true, font: "Times New Roman", size: 22 })] }),
-                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Thời gian làm bài: 50 phút, không kể thời gian phát đề", italics: true, font: "Times New Roman", size: 21 })] }),
-                    new Paragraph({
-                      alignment: AlignmentType.CENTER,
-                      spacing: { before: 70 },
-                      children: [
-                        new TextRun({ text: `[ MÃ ĐỀ THI: ${exam.code} ]`, bold: true, font: "Times New Roman", size: 24 })
-                      ]
-                    })
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 20 }, children: [new TextRun({ text: meta.examHeader.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 20 }, children: [new TextRun({ text: meta.subjectLine, bold: true, font: "Times New Roman", size: 22 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [new TextRun({ text: `Thời gian làm bài : ${meta.durationMinutes} phút`, italics: true, font: "Times New Roman", size: 22 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, children: [new TextRun({ text: "(không kể thời gian phát đề)", italics: true, font: "Times New Roman", size: 22 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 20 }, children: [new TextRun({ text: "-------------------------", italics: true, font: "Times New Roman", size: 22 })] })
                   ]
                 })
               ]
@@ -5124,20 +5308,38 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         })
       );
 
+      // Student info & Exam Code — chuẩn 3 dòng mẫu 1001.docx
       children.push(new Paragraph({
-        spacing: { before: 110, after: 110 },
+        spacing: { before: 80, after: 30 },
         children: [
-          new TextRun({ text: "Họ, tên thí sinh: ..................................................................... Số báo danh: ............................", bold: true, font: "Times New Roman", size: 22 })
+          new TextRun({ text: "Họ tên thí sinh: .................................................................", bold: true, font: "Times New Roman", size: 22 })
+        ]
+      }));
+      children.push(new Paragraph({
+        spacing: { before: 0, after: 30 },
+        children: [
+          new TextRun({ text: "Số báo danh: ......................................................................", bold: true, font: "Times New Roman", size: 22 })
+        ]
+      }));
+      children.push(new Paragraph({
+        spacing: { before: 0, after: 80 },
+        children: [
+          new TextRun({ text: `Mã Đề: ${exam.code}`, bold: true, font: "Times New Roman", size: 22 })
         ]
       }));
 
       // PHẦN I
       const p1 = exam.part1 || [];
       children.push(new Paragraph({
-        spacing: { before: 80, after: 60 },
+        spacing: { before: 60, after: 30 },
         children: [
-          new TextRun({ text: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. ", bold: true, font: "Times New Roman", size: 22 }),
-          new TextRun({ text: `Thí sinh trả lời từ câu 1 đến câu ${p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.`, font: "Times New Roman", size: 22 })
+          new TextRun({ text: "PHẦN I. CÂU HỎI TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN", bold: true, font: "Times New Roman", size: 22 })
+        ]
+      }));
+      children.push(new Paragraph({
+        spacing: { before: 0, after: 60 },
+        children: [
+          new TextRun({ text: `Học sinh trả lời từ câu 1 đến câu ${p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án đúng.`, font: "Times New Roman", size: 22 })
         ]
       }));
 
@@ -5167,25 +5369,39 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       // PHẦN II
       const p2 = exam.part2 || [];
       if (p2.length > 0) {
+        const hasTracks = p2.some(q => q.group === "CS" || q.group === "ICT");
         children.push(new Paragraph({
-          spacing: { before: 140, after: 60 },
+          spacing: { before: 120, after: 30 },
           children: [
-            new TextRun({ text: "PHẦN II. Câu trắc nghiệm đúng sai. ", bold: true, font: "Times New Roman", size: 22 }),
-            new TextRun({ text: "Thí sinh trả lời 4 câu: Phần chung (Câu 1, Câu 2) và chọn 1 trong 2 định hướng (CS hoặc ICT). Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.", font: "Times New Roman", size: 22 })
+            new TextRun({ text: "PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG/SAI", bold: true, font: "Times New Roman", size: 22 })
+          ]
+        }));
+        children.push(new Paragraph({
+          spacing: { before: 0, after: 60 },
+          children: [
+            new TextRun({
+              text: hasTracks
+                ? "Thí sinh trả lời 4 câu: Phần chung (Câu 1, Câu 2) và chọn 1 trong 2 định hướng (CS hoặc ICT). Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai."
+                : `Học sinh trả lời từ câu 1 đến câu ${p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.`,
+              font: "Times New Roman",
+              size: 22
+            })
           ]
         }));
 
         let printedCommon = false, printedCS = false, printedICT = false;
         p2.forEach((q, idx) => {
-          if (q.group === "CHUNG" && !printedCommon) {
-            printedCommon = true;
-            children.push(new Paragraph({ spacing: { before: 80, after: 40 }, children: [new TextRun({ text: "A. Phần chung cho tất cả thí sinh", bold: true, italics: true, font: "Times New Roman", size: 22 })] }));
-          } else if (q.group === "CS" && !printedCS) {
-            printedCS = true;
-            children.push(new Paragraph({ spacing: { before: 100, after: 40 }, children: [new TextRun({ text: "B. Phần riêng — Định hướng Khoa học máy tính (CS)", bold: true, italics: true, font: "Times New Roman", size: 22 })] }));
-          } else if (q.group === "ICT" && !printedICT) {
-            printedICT = true;
-            children.push(new Paragraph({ spacing: { before: 100, after: 40 }, children: [new TextRun({ text: "C. Phần riêng — Định hướng Tin học ứng dụng (ICT)", bold: true, italics: true, font: "Times New Roman", size: 22 })] }));
+          if (hasTracks) {
+            if ((!q.group || q.group === "CHUNG") && !printedCommon) {
+              printedCommon = true;
+              children.push(new Paragraph({ spacing: { before: 70, after: 35 }, children: [new TextRun({ text: "A. Phần chung cho tất cả thí sinh", bold: true, italics: true, font: "Times New Roman", size: 22 })] }));
+            } else if (q.group === "CS" && !printedCS) {
+              printedCS = true;
+              children.push(new Paragraph({ spacing: { before: 90, after: 35 }, children: [new TextRun({ text: "B. Phần riêng — Định hướng Khoa học máy tính (CS)", bold: true, italics: true, font: "Times New Roman", size: 22 })] }));
+            } else if (q.group === "ICT" && !printedICT) {
+              printedICT = true;
+              children.push(new Paragraph({ spacing: { before: 90, after: 35 }, children: [new TextRun({ text: "C. Phần riêng — Định hướng Tin học ứng dụng (ICT)", bold: true, italics: true, font: "Times New Roman", size: 22 })] }));
+            }
           }
 
           children.push(...buildRichQuestionNodesForExport(`Câu ${idx + 1}. `, q.stem));
@@ -5199,10 +5415,11 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         });
       }
 
+      // End of exam — chuẩn mẫu 1001.docx
       children.push(new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { before: 140, after: 80 },
-        children: [new TextRun({ text: "---------------- HẾT ----------------", bold: true, font: "Times New Roman", size: 22 })]
+        spacing: { before: 140, after: 60 },
+        children: [new TextRun({ text: "----HẾT---", bold: true, font: "Times New Roman", size: 22 })]
       }));
 
       if (includeAnswerKey) {
@@ -5213,13 +5430,44 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       return children;
     }
 
+    function createBoGdExamSection(exam, includeAnswerKey = false, isMultiSectionDoc = false) {
+      const { SectionType } = window.docx;
+      const pageProps = {
+        size: { width: 11906, height: 16838 }, // Khổ A4 chuẩn 1001.docx
+        margin: { top: 680, right: 680, bottom: 680, left: 851, footer: 227 }
+      };
+      if (isMultiSectionDoc) {
+        pageProps.pageNumbers = { start: 1 };
+      }
+      const secProps = { page: pageProps };
+      if (isMultiSectionDoc && SectionType) {
+        secProps.type = SectionType.NEXT_PAGE;
+      }
+      return {
+        properties: secProps,
+        footers: {
+          default: buildBoGdExamFooter(exam.code, isMultiSectionDoc)
+        },
+        children: buildBoGdExamNodes(exam, includeAnswerKey, isMultiSectionDoc)
+      };
+    }
+
+    async function createBoGdExamDocxBlob(exam, includeAnswerKey = false) {
+      const { Document, Packer } = window.docx;
+      const doc = new Document({
+        sections: [createBoGdExamSection(exam, includeAnswerKey, false)]
+      });
+      return await Packer.toBlob(doc);
+    }
+
     async function createDocxBlobFromChildren(children) {
       const { Document, Packer } = window.docx;
       const doc = new Document({
         sections: [{
           properties: {
             page: {
-              margin: { top: 720, right: 720, bottom: 720, left: 720 } // 0.5 inch margins
+              size: { width: 11906, height: 16838 },
+              margin: { top: 680, right: 680, bottom: 680, left: 851 }
             }
           },
           children
@@ -5229,111 +5477,159 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
     }
 
     async function buildBatchAnswerKeyBlob(examsList) {
-      const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, PageBreak } = window.docx;
+      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, VerticalAlign, BorderStyle, PageOrientation, PageBreak } = window.docx;
       const meta = getExportHeaderMeta();
       const letters = ["A", "B", "C", "D"];
-      const children = [];
+      const thinBorder = { style: BorderStyle.SINGLE, size: 4, color: "000000" };
+      const gridBorders = {
+        top: thinBorder, bottom: thinBorder, left: thinBorder, right: thinBorder,
+        insideHorizontal: thinBorder, insideVertical: thinBorder
+      };
+      const noBorders = {
+        top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE },
+        left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE },
+        insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE }
+      };
 
-      // Document Header
-      children.push(new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        borders: {
-          top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE },
-          left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE },
-          insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE }
-        },
-        rows: [
-          new TableRow({
-            children: [
-              new TableCell({
-                width: { size: 46, type: WidthType.PERCENTAGE },
-                children: [
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.deptName.toUpperCase(), font: "Times New Roman", size: 22 })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.schoolName.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] })
-                ]
-              }),
-              new TableCell({
-                width: { size: 54, type: WidthType.PERCENTAGE },
-                children: [
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: meta.examHeader.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "BẢNG ĐÁP ÁN TỔNG HỢP THEO TỪNG MÃ ĐỀ • MÔN TIN HỌC", bold: true, font: "Times New Roman", size: 21 })] })
-                ]
-              })
-            ]
-          })
-        ]
-      }));
-
-      const codeListStr = examsList.map(e => e.code).join(", ");
-      children.push(new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { before: 100, after: 100 },
-        children: [
-          new TextRun({ text: `Gồm ${examsList.length} mã đề: ${codeListStr}`, italics: true, bold: true, font: "Times New Roman", size: 21 })
-        ]
-      }));
-
-      // SECTION A: MASTER QUICK-GRADING MATRIX FOR PART I (Questions x Codes)
       const maxP1 = Math.max(0, ...examsList.map(e => (e.part1 || []).length));
-      if (maxP1 > 0 && examsList.length > 1) {
-        children.push(new Paragraph({
-          spacing: { before: 40, after: 45 },
-          children: [new TextRun({ text: "A. BẢNG ĐỐI CHIẾU NHANH ĐÁP ÁN PHẦN I TẤT CẢ CÁC MÃ ĐỀ", bold: true, font: "Times New Roman", size: 21 })]
-        }));
+      const maxP2 = Math.max(0, ...examsList.map(e => (e.part2 || []).length));
+      const totalRows = maxP1 + maxP2;
 
-        // Chunk columns if > 10 exams so table always fits neatly on A4 portrait
-        const chunkSize = 10;
-        for (let start = 0; start < examsList.length; start += chunkSize) {
-          const slice = examsList.slice(start, start + chunkSize);
-          const headerRow = new TableRow({
-            children: [
-              new TableCell({ shading: { fill: "D9EAD3" }, children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 20, after: 20 }, children: [new TextRun({ text: "Câu \\ Mã", bold: true, font: "Times New Roman", size: 19 })] })] }),
-              ...slice.map(ex => new TableCell({
-                shading: { fill: "D9EAD3" },
-                children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 20, after: 20 }, children: [new TextRun({ text: String(ex.code), bold: true, font: "Times New Roman", size: 19 })] })]
-              }))
-            ]
-          });
+      const children = [];
+      const maxColsPerPage = 24; // Chuẩn 24 mã đề/trang A4 ngang như mẫu Bộ GD&ĐT (0501 -> 0524)
 
-          const qRows = [];
-          for (let qIdx = 0; qIdx < maxP1; qIdx++) {
-            qRows.push(new TableRow({
-              children: [
-                new TableCell({ shading: { fill: "F8FAFC" }, children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 12, after: 12 }, children: [new TextRun({ text: `Câu ${qIdx + 1}`, bold: true, font: "Times New Roman", size: 18 })] })] }),
-                ...slice.map(ex => {
-                  const q = (ex.part1 || [])[qIdx];
-                  const ansChar = q ? (letters[q.ans] || "A") : "";
-                  return new TableCell({
-                    children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 12, after: 12 }, children: [new TextRun({ text: ansChar, bold: true, font: "Times New Roman", size: 19 })] })]
-                  });
-                })
-              ]
-            }));
-          }
-
-          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [headerRow, ...qRows] }));
-          children.push(new Paragraph({ spacing: { after: 60 }, children: [] }));
-        }
-
-        children.push(new Paragraph({ children: [new PageBreak()] }));
-      }
-
-      // SECTION B: DEDICATED ANSWER TABLE FOR EACH EXAM CODE (PART I + PART II)
-      children.push(new Paragraph({
-        spacing: { before: 20, after: 60 },
-        children: [new TextRun({ text: "B. BẢNG ĐÁP ÁN CHI TIẾT THEO TỪNG MÃ ĐỀ (PHẦN I & PHẦN II)", bold: true, font: "Times New Roman", size: 22 })]
-      }));
-
-      examsList.forEach((ex, idx) => {
-        if (idx > 0 && idx % 2 === 0) {
-          // 2 exam answer tables neatly per A4 page for crisp printing & paper saving
+      for (let startIdx = 0; startIdx < examsList.length; startIdx += maxColsPerPage) {
+        if (startIdx > 0) {
           children.push(new Paragraph({ children: [new PageBreak()] }));
         }
-        children.push(...buildSingleExamAnswerKeyNodes(ex, false));
-        children.push(new Paragraph({ spacing: { after: 120 }, children: [] }));
-      });
+        const slice = examsList.slice(startIdx, startIdx + maxColsPerPage);
+        const n = slice.length;
 
-      return await createDocxBlobFromChildren(children);
+        // Adaptive typography & padding so 8 codes are crisp & roomy, and up to 24 codes fit 1 single A4 Landscape page
+        let cellFontSize = 20;   // 10pt for <= 10 codes
+        let headerFontSize = 20;
+        let padV = 22;
+        let padH = 36;
+        let lineSpace = 12;
+        if (n >= 17) {
+          cellFontSize = 14;     // 7pt for 17-24 codes (fits "Đ,S,Đ,S" on 1 line across 24 columns)
+          headerFontSize = 15;
+          padV = 14;
+          padH = 12;
+          lineSpace = 6;
+        } else if (n >= 11) {
+          cellFontSize = 17;     // 8.5pt for 11-16 codes
+          headerFontSize = 18;
+          padV = 18;
+          padH = 22;
+          lineSpace = 10;
+        }
+
+        // Official MOET Top Banner (2 borderless columns)
+        children.push(new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: noBorders,
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({
+                  width: { size: 44, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 10 }, children: [new TextRun({ text: meta.deptName.toUpperCase(), bold: true, font: "Times New Roman", size: 21 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 10 }, children: [new TextRun({ text: meta.schoolName.toUpperCase(), bold: true, font: "Times New Roman", size: 20 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 40 }, children: [new TextRun({ text: "ĐÁP ÁN CHÍNH THỨC", bold: true, font: "Times New Roman", size: 20 })] })
+                  ]
+                }),
+                new TableCell({
+                  width: { size: 56, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 15 }, children: [new TextRun({ text: meta.examHeader.toUpperCase(), bold: true, font: "Times New Roman", size: 22 })] }),
+                    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 40 }, children: [new TextRun({ text: meta.subjectLine || "Môn: Tin học", bold: true, font: "Times New Roman", size: 21 })] })
+                  ]
+                })
+              ]
+            })
+          ]
+        }));
+
+        // Column widths in percent (sum = 100)
+        const firstColPct = n >= 17 ? 4.4 : (n >= 11 ? 6.0 : 8.0);
+        const codeColPct = +((100 - firstColPct) / n).toFixed(2);
+        const cellMargins = { top: padV, bottom: padV, left: padH, right: padH };
+
+        const makeMoetCell = (text, isBold, wPct, fSize) => new TableCell({
+          width: { size: wPct, type: WidthType.PERCENTAGE },
+          verticalAlign: VerticalAlign.CENTER,
+          margins: cellMargins,
+          children: [new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: lineSpace, after: lineSpace },
+            children: [new TextRun({ text: String(text), bold: isBold, font: "Times New Roman", size: fSize })]
+          })]
+        });
+
+        const tableRows = [];
+
+        // Header Row: Câu/Đề | 5001 | 5002 | ...
+        tableRows.push(new TableRow({
+          tableHeader: true,
+          cantSplit: true,
+          children: [
+            makeMoetCell("Câu/Đề", true, firstColPct, headerFontSize),
+            ...slice.map(ex => makeMoetCell(String(ex.code), true, codeColPct, headerFontSize))
+          ]
+        }));
+
+        // Rows 1 .. maxP1: Part I (A, B, C, D)
+        for (let qIdx = 0; qIdx < maxP1; qIdx++) {
+          tableRows.push(new TableRow({
+            cantSplit: true,
+            children: [
+              makeMoetCell(qIdx + 1, false, firstColPct, cellFontSize),
+              ...slice.map(ex => {
+                const q = (ex.part1 || [])[qIdx];
+                const ansChar = q ? (letters[q.ans] || "A") : "";
+                return makeMoetCell(ansChar, false, codeColPct, cellFontSize);
+              })
+            ]
+          }));
+        }
+
+        // Rows (maxP1 + 1) .. (maxP1 + maxP2): Part II (Đ,S,Đ,S)
+        for (let p2Idx = 0; p2Idx < maxP2; p2Idx++) {
+          const rowNum = maxP1 + p2Idx + 1;
+          tableRows.push(new TableRow({
+            cantSplit: true,
+            children: [
+              makeMoetCell(rowNum, false, firstColPct, cellFontSize),
+              ...slice.map(ex => {
+                const q = (ex.part2 || [])[p2Idx];
+                const valStr = q ? formatPart2MoetString(q) : "";
+                return makeMoetCell(valStr, false, codeColPct, cellFontSize);
+              })
+            ]
+          }));
+        }
+
+        children.push(new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: gridBorders,
+          rows: tableRows
+        }));
+      }
+
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: {
+              size: { orientation: PageOrientation.LANDSCAPE },
+              margin: { top: 450, right: 450, bottom: 450, left: 450 }
+            }
+          },
+          children
+        }]
+      });
+      return await Packer.toBlob(doc);
     }
 
     async function exportSingleBoGdExam() {
@@ -5342,8 +5638,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       const includeAns = !!document.getElementById("exportIncludeAnsInExam")?.checked;
       const examCopy = sanitizeExamData(JSON.parse(JSON.stringify(state.currentExam)));
       examCopy.code = customCode;
-      const nodes = buildBoGdExamNodes(examCopy, includeAns);
-      const blob = await createDocxBlobFromChildren(nodes);
+      const blob = await createBoGdExamDocxBlob(examCopy, includeAns);
       saveAs(blob, `De_Tin_Hoc_Chuan_Bo_Ma_${customCode}.docx`);
     }
 
@@ -5354,7 +5649,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       examCopy.code = customCode;
       const nodes = buildSingleExamAnswerKeyNodes(examCopy, true);
       const blob = await createDocxBlobFromChildren(nodes);
-      saveAs(blob, `Dap_An_Tin_Hoc_Ma_${customCode}.docx`);
+      saveAs(blob, `Dap_An_Chuan_Bo_Ma_${customCode}.docx`);
     }
 
     function generateShuffledExamBatch() {
@@ -5374,8 +5669,69 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         `Đã trộn xong ${codes.length} đề: Mã ${codes[0]}${codes.length > 1 ? " → " + codes[codes.length - 1] : ""}`;
       document.getElementById("batchAnsBtnCount").textContent = String(codes.length);
 
+      renderShuffledBatchMoetPreview();
       renderShuffledBatchGrid();
       panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderShuffledBatchMoetPreview() {
+      const box = document.getElementById("shuffledBatchMoetPreview");
+      if (!box) return;
+      const exams = exportBatchState.exams || [];
+      if (exams.length === 0) {
+        box.innerHTML = "";
+        return;
+      }
+      const meta = getExportHeaderMeta();
+      const letters = ["A", "B", "C", "D"];
+      const maxP1 = Math.max(0, ...exams.map(e => (e.part1 || []).length));
+      const maxP2 = Math.max(0, ...exams.map(e => (e.part2 || []).length));
+
+      let rowsHtml = "";
+      for (let qIdx = 0; qIdx < maxP1; qIdx++) {
+        rowsHtml += `<tr>
+          <td class="border border-slate-800 px-2 py-0.5 font-semibold text-center bg-slate-50">${qIdx + 1}</td>
+          ${exams.map(ex => {
+            const q = (ex.part1 || [])[qIdx];
+            return `<td class="border border-slate-800 px-2 py-0.5 text-center font-medium">${q ? (letters[q.ans] || "A") : ""}</td>`;
+          }).join("")}
+        </tr>`;
+      }
+      for (let p2Idx = 0; p2Idx < maxP2; p2Idx++) {
+        const rowNum = maxP1 + p2Idx + 1;
+        rowsHtml += `<tr class="bg-amber-50/40">
+          <td class="border border-slate-800 px-2 py-0.5 font-semibold text-center bg-amber-50">${rowNum}</td>
+          ${exams.map(ex => {
+            const q = (ex.part2 || [])[p2Idx];
+            return `<td class="border border-slate-800 px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold whitespace-nowrap">${q ? formatPart2MoetString(q) : ""}</td>`;
+          }).join("")}
+        </tr>`;
+      }
+
+      box.innerHTML = `
+        <div class="min-w-max p-2 font-serif text-slate-900">
+          <div class="flex items-start justify-between gap-6 mb-3 text-center text-xs">
+            <div class="w-5/12">
+              <div class="font-bold uppercase">${escapeHtml(meta.deptName)}</div>
+              <div class="font-bold uppercase">${escapeHtml(meta.schoolName)}</div>
+              <div class="font-bold uppercase">ĐÁP ÁN CHÍNH THỨC</div>
+            </div>
+            <div class="w-7/12">
+              <div class="font-bold uppercase">${escapeHtml(meta.examHeader)}</div>
+              <div class="font-bold">${escapeHtml(meta.subjectLine || "Môn: Tin học")}</div>
+            </div>
+          </div>
+          <table class="w-full border-collapse border border-slate-900 text-xs">
+            <thead>
+              <tr class="bg-slate-100">
+                <th class="border border-slate-900 px-2 py-1 font-bold text-center whitespace-nowrap">Câu/Đề</th>
+                ${exams.map(ex => `<th class="border border-slate-900 px-2 py-1 font-bold text-center whitespace-nowrap">${escapeHtml(ex.code)}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
     }
 
     function renderShuffledBatchGrid() {
@@ -5413,8 +5769,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       const ex = exportBatchState.exams[idx];
       if (!ex) return;
       const includeAns = !!document.getElementById("exportIncludeAnsInExam")?.checked;
-      const nodes = buildBoGdExamNodes(ex, includeAns);
-      const blob = await createDocxBlobFromChildren(nodes);
+      const blob = await createBoGdExamDocxBlob(ex, includeAns);
       saveAs(blob, `De_Tin_Hoc_Chuan_Bo_Ma_${ex.code}.docx`);
     }
 
@@ -5423,7 +5778,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       if (!ex) return;
       const nodes = buildSingleExamAnswerKeyNodes(ex, true);
       const blob = await createDocxBlobFromChildren(nodes);
-      saveAs(blob, `Dap_An_Tin_Hoc_Ma_${ex.code}.docx`);
+      saveAs(blob, `Dap_An_Chuan_Bo_Ma_${ex.code}.docx`);
     }
 
     async function downloadBatchAnswerKeyDocx() {
@@ -5434,7 +5789,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       const blob = await buildBatchAnswerKeyBlob(exportBatchState.exams);
       const firstCode = exportBatchState.exams[0].code;
       const lastCode = exportBatchState.exams[exportBatchState.exams.length - 1].code;
-      saveAs(blob, `Dap_An_Bo_De_${firstCode}_${lastCode}.docx`);
+      saveAs(blob, `Dap_An_Chuan_Bo_GD_${firstCode}_${lastCode}.docx`);
     }
 
     async function downloadBatchCombinedExamsDocx() {
@@ -5442,14 +5797,12 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         alert("Vui lòng bấm 'Trộn Bộ Đề' trước!");
         return;
       }
-      const { Paragraph, PageBreak } = window.docx;
+      const { Document, Packer } = window.docx;
       const includeAns = !!document.getElementById("exportIncludeAnsInExam")?.checked;
-      const allChildren = [];
-      exportBatchState.exams.forEach((ex, idx) => {
-        if (idx > 0) allChildren.push(new Paragraph({ children: [new PageBreak()] }));
-        allChildren.push(...buildBoGdExamNodes(ex, includeAns));
+      const doc = new Document({
+        sections: exportBatchState.exams.map(ex => createBoGdExamSection(ex, includeAns, true))
       });
-      const blob = await createDocxBlobFromChildren(allChildren);
+      const blob = await Packer.toBlob(doc);
       const firstCode = exportBatchState.exams[0].code;
       const lastCode = exportBatchState.exams[exportBatchState.exams.length - 1].code;
       saveAs(blob, `Gop_${exportBatchState.exams.length}_De_Tin_Hoc_${firstCode}_${lastCode}.docx`);
@@ -5467,7 +5820,6 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       const lastCode = exportBatchState.exams[exportBatchState.exams.length - 1].code;
 
       if (typeof JSZip === "undefined") {
-        // Fallback: download answer key + exams sequentially
         await downloadBatchAnswerKeyDocx();
         for (let i = 0; i < exportBatchState.exams.length; i++) {
           await new Promise(r => setTimeout(r, 350));
@@ -5486,7 +5838,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         const ansFolder = zip.folder("Dap_An_Tung_De");
 
         for (const ex of exportBatchState.exams) {
-          const examBlob = await createDocxBlobFromChildren(buildBoGdExamNodes(ex, includeAns));
+          const examBlob = await createBoGdExamDocxBlob(ex, includeAns);
           examFolder.file(`De_Tin_Hoc_Ma_${ex.code}.docx`, examBlob);
 
           const singleAnsBlob = await createDocxBlobFromChildren(buildSingleExamAnswerKeyNodes(ex, true));
@@ -5494,7 +5846,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         }
 
         const masterAnsBlob = await buildBatchAnswerKeyBlob(exportBatchState.exams);
-        zip.file(`Dap_An_Tong_Hop_${firstCode}_${lastCode}.docx`, masterAnsBlob);
+        zip.file(`Dap_An_Chuan_Bo_GD_${firstCode}_${lastCode}.docx`, masterAnsBlob);
 
         const zipBlob = await zip.generateAsync({ type: "blob" });
         saveAs(zipBlob, `Bo_${exportBatchState.exams.length}_De_Tin_Hoc_${firstCode}_${lastCode}.zip`);
@@ -5518,8 +5870,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         const customCode = (!shouldShuffle && codeInput && codeInput.value.trim()) ? codeInput.value.trim().toUpperCase() : null;
         const exam = shouldShuffle ? createShuffledExam(state.currentExam) : sanitizeExamData(JSON.parse(JSON.stringify(state.currentExam)));
         if (customCode) exam.code = customCode;
-        const nodes = buildBoGdExamNodes(exam, true);
-        const blob = await createDocxBlobFromChildren(nodes);
+        const blob = await createBoGdExamDocxBlob(exam, true);
         saveAs(blob, customFileName || `De_Tin_Hoc_Chuan_Bo_Ma_${exam.code}.docx`);
         return;
       }
