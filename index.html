@@ -13,6 +13,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <style>
     :root {
@@ -233,6 +234,9 @@
         </button>
         <button onclick="switchTab('periodic')" id="tab-btn-periodic" class="nav-tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition">
           <i class="fa-solid fa-file-signature text-rose-600"></i>6. Sinh Đề Định Kỳ (Ma Trận, Đặc Tả &amp; 2 Đề Gốc)
+        </button>
+        <button onclick="switchTab('admission')" id="tab-btn-admission" class="nav-tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition">
+          <i class="fa-solid fa-door-open text-cyan-600"></i>7. Chia Phòng Thi Tuyển Sinh
         </button>
       </div>
     </div>
@@ -1564,6 +1568,511 @@
         </div>
       </div>
     </div>
+
+
+    <!-- ===================================================================== -->
+    <!-- TAB 7: CHIA PHÒNG THI TUYỂN SINH (NIÊM YẾT • THU BÀI • BẢNG GHI TÊN) -->
+    <!-- ===================================================================== -->
+    <div id="view-admission" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-6">
+
+        <!-- Header -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <span class="bg-cyan-100 text-cyan-900 text-xs font-extrabold px-2.5 py-1 rounded-md">
+              CHIA PHÒNG THI TUYỂN SINH VÀO LỚP 10 THPT • THPT SỐ 2 BẢO THẮNG
+            </span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5 flex items-center gap-2">
+              <i class="fa-solid fa-door-open text-cyan-600"></i>Chia Phòng Thi Tuyển Sinh, Danh Sách Niêm Yết, Phiếu Thu Bài &amp; Bảng Ghi Tên Dự Thi
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Tải lên danh sách thí sinh (<code>.xls</code>, <code>.xlsx</code>, <code>.csv</code>), tự động sắp xếp A–Z, đánh SBD, chia đều theo số phòng (VD: 20 phòng) hoặc theo sĩ số (24 TS/phòng), xuất trọn bộ <b>Danh sách niêm yết</b>, <b>Phiếu thu bài</b> và <b>Bảng ghi tên dự thi</b> chuẩn mẫu hoặc theo file mẫu <code>.xlsx</code> tải lên.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="downloadAdmissionInputSampleXlsx()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+              <i class="fa-solid fa-download text-teal-700"></i>Tải Mẫu DS Thí Sinh (.xlsx)
+            </button>
+            <button type="button" onclick="loadAdmissionDemoCandidates()" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5" title="Tạo nhanh 480 thí sinh mẫu chia thành 20 phòng để thử nghiệm">
+              <i class="fa-solid fa-flask text-amber-600"></i>Nạp Dữ Liệu Thử (480 TS / 20 Phòng)
+            </button>
+          </div>
+        </div>
+
+        <!-- CHỌN CHẾ ĐỘ LÀM VIỆC: TỰ CHIA PHÒNG VS DÙNG DS NIÊM YẾT ĐÃ CHIA SẴN CỦA SỞ -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div onclick="setAdmissionWorkMode('split_new')" id="admModeCard-split_new" class="cursor-pointer rounded-2xl p-4 border-2 border-cyan-600 bg-cyan-50/75 transition shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-cyan-950 text-sm">
+                <i class="fa-solid fa-table-cells-large mr-2 text-cyan-700"></i>Chế độ 1: Tự Chia Phòng Từ Danh Sách Đăng Ký Dự Thi
+              </span>
+              <i class="fa-solid fa-circle-check text-cyan-700 text-lg" id="admModeIcon-split_new"></i>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">
+              Tải lên 1 danh sách thí sinh tổng, tự động sắp xếp A–Z, đánh SBD, chia thành ~20 phòng (hoặc 24 TS/phòng) rồi xuất cả 3 biểu mẫu: <b>DS Niêm yết</b>, <b>Phiếu thu bài</b>, <b>Bảng ghi tên</b>.
+            </p>
+          </div>
+
+          <div onclick="setAdmissionWorkMode('from_posted')" id="admModeCard-from_posted" class="cursor-pointer rounded-2xl p-4 border-2 border-slate-200 bg-white hover:border-emerald-500 transition shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-800 text-sm">
+                <i class="fa-solid fa-lock mr-2 text-emerald-700"></i>Chế độ 2: Dùng DS Niêm Yết Đã Chia Phòng Sẵn Của Sở
+              </span>
+              <i class="fa-regular fa-circle text-slate-400 text-lg" id="admModeIcon-from_posted"></i>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">
+              <b>Khóa cứng 100% DS từng phòng của Sở</b> (không chia lại, không đổi thứ tự, không đổi SBD). Nạp nhiều file phòng (hoặc 1 file nhiều Sheet / file <code>.zip</code>) để tạo ngay <b>Phiếu thu bài</b> &amp; <b>Bảng ghi tên</b>.
+            </p>
+          </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- CHẾ ĐỘ 1: TỰ CHIA PHÒNG TỪ DANH SÁCH ĐĂNG KÝ DỰ THI                 -->
+        <!-- =================================================================== -->
+        <div id="admModePane-split_new" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left (5 cols): Upload Candidate List + Column Mapping -->
+          <div class="lg:col-span-5 bg-cyan-50/60 border-2 border-dashed border-cyan-400 rounded-2xl p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="bg-cyan-700 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Bước 1 • Bắt buộc</span>
+                <h3 class="font-extrabold text-cyan-950 text-sm sm:text-base mt-1">Tải Lên Danh Sách Thí Sinh Đăng Ký Dự Thi</h3>
+                <p class="text-[11px] text-cyan-900 mt-0.5">
+                  Hỗ trợ trực tiếp file <code>.xls</code> (như <code>Danh_sach_dang_ky_du_thi.xls</code>), <code>.xlsx</code> và <code>.csv</code>. Hệ thống tự động nhận diện dòng tiêu đề và ánh xạ các cột.
+                </p>
+              </div>
+              <i class="fa-solid fa-file-excel text-3xl text-green-700 shrink-0"></i>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="cursor-pointer bg-cyan-700 hover:bg-cyan-600 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow transition inline-flex items-center gap-2">
+                <i class="fa-solid fa-file-arrow-up"></i>Chọn File Danh Sách Thí Sinh (.xls / .xlsx)
+                <input type="file" id="admStudentFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleAdmissionStudentUpload(event)" />
+              </label>
+              <button type="button" onclick="clearAdmissionStudents()" id="btnClearAdmStudents" class="hidden bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs px-3 py-2.5 rounded-xl">
+                <i class="fa-solid fa-trash mr-1"></i>Xóa DS
+              </button>
+            </div>
+
+            <div id="admUploadStatusBox" class="bg-white border border-cyan-200 rounded-xl p-3 text-xs text-slate-600">
+              <i class="fa-solid fa-circle-info text-cyan-600 mr-1"></i>Chưa tải lên danh sách thí sinh nào. Hãy chọn file Excel danh sách đăng ký dự thi hoặc bấm <b>Nạp Dữ Liệu Thử</b> ở góc trên.
+            </div>
+
+            <!-- Collapsible Column Mapping Editor -->
+            <details id="admColMapDetails" class="hidden bg-white border border-slate-200 rounded-xl p-3 text-xs">
+              <summary class="font-extrabold text-slate-800 cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-sliders text-cyan-700"></i>Kiểm tra &amp; Chỉnh ánh xạ cột dữ liệu (Nếu file khác mẫu)
+              </summary>
+              <div id="admColMapGrid" class="grid grid-cols-2 gap-2 mt-3"></div>
+              <button type="button" onclick="reparseAdmissionWithManualMap()" class="mt-3 w-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-2 rounded-lg">
+                <i class="fa-solid fa-check mr-1"></i>Áp Dụng Ánh Xạ Cột &amp; Chia Lại Phòng
+              </button>
+            </details>
+          </div>
+
+          <!-- Right (7 cols): Room Division & SBD Rules -->
+          <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+            <div class="text-xs font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-1.5 border-b border-slate-200 pb-2">
+              <i class="fa-solid fa-sliders text-teal-700"></i>Bước 2A: Quy Tắc Chia Phòng, Sắp Xếp &amp; Đánh Số Báo Danh
+            </div>
+
+            <!-- Room Splitting Config -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Chế độ chia phòng thi</label>
+                <select id="admSplitMode" onchange="onAdmissionSplitModeChange()" class="w-full border-2 border-teal-600 rounded-xl px-3 py-2 font-bold text-teal-950 bg-white outline-none">
+                  <option value="by_room_count" selected>Chia cố định theo số phòng (VD: 20 phòng)</option>
+                  <option value="by_max_size">Chia theo sĩ số tối đa/phòng (VD: 24 TS/phòng)</option>
+                </select>
+              </div>
+              <div id="admRoomCountBox">
+                <label class="block font-bold text-slate-700 mb-1">Số phòng cần chia</label>
+                <input type="number" id="admTargetRoomCount" value="20" min="1" max="100" class="w-full border-2 border-teal-500 rounded-xl px-3 py-2 font-extrabold text-center bg-white" />
+              </div>
+              <div id="admMaxSizeBox" class="hidden">
+                <label class="block font-bold text-slate-700 mb-1">Số TS tối đa / phòng</label>
+                <input type="number" id="admMaxPerRoom" value="24" min="1" max="60" class="w-full border-2 border-teal-500 rounded-xl px-3 py-2 font-extrabold text-center bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Cách phân bổ phòng cuối</label>
+                <select id="admBalanceMode" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 font-semibold bg-white">
+                  <option value="balanced">Cân đều giữa các phòng</option>
+                  <option value="fill_first">Điền đủ tối đa, dư phòng cuối</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- SBD & Sorting -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Mã trường / Tiền tố SBD</label>
+                <input type="text" id="admSbdPrefix" value="15501" maxlength="12" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-extrabold bg-white text-center" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Số thứ tự bắt đầu</label>
+                <input type="number" id="admSbdStart" value="1" min="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold bg-white text-center" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Độ dài STT SBD</label>
+                <select id="admSbdPad" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 font-mono font-bold bg-white">
+                  <option value="3" selected>3 số (001 → 15501001)</option>
+                  <option value="4">4 số (0001 → 155010001)</option>
+                  <option value="2">2 số (01 → 1550101)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Sắp xếp danh sách</label>
+                <select id="admSortMode" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 font-semibold bg-white">
+                  <option value="vn_name" selected>A → Z theo Tên, Họ đệm</option>
+                  <option value="original">Giữ nguyên thứ tự file gốc</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Smart Normalization Checkboxes -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-700 pt-1">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+                <input type="checkbox" id="admOptTitleCase" checked class="accent-teal-600 rounded" />
+                <span>Chuẩn hóa Họ tên (Chữ hoa chữ đầu)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+                <input type="checkbox" id="admOptShortProvince" checked class="accent-teal-600 rounded" />
+                <span>Rút gọn "Tỉnh Lào Cai" → "Lào Cai"</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+                <input type="checkbox" id="admOptKeepExistingSbd" class="accent-teal-600 rounded" />
+                <span>Giữ SBD có sẵn (nếu file đã có)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+                <input type="checkbox" id="admOptFillDefaultNV1" checked class="accent-teal-600 rounded" />
+                <span>Tự điền NV1 = Mã trường (nếu trống)</span>
+              </label>
+            </div>
+
+            <button type="button" onclick="runAdmissionRoomDivision()" class="w-full bg-gradient-to-r from-teal-700 to-cyan-700 hover:from-teal-600 hover:to-cyan-600 text-white font-extrabold text-sm py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-table-cells-large"></i>Thực Hiện Chia Phòng &amp; Đánh Số Báo Danh Ngay
+            </button>
+          </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- CHẾ ĐỘ 2: NẠP DS NIÊM YẾT ĐÃ CHIA PHÒNG SẴN CỦA SỞ (KHÓA PHÒNG)    -->
+        <!-- =================================================================== -->
+        <div id="admModePane-from_posted" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left (7 cols): Upload Pre-divided Posted Room Lists -->
+          <div class="lg:col-span-7 bg-emerald-50/70 border-2 border-dashed border-emerald-500 rounded-2xl p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="bg-emerald-700 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">
+                  <i class="fa-solid fa-lock mr-1"></i>Giữ nguyên 100% DS từng phòng của Sở
+                </span>
+                <h3 class="font-extrabold text-emerald-950 text-sm sm:text-base mt-1">
+                  1. Tải Lên Danh Sách Niêm Yết Đã Chia Phòng Sẵn Của Sở
+                </h3>
+                <p class="text-[11px] text-emerald-900 mt-0.5 leading-relaxed">
+                  Hỗ trợ cả 3 kiểu file Sở gửi: <b>(a) Chọn cùng lúc nhiều file Excel từng phòng</b> (VD: chọn cả 20 file <code>15501_ngu_van_phong_1.xlsx</code> → <code>phong_20.xlsx</code>), <b>(b) Tải 1 file <code>.zip</code> chứa các file phòng</b>, hoặc <b>(c) Tải 1 file Excel gồm nhiều Sheet (mỗi Sheet 1 phòng) / 1 bảng có cột Phòng thi</b>.
+                </p>
+              </div>
+              <i class="fa-solid fa-shield-halved text-3xl text-emerald-700 shrink-0"></i>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow transition inline-flex items-center gap-2">
+                <i class="fa-solid fa-folder-plus"></i>Chọn File DS Niêm Yết Của Sở (Chọn Nhiều File / .zip / Nhiều Sheet)
+                <input type="file" id="admPostedFilesInput" accept=".xlsx,.xls,.zip" multiple class="hidden" onchange="handleAdmissionPostedRoomsUpload(event, false)" />
+              </label>
+              <label id="btnAppendPostedRooms" class="hidden cursor-pointer bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 font-bold text-xs px-3 py-2.5 rounded-xl transition inline-flex items-center gap-1.5" title="Nạp bổ sung thêm các phòng khác">
+                <i class="fa-solid fa-plus"></i>Thêm phòng
+                <input type="file" accept=".xlsx,.xls,.zip" multiple class="hidden" onchange="handleAdmissionPostedRoomsUpload(event, true)" />
+              </label>
+              <button type="button" onclick="clearAdmissionPostedRooms()" id="btnClearAdmPosted" class="hidden bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs px-3 py-2.5 rounded-xl">
+                <i class="fa-solid fa-trash mr-1"></i>Xóa nạp lại
+              </button>
+            </div>
+
+            <div id="admPostedStatusBox" class="bg-white border border-emerald-200 rounded-xl p-3 text-xs text-slate-600">
+              <i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i>Chưa tải file niêm yết nào. Hệ thống cam kết <b>không tự ý chia lại phòng, không đảo thứ tự thí sinh và không thay đổi SBD</b> trong từng phòng của Sở.
+            </div>
+          </div>
+
+          <!-- Right (5 cols): Optional Cross-Match Enrichment for 21-column Bảng ghi tên -->
+          <div class="lg:col-span-5 bg-indigo-50/70 border-2 border-dashed border-indigo-300 rounded-2xl p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="bg-indigo-700 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Tùy chọn • Cho Bảng ghi tên 21 cột</span>
+                <h3 class="font-extrabold text-indigo-950 text-sm mt-1">
+                  2. Ghép Bổ Sung Thông Tin Từ DS Đăng Ký Gốc
+                </h3>
+                <p class="text-[11px] text-indigo-900 mt-0.5 leading-relaxed">
+                  File niêm yết 12 cột của Sở thường chưa có cột <i>Nơi cư trú, Xã phường, Mã ĐT ƯT/KK, NV1, NV2</i>. Nếu cần in đủ 21 cột <b>Bảng ghi tên dự thi</b>, tải thêm file <code>Danh_sach_dang_ky_du_thi.xls</code> vào đây — hệ thống chỉ ghép thêm các cột trống, <b>giữ nguyên 100% DS phòng của Sở</b>.
+                </p>
+              </div>
+              <i class="fa-solid fa-link text-2xl text-indigo-600 shrink-0"></i>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow transition inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i>Nạp File DS Đăng Ký Để Ghép Cột (.xls / .xlsx)
+                <input type="file" id="admEnrichFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleAdmissionEnrichFileUpload(event)" />
+              </label>
+              <button type="button" onclick="clearAdmissionEnrichSource()" id="btnClearAdmEnrich" class="hidden bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs px-2.5 py-2.5 rounded-xl">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div id="admEnrichStatusBox" class="bg-white border border-indigo-200 rounded-xl p-3 text-[11px] text-slate-600">
+              <i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i>Không bắt buộc nếu chỉ cần tạo <b>Phiếu thu bài</b> hoặc file niêm yết của Sở đã đủ cột.
+            </div>
+          </div>
+        </div>
+
+        <!-- THÔNG TIN TIÊU ĐỀ & CHỮ KÝ BIỂU MẪU (DÙNG CHUNG CHO CẢ 2 CHẾ ĐỘ) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div class="text-xs font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-heading text-teal-700"></i>Thông Tin Tiêu Đề, Ngày Thi &amp; Chữ Ký Biểu Mẫu (Tự động áp dụng cho Phiếu thu bài, Bảng ghi tên &amp; DS Niêm yết)
+            </div>
+            <span class="text-[11px] text-slate-500">Chỉnh sửa là cập nhật ngay trên bản xem trước &amp; file Excel tải về</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Hội đồng / Trường THPT</label>
+              <input type="text" id="admSchoolName" value="TRƯỜNG THPT SỐ 2 BẢO THẮNG" oninput="refreshAdmissionPreviewIfReady()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tên kỳ thi</label>
+              <input type="text" id="admExamTitle" value="KỲ THI TUYỂN SINH VÀO LỚP 10 THPT" oninput="refreshAdmissionPreviewIfReady()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Năm học</label>
+                <input type="text" id="admSchoolYear" value="2026 - 2027" oninput="refreshAdmissionPreviewIfReady()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Khóa thi ngày</label>
+                <input type="text" id="admExamDate" value="27/5/2026" oninput="refreshAdmissionPreviewIfReady()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Người lập bảng</label>
+              <input type="text" id="admPreparerName" value="Nguyễn Thị Sâm" oninput="refreshAdmissionPreviewIfReady()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Địa danh &amp; Ngày ký (Bảng ghi tên)</label>
+              <input type="text" id="admSignDateLine" value="Gia Phú, ngày 22 tháng 05 năm 2026" oninput="refreshAdmissionPreviewIfReady()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Chức vụ người ký</label>
+              <input type="text" id="admSignerTitle" value="PHÓ HIỆU TRƯỞNG" oninput="refreshAdmissionPreviewIfReady()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Họ tên người ký</label>
+              <input type="text" id="admSignerName" value="Phạm Thanh Dương" oninput="refreshAdmissionPreviewIfReady()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BƯỚC 3: QUẢN LÝ 3 MẪU BIỂU EXCEL (DÙNG MẪU CHUẨN SẴN CÓ HOẶC TẢI LÊN MẪU .XLSX RIÊNG) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div>
+              <div class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel text-green-700"></i>Bước 3: Mẫu Biểu Xuất Excel (Tích Hợp Sẵn 3 Mẫu Chuẩn &amp; Hỗ Trợ Upload Mẫu <code>.xlsx</code> Riêng)
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Mặc định hệ thống xuất theo đúng 3 mẫu chuẩn của trường. Nếu thầy/cô tải lên file mẫu <code>.xlsx</code> riêng ở ô nào, hệ thống sẽ giữ nguyên 100% phông chữ, kẻ bảng, tiêu đề và chữ ký của file mẫu đó rồi tự điền dữ liệu từng phòng!
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+            <!-- Template 1: Danh sách niêm yết -->
+            <div class="bg-white border-2 border-teal-200 rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="bg-teal-700 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Mẫu 1 • A4 Ngang</span>
+                  <span id="admTplBadge-niemyet" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Mẫu chuẩn có sẵn</span>
+                </div>
+                <div class="font-extrabold text-slate-900 text-sm">Danh Sách Niêm Yết Phòng Thi</div>
+                <p class="text-[11px] text-slate-600">12 cột chuẩn mẫu <code>15501_ngu_van_phong_1.xlsx</code>: TT, SBD, Họ đệm, tên, Giới tính, Dân tộc, Ngày sinh, Nơi sinh, Điểm ƯT, Điểm KK, Trường THCS, Ghi chú.</p>
+                <div id="admTplInfo-niemyet" class="text-[11px] text-teal-800 font-semibold hidden"></div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+                <label class="flex-1 cursor-pointer bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 font-bold text-[11px] py-2 px-2.5 rounded-lg text-center transition">
+                  <i class="fa-solid fa-upload mr-1"></i>Tải mẫu .xlsx riêng
+                  <input type="file" accept=".xlsx" class="hidden" onchange="handleAdmissionTemplateUpload(event, 'niemyet')" />
+                </label>
+                <button type="button" id="admTplReset-niemyet" onclick="resetAdmissionTemplate('niemyet')" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] py-2 px-2.5 rounded-lg" title="Quay về mẫu chuẩn có sẵn">
+                  <i class="fa-solid fa-rotate-left"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Template 2: Phiếu thu bài -->
+            <div class="bg-white border-2 border-amber-300 rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="bg-amber-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Mẫu 2 • A4 Dọc</span>
+                  <span id="admTplBadge-thubai" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Mẫu chuẩn có sẵn</span>
+                </div>
+                <div class="font-extrabold text-slate-900 text-sm">Phiếu Thu Bài Theo Phòng</div>
+                <p class="text-[11px] text-slate-600">7 cột chuẩn mẫu <code>Thu bài Phòng 11.xlsx</code>: Số TT, Số BD, Họ đệm, tên, Ngày sinh, Số tờ/Mã đề, Kí nộp bài + phần tổng kết &amp; chữ ký CBCT 1, 2.</p>
+                <div class="pt-1">
+                  <label class="block text-[11px] font-bold text-amber-950 mb-1">Môn thi ghi trên phiếu <span class="font-normal text-slate-500">(Để trống = <code>….........</code> dùng chung; hoặc nhập nhiều môn)</span>:</label>
+                  <input type="text" id="admCollectSubjects" value="" placeholder="VD: để trống hoặc nhập: Ngữ văn, Tiếng Anh, Toán" oninput="refreshAdmissionPreviewIfReady()" class="w-full border border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-amber-50/40 outline-none focus:border-amber-600" />
+                </div>
+                <div id="admTplInfo-thubai" class="text-[11px] text-amber-900 font-semibold hidden"></div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+                <label class="flex-1 cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 font-bold text-[11px] py-2 px-2.5 rounded-lg text-center transition">
+                  <i class="fa-solid fa-upload mr-1"></i>Tải mẫu .xlsx riêng
+                  <input type="file" accept=".xlsx" class="hidden" onchange="handleAdmissionTemplateUpload(event, 'thubai')" />
+                </label>
+                <button type="button" id="admTplReset-thubai" onclick="resetAdmissionTemplate('thubai')" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] py-2 px-2.5 rounded-lg" title="Quay về mẫu chuẩn có sẵn">
+                  <i class="fa-solid fa-rotate-left"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Template 3: Bảng ghi tên dự thi -->
+            <div class="bg-white border-2 border-indigo-200 rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="bg-indigo-700 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Mẫu 3 • A3 Ngang</span>
+                  <span id="admTplBadge-ghiten" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Mẫu chuẩn có sẵn</span>
+                </div>
+                <div class="font-extrabold text-slate-900 text-sm">Bảng Ghi Tên Dự Thi (21 Cột)</div>
+                <p class="text-[11px] text-slate-600">21 cột chuẩn mẫu <code>15501_ngoai_ngu_phong_2.xlsx</code>: đủ Nơi cư trú, Mã/Điểm ƯT–KK, Xã phường, Chuyên biệt, PTDTNT, NV1, NV2 &amp; chữ ký Lãnh đạo.</p>
+                <div id="admTplInfo-ghiten" class="text-[11px] text-indigo-800 font-semibold hidden"></div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+                <label class="flex-1 cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold text-[11px] py-2 px-2.5 rounded-lg text-center transition">
+                  <i class="fa-solid fa-upload mr-1"></i>Tải mẫu .xlsx riêng
+                  <input type="file" accept=".xlsx" class="hidden" onchange="handleAdmissionTemplateUpload(event, 'ghiten')" />
+                </label>
+                <button type="button" id="admTplReset-ghiten" onclick="resetAdmissionTemplate('ghiten')" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] py-2 px-2.5 rounded-lg" title="Quay về mẫu chuẩn có sẵn">
+                  <i class="fa-solid fa-rotate-left"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BƯỚC 4: KẾT QUẢ CHIA PHÒNG, XUẤT FILE HÀNG LOẠT & XEM TRƯỚC -->
+        <div id="admResultSection" class="hidden space-y-5 pt-2 border-t-2 border-cyan-200">
+
+          <!-- Master Export Banner -->
+          <div class="bg-gradient-to-r from-slate-900 via-teal-950 to-cyan-950 text-white rounded-2xl p-5 space-y-4 shadow-md">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="admSummaryModeBadge" class="bg-amber-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded uppercase">Hồ Sơ Chia Phòng Thi Đã Sẵn Sàng</span>
+                  <span id="admLockedNoticePill" class="hidden bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    <i class="fa-solid fa-lock mr-1"></i>Đã khóa nguyên bản DS từng phòng của Sở (Không sửa thứ tự &amp; SBD)
+                  </span>
+                </div>
+                <h3 class="text-lg font-extrabold mt-1" id="admSummaryHeadline">Đã chia 0 thí sinh vào 0 phòng thi</h3>
+                <p class="text-xs text-cyan-100 mt-0.5" id="admSummarySubline">Chọn tải <b>1 File Excel gộp nhiều Sheet</b> để in 1 lượt toàn bộ các phòng, hoặc tải <b>ZIP file rời từng phòng</b> để lưu hồ sơ/nộp Sở.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" onclick="downloadAdmissionAllZip()" id="btnAdmDownloadAllZip" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+                  <i class="fa-solid fa-file-zipper"></i>Tải Trọn Bộ Hồ Sơ Tuyển Sinh (.zip)
+                </button>
+                <button type="button" onclick="downloadAdmissionMasterSummaryXlsx()" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-xs px-3.5 py-3 rounded-xl flex items-center gap-1.5">
+                  <i class="fa-solid fa-table"></i>DS Tổng Hợp Toàn Trường (.xlsx)
+                </button>
+              </div>
+            </div>
+
+            <!-- 3 Individual Export Groups -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-white/15 text-xs">
+              <div class="bg-white/10 rounded-xl p-3 space-y-2 border border-white/15">
+                <div class="font-extrabold text-teal-200"><i class="fa-solid fa-list-check mr-1.5"></i>1. Danh Sách Niêm Yết Các Phòng</div>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="downloadAdmissionCategoryCombined('niemyet')" class="flex-1 bg-teal-500 hover:bg-teal-400 text-white font-bold py-2 px-2.5 rounded-lg transition">
+                    <i class="fa-solid fa-file-excel mr-1"></i>1 File (N Sheet)
+                  </button>
+                  <button type="button" onclick="downloadAdmissionCategoryZip('niemyet')" class="flex-1 bg-white/15 hover:bg-white/25 text-white font-bold py-2 px-2.5 rounded-lg border border-white/25 transition">
+                    <i class="fa-solid fa-folder-zipper mr-1"></i>ZIP N File lẻ
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-white/10 rounded-xl p-3 space-y-2 border border-white/15">
+                <div class="font-extrabold text-amber-200"><i class="fa-solid fa-clipboard-check mr-1.5"></i>2. Phiếu Thu Bài Theo Phòng</div>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="downloadAdmissionCategoryCombined('thubai')" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2 px-2.5 rounded-lg transition">
+                    <i class="fa-solid fa-file-excel mr-1"></i>1 File (N Sheet)
+                  </button>
+                  <button type="button" onclick="downloadAdmissionCategoryZip('thubai')" class="flex-1 bg-white/15 hover:bg-white/25 text-white font-bold py-2 px-2.5 rounded-lg border border-white/25 transition">
+                    <i class="fa-solid fa-folder-zipper mr-1"></i>ZIP N File lẻ
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-white/10 rounded-xl p-3 space-y-2 border border-white/15">
+                <div class="font-extrabold text-indigo-200"><i class="fa-solid fa-address-book mr-1.5"></i>3. Bảng Ghi Tên Dự Thi</div>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="downloadAdmissionCategoryCombined('ghiten')" class="flex-1 bg-indigo-500 hover:bg-indigo-400 text-white font-bold py-2 px-2.5 rounded-lg transition">
+                    <i class="fa-solid fa-file-excel mr-1"></i>1 File (N Sheet)
+                  </button>
+                  <button type="button" onclick="downloadAdmissionCategoryZip('ghiten')" class="flex-1 bg-white/15 hover:bg-white/25 text-white font-bold py-2 px-2.5 rounded-lg border border-white/25 transition">
+                    <i class="fa-solid fa-folder-zipper mr-1"></i>ZIP N File lẻ
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rooms Overview Table + Quick Student Search -->
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-building-columns text-cyan-700"></i>Bảng Tổng Quan Các Phòng Thi &amp; Tải Lẻ Từng Phòng
+              </h4>
+              <div class="flex items-center gap-2">
+                <input type="text" id="admQuickSearchInput" oninput="searchAdmissionStudent()" placeholder="Tìm nhanh thí sinh (Tên, SBD, THCS)..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-64 outline-none focus:border-cyan-600" />
+                <span id="admQuickSearchResult" class="text-xs font-bold text-cyan-800"></span>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-72 overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-slate-800 text-white">
+                    <th class="py-2.5 px-3 font-bold text-center">Phòng</th>
+                    <th class="py-2.5 px-3 font-bold text-center">Sĩ số</th>
+                    <th class="py-2.5 px-3 font-bold text-center">Từ SBD</th>
+                    <th class="py-2.5 px-3 font-bold text-center">Đến SBD</th>
+                    <th class="py-2.5 px-3 font-bold">Thí sinh đầu → Thí sinh cuối</th>
+                    <th class="py-2.5 px-3 font-bold text-center">Xem &amp; Tải lẻ từng phòng (.xlsx)</th>
+                  </tr>
+                </thead>
+                <tbody id="admRoomsSummaryBody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Interactive Per-Room Preview (3 Official Templates) -->
+          <div class="bg-white border-2 border-slate-300 rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="text-xs font-extrabold text-slate-800">Xem trước phòng:</label>
+                <select id="admPreviewRoomSelect" onchange="renderAdmissionRoomPreview()" class="border-2 border-cyan-600 rounded-xl px-3 py-1.5 text-xs font-extrabold text-cyan-950 bg-cyan-50/50 outline-none"></select>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="switchAdmissionPreviewForm('niemyet')" id="admPrevTab-niemyet" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-teal-700 text-white">1. DS Niêm Yết</button>
+                <button type="button" onclick="switchAdmissionPreviewForm('thubai')" id="admPrevTab-thubai" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">2. Phiếu Thu Bài</button>
+                <button type="button" onclick="switchAdmissionPreviewForm('ghiten')" id="admPrevTab-ghiten" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">3. Bảng Ghi Tên</button>
+              </div>
+            </div>
+
+            <div id="admRoomPreviewCanvas" class="overflow-x-auto max-h-[520px] overflow-y-auto p-2 bg-slate-50/50 rounded-xl border border-slate-200"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- FOOTER -->
@@ -2313,7 +2822,7 @@
     }
 
     function switchTab(tabName) {
-      const tabs = ["exam", "generator", "bank", "export", "results", "periodic"];
+      const tabs = ["exam", "generator", "bank", "export", "results", "periodic", "admission"];
       tabs.forEach(t => {
         const view = document.getElementById("view-" + t);
         const btn = document.getElementById("tab-btn-" + t);
@@ -2347,6 +2856,7 @@
         }
       }
       if (tabName === "periodic") { initPeriodicTabIfNeeded(); }
+      if (tabName === "admission") { initAdmissionTabIfNeeded(); }
       if (tabName === "export") {
         syncExportTabHeaderAndCode();
       }
@@ -9441,6 +9951,2524 @@ Trả về DUY NHẤT đối tượng JSON hợp lệ:
       switchPeriodicPreviewTab("origins");
       document.getElementById("periodicOutputSection").scrollIntoView({ behavior: "smooth", block: "start" });
     }
+
+
+    // =========================================================================
+    // 15. TAB 7: CHIA PHÒNG THI TUYỂN SINH (NIÊM YẾT • THU BÀI • BẢNG GHI TÊN)
+    // =========================================================================
+    const admissionState = {
+      initialized: false,
+      workMode: "split_new", // "split_new" | "from_posted"
+      rawFileName: "",
+      rawRows: [],         // 2D array from uploaded SheetJS workbook (Mode 1)
+      headerRowIndex: -1,  // 0-based index of header row
+      detectedCols: [],    // [{ idx, label }]
+      colMap: {},          // semantic field -> column index (-1 if none)
+      students: [],        // parsed & normalized students
+      rooms: [],           // [{ roomNo, roomLabel, students: [...], firstSbd, lastSbd, sourceName }]
+      postedRoomsBase: [], // Original immutable rooms imported from Sở (Mode 2)
+      enrichStudents: [],  // Optional supplementary student pool for cross-matching 21-col Bảng ghi tên
+      enrichFileName: "",
+      enrichMatchCount: 0,
+      previewForm: "niemyet",
+      highlightSbd: "",
+      templates: {
+        niemyet: null,     // { fileName, arrayBuffer, meta }
+        thubai: null,
+        ghiten: null
+      }
+    };
+
+    const ADM_FIELD_DEFS = [
+      { key: "phongThi", label: "Phòng thi (nếu đã chia sẵn)" },
+      { key: "sbd", label: "Số báo danh (nếu có)" },
+      { key: "hoTen", label: "Họ và tên (gộp)" },
+      { key: "hoDem", label: "Họ đệm (nếu tách)" },
+      { key: "ten", label: "Tên (nếu tách)" },
+      { key: "gioiTinh", label: "Giới tính / Nam (nữ)" },
+      { key: "danToc", label: "Dân tộc" },
+      { key: "ngaySinh", label: "Ngày tháng năm sinh" },
+      { key: "noiSinh", label: "Nơi sinh" },
+      { key: "noiCuTru", label: "Nơi cư trú / Hộ khẩu" },
+      { key: "maUT", label: "Mã ĐT ƯT" },
+      { key: "diemUT", label: "Điểm ƯT / Điểm cộng" },
+      { key: "maKK", label: "Mã ĐT KK" },
+      { key: "diemKK", label: "Điểm KK" },
+      { key: "truongTHCS", label: "Học sinh trường THCS" },
+      { key: "xaPhuong", label: "Xã phường" },
+      { key: "truongChuyenBiet", label: "Trường chuyên biệt" },
+      { key: "ptdtntThpt", label: "Trường PTDTNT THPT" },
+      { key: "ptdtntThcsThpt", label: "Trường PTDTNT THCS&THPT" },
+      { key: "nv1", label: "Trường THPT NV1" },
+      { key: "nv2", label: "Trường THPT NV2" },
+      { key: "cccd", label: "CCCD" },
+      { key: "ghiChu", label: "Ghi chú" }
+    ];
+
+    function initAdmissionTabIfNeeded() {
+      if (admissionState.initialized) return;
+      admissionState.initialized = true;
+      onAdmissionSplitModeChange();
+    }
+
+    function onAdmissionSplitModeChange() {
+      const mode = document.getElementById("admSplitMode")?.value || "by_room_count";
+      const rcBox = document.getElementById("admRoomCountBox");
+      const msBox = document.getElementById("admMaxSizeBox");
+      if (mode === "by_room_count") {
+        rcBox?.classList.remove("hidden");
+        msBox?.classList.add("hidden");
+      } else {
+        rcBox?.classList.add("hidden");
+        msBox?.classList.remove("hidden");
+      }
+    }
+
+    function setAdmissionWorkMode(mode) {
+      admissionState.workMode = mode;
+      const modes = ["split_new", "from_posted"];
+      modes.forEach(m => {
+        const card = document.getElementById(`admModeCard-${m}`);
+        const icon = document.getElementById(`admModeIcon-${m}`);
+        const pane = document.getElementById(`admModePane-${m}`);
+        if (m === mode) {
+          pane?.classList.remove("hidden");
+          if (m === "split_new") {
+            if (card) card.className = "cursor-pointer rounded-2xl p-4 border-2 border-cyan-600 bg-cyan-50/75 transition shadow-2xs";
+            if (icon) icon.className = "fa-solid fa-circle-check text-cyan-700 text-lg";
+          } else {
+            if (card) card.className = "cursor-pointer rounded-2xl p-4 border-2 border-emerald-600 bg-emerald-50/75 transition shadow-2xs";
+            if (icon) icon.className = "fa-solid fa-circle-check text-emerald-700 text-lg";
+          }
+        } else {
+          pane?.classList.add("hidden");
+          if (card) card.className = "cursor-pointer rounded-2xl p-4 border-2 border-slate-200 bg-white hover:border-emerald-500 transition shadow-2xs";
+          if (icon) icon.className = "fa-regular fa-circle text-slate-400 text-lg";
+        }
+      });
+
+      if (mode === "from_posted" && admissionState.postedRoomsBase.length > 0) {
+        applyPostedRoomsWithOptionalEnrichment(false);
+      } else if (mode === "split_new" && admissionState.rawRows.length > 0) {
+        runAdmissionRoomDivision();
+      }
+    }
+
+    function detectRoomNumberFromContext(rows, sheetName, fileName, fallbackNum) {
+      // 1. Scan top 12 rows of the sheet for "Phòng thi số: X" or "Phòng số: X" or "Phòng: X"
+      const topLimit = Math.min(12, rows.length);
+      for (let r = 0; r < topLimit; r++) {
+        const row = rows[r] || [];
+        for (let c = 0; c < row.length; c++) {
+          const txt = String(row[c] ?? "").trim();
+          if (!txt) continue;
+          const m = txt.match(/phòng(?:\s+thi)?(?:\s+số)?\s*[:.\-]?\s*(\d{1,3})\b/i);
+          if (m) return parseInt(m[1], 10);
+        }
+      }
+      // 2. Check sheet name (e.g., Phong_01, Phòng 12, P05, or pure digits)
+      const sName = String(sheetName || "").trim();
+      const sm = sName.match(/(?:phòng|phong|p)\s*[_.\-\s]*(\d{1,3})\b/i);
+      if (sm) return parseInt(sm[1], 10);
+      if (/^\d{1,3}$/.test(sName)) return parseInt(sName, 10);
+
+      // 3. Check file name (e.g., 15501_ngu_van_phong_1.xlsx, Phong 11.xlsx)
+      const fBase = String(fileName || "").replace(/\.(xlsx|xls|csv)$/i, "");
+      const fm = fBase.match(/(?:phòng|phong|p)[_.\-\s]*(\d{1,3})(?!\d)/i);
+      if (fm) return parseInt(fm[1], 10);
+
+      return fallbackNum;
+    }
+
+    function autoSyncMetaFromPostedSheet(rows, firstSbd) {
+      const topLimit = Math.min(8, rows.length);
+      for (let r = 0; r < topLimit; r++) {
+        const row = rows[r] || [];
+        for (let c = 0; c < row.length; c++) {
+          const txt = String(row[c] ?? "").trim();
+          if (!txt) continue;
+          if (/^TRƯỜNG\s+THPT/i.test(txt)) {
+            const el = document.getElementById("admSchoolName");
+            if (el) el.value = txt.toUpperCase();
+          } else if (/^KỲ\s+THI\s+TUYỂN\s+SINH/i.test(txt)) {
+            const cleanTitle = txt.replace(/\s*NĂM\s+HỌC.*$/i, "").trim();
+            const el = document.getElementById("admExamTitle");
+            if (el && cleanTitle) el.value = cleanTitle.toUpperCase();
+            const ym = txt.match(/NĂM\s+HỌC\s*[:\-]?\s*([0-9\s\-–]+)/i);
+            if (ym) {
+              const yel = document.getElementById("admSchoolYear");
+              if (yel) yel.value = ym[1].trim();
+            }
+          } else if (/^NĂM\s+HỌC\s*[:\-]?\s*([0-9\s\-–]+)/i.test(txt)) {
+            const ym = txt.match(/^NĂM\s+HỌC\s*[:\-]?\s*([0-9\s\-–]+)/i);
+            const yel = document.getElementById("admSchoolYear");
+            if (ym && yel) yel.value = ym[1].trim();
+          }
+        }
+      }
+      if (firstSbd && /^\d{7,}$/.test(String(firstSbd).trim())) {
+        const prefix = String(firstSbd).trim().slice(0, -3);
+        const pel = document.getElementById("admSbdPrefix");
+        if (pel && prefix) pel.value = prefix;
+      }
+    }
+
+    function parseStudentsFromRowsWithMap(rows, headerRowIndex, colMap, preserveExactFormatting = false) {
+      const meta = getAdmissionMeta();
+      const students = [];
+
+      const getVal = (row, key) => {
+        const idx = colMap[key];
+        if (idx === undefined || idx < 0 || !row) return "";
+        const v = row[idx];
+        return (v === null || v === undefined) ? "" : String(v).trim();
+      };
+
+      for (let r = headerRowIndex + 1; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row || row.every(c => c === null || c === undefined || String(c).trim() === "")) continue;
+
+        const c0 = String(row[0] ?? "").trim();
+        if (/^\(\d+\)$/.test(c0)) continue;
+        const rowJoined = row.slice(0, 8).map(x => normHeaderKey(x)).join(" ");
+        if (
+          rowJoined.includes("danh sach nay gom") ||
+          rowJoined.includes("danh sach gom") ||
+          rowJoined.includes("nguoi lap") ||
+          rowJoined.includes("hieu truong") ||
+          rowJoined.includes("can bo coi thi") ||
+          rowJoined.includes("kqht") ||
+          rowJoined.includes("tong so bai")
+        ) continue;
+
+        let hoDem = getVal(row, "hoDem");
+        let ten = getVal(row, "ten");
+        const hoTenRaw = getVal(row, "hoTen");
+
+        if (hoDem || ten) {
+          if (!preserveExactFormatting && meta.optTitleCase) {
+            hoDem = titleCaseVietnamese(hoDem);
+            ten = titleCaseVietnamese(ten);
+          }
+        } else if (hoTenRaw) {
+          const sp = splitVietnameseFullName(hoTenRaw, !preserveExactFormatting && meta.optTitleCase);
+          hoDem = sp.hoDem;
+          ten = sp.ten;
+        }
+
+        const fullName = `${hoDem} ${ten}`.trim();
+        if (!fullName || fullName.length < 2) continue;
+        const normName = normHeaderKey(fullName);
+        if (normName === "ho va ten" || normName === "ho dem ten" || normName === "thi sinh") continue;
+
+        let noiSinh = getVal(row, "noiSinh");
+        if (!preserveExactFormatting && meta.optShortProvince && noiSinh) {
+          noiSinh = noiSinh.replace(/^Tỉnh\s+/i, "").trim();
+        }
+
+        const noiCuTru = getVal(row, "noiCuTru");
+        let xaPhuong = getVal(row, "xaPhuong");
+        if (!xaPhuong && noiCuTru) {
+          xaPhuong = extractWardFromAddress(noiCuTru);
+        }
+
+        const cleanScore = (rawStr) => {
+          const s = String(rawStr || "").trim().replace(",", ".");
+          if (!s) return "";
+          const num = parseFloat(s);
+          if (!isNaN(num)) return num === 0 ? "" : String(num);
+          return rawStr;
+        };
+
+        const rawPhong = getVal(row, "phongThi");
+        const phongMatch = rawPhong.match(/\d+/);
+        const rowRoomNo = phongMatch ? parseInt(phongMatch[0], 10) : null;
+
+        const ngaySinhRaw = (colMap.ngaySinh >= 0 && row[colMap.ngaySinh] !== undefined) ? row[colMap.ngaySinh] : "";
+        const sbdVal = getVal(row, "sbd");
+
+        students.push({
+          origIndex: students.length,
+          existingSbd: sbdVal,
+          sbd: sbdVal,
+          roomNo: rowRoomNo,
+          cccd: getVal(row, "cccd"),
+          hoDem,
+          ten,
+          hoTen: fullName,
+          gioiTinh: getVal(row, "gioiTinh"),
+          danToc: getVal(row, "danToc"),
+          ngaySinh: formatExcelDateCell(ngaySinhRaw),
+          noiSinh,
+          noiCuTru,
+          maUT: getVal(row, "maUT"),
+          diemUT: cleanScore(getVal(row, "diemUT")),
+          maKK: getVal(row, "maKK"),
+          diemKK: cleanScore(getVal(row, "diemKK")),
+          truongTHCS: getVal(row, "truongTHCS"),
+          xaPhuong,
+          truongChuyenBiet: getVal(row, "truongChuyenBiet"),
+          ptdtntThpt: getVal(row, "ptdtntThpt"),
+          ptdtntThcsThpt: getVal(row, "ptdtntThcsThpt"),
+          nv1: getVal(row, "nv1"),
+          nv2: getVal(row, "nv2"),
+          ghiChu: getVal(row, "ghiChu")
+        });
+      }
+      return students;
+    }
+
+    function parsePostedWorkbookToRooms(workbook, fileName, fallbackStartRoom) {
+      const extractedRooms = [];
+      let nextFallback = fallbackStartRoom;
+
+      for (const shName of workbook.SheetNames) {
+        const ws = workbook.Sheets[shName];
+        if (!ws) continue;
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+        if (!rows || rows.length < 2) continue;
+
+        const det = detectAdmissionHeaderAndColumns(rows);
+        const stList = parseStudentsFromRowsWithMap(rows, det.headerRowIndex, det.colMap, true);
+        if (stList.length === 0) continue;
+
+        // Case A: Sheet has an explicit "Phòng / Phòng thi" column with multiple distinct rooms inside 1 master table
+        const distinctRowRooms = [...new Set(stList.map(s => s.roomNo).filter(n => n !== null && !isNaN(n)))];
+        if (det.colMap.phongThi >= 0 && distinctRowRooms.length >= 1) {
+          const byRoom = new Map();
+          stList.forEach(st => {
+            const rn = st.roomNo || nextFallback;
+            if (!byRoom.has(rn)) byRoom.set(rn, []);
+            byRoom.get(rn).push(st);
+          });
+          byRoom.forEach((arr, rn) => {
+            arr.forEach((st, idx) => { st.roomNo = rn; st.roomTT = idx + 1; });
+            extractedRooms.push({
+              roomNo: rn,
+              students: arr,
+              firstSbd: arr[0]?.sbd || "",
+              lastSbd: arr[arr.length - 1]?.sbd || "",
+              sourceName: `${fileName} (${shName})`,
+              rawRowsForMeta: rows
+            });
+          });
+          nextFallback = Math.max(nextFallback, ...distinctRowRooms) + 1;
+        } else {
+          // Case B: One sheet = one room (exact posted room list like 15501_ngu_van_phong_1.xlsx)
+          const rn = detectRoomNumberFromContext(rows, shName, fileName, nextFallback);
+          stList.forEach((st, idx) => { st.roomNo = rn; st.roomTT = idx + 1; });
+          extractedRooms.push({
+            roomNo: rn,
+            students: stList,
+            firstSbd: stList[0]?.sbd || "",
+            lastSbd: stList[stList.length - 1]?.sbd || "",
+            sourceName: `${fileName}${workbook.SheetNames.length > 1 ? " [" + shName + "]" : ""}`,
+            rawRowsForMeta: rows
+          });
+          nextFallback = Math.max(nextFallback + 1, rn + 1);
+        }
+      }
+
+      return extractedRooms;
+    }
+
+    async function handleAdmissionPostedRoomsUpload(event, appendMode = false) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      const statusBox = document.getElementById("admPostedStatusBox");
+
+      try {
+        if (typeof XLSX === "undefined") {
+          throw new Error("Thư viện đọc Excel (SheetJS) chưa tải xong. Hãy kiểm tra kết nối mạng!");
+        }
+        statusBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-emerald-600 mr-1.5"></i>Đang đọc ${files.length} tệp danh sách niêm yết của Sở...`;
+
+        const incomingRooms = [];
+        let fallbackRoomCounter = appendMode && admissionState.postedRoomsBase.length > 0
+          ? (Math.max(...admissionState.postedRoomsBase.map(r => r.roomNo)) + 1)
+          : 1;
+
+        for (const file of files) {
+          if (/\.zip$/i.test(file.name)) {
+            if (typeof JSZip === "undefined") throw new Error("Thư viện JSZip chưa sẵn sàng để giải nén file .zip.");
+            const zip = await JSZip.loadAsync(await file.arrayBuffer());
+            const entries = Object.values(zip.files).filter(entry =>
+              !entry.dir &&
+              /\.(xlsx|xls)$/i.test(entry.name) &&
+              !entry.name.includes("__MACOSX") &&
+              !/\/~\$|^~\$/.test(entry.name)
+            );
+            for (const entry of entries) {
+              const ab = await entry.async("arraybuffer");
+              const wb = XLSX.read(new Uint8Array(ab), { type: "array", cellDates: false });
+              const parsedRooms = parsePostedWorkbookToRooms(wb, entry.name.split("/").pop(), fallbackRoomCounter);
+              parsedRooms.forEach(rm => {
+                incomingRooms.push(rm);
+                fallbackRoomCounter = Math.max(fallbackRoomCounter, rm.roomNo + 1);
+              });
+            }
+          } else {
+            const ab = await file.arrayBuffer();
+            const wb = XLSX.read(new Uint8Array(ab), { type: "array", cellDates: false });
+            const parsedRooms = parsePostedWorkbookToRooms(wb, file.name, fallbackRoomCounter);
+            parsedRooms.forEach(rm => {
+              incomingRooms.push(rm);
+              fallbackRoomCounter = Math.max(fallbackRoomCounter, rm.roomNo + 1);
+            });
+          }
+        }
+
+        if (incomingRooms.length === 0) {
+          statusBox.innerHTML = `<span class="text-rose-700 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Không đọc được phòng thi nào hợp lệ từ các file đã chọn! Hãy kiểm tra file có bảng danh sách thí sinh (Số báo danh, Họ đệm, tên...).</span>`;
+          return;
+        }
+
+        // Merge into postedRoomsBase (if same roomNo uploaded again, replace that room; keep rooms sorted by roomNo)
+        const roomMap = new Map();
+        if (appendMode) {
+          admissionState.postedRoomsBase.forEach(rm => roomMap.set(rm.roomNo, rm));
+        }
+        incomingRooms.forEach(rm => roomMap.set(rm.roomNo, rm));
+
+        const mergedRooms = Array.from(roomMap.values()).sort((a, b) => a.roomNo - b.roomNo);
+        // Auto-sync school/exam metadata from the first loaded room
+        if (mergedRooms[0]?.rawRowsForMeta) {
+          autoSyncMetaFromPostedSheet(mergedRooms[0].rawRowsForMeta, mergedRooms[0].firstSbd);
+        }
+        // Strip rawRowsForMeta to keep memory light
+        mergedRooms.forEach(rm => { delete rm.rawRowsForMeta; });
+
+        admissionState.postedRoomsBase = mergedRooms;
+        admissionState.workMode = "from_posted";
+
+        document.getElementById("btnAppendPostedRooms")?.classList.remove("hidden");
+        document.getElementById("btnClearAdmPosted")?.classList.remove("hidden");
+
+        applyPostedRoomsWithOptionalEnrichment(true);
+      } catch (err) {
+        statusBox.innerHTML = `<span class="text-rose-700 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i>Lỗi đọc file niêm yết: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function clearAdmissionPostedRooms() {
+      admissionState.postedRoomsBase = [];
+      admissionState.rooms = [];
+      admissionState.students = [];
+      admissionState.enrichMatchCount = 0;
+      document.getElementById("btnAppendPostedRooms")?.classList.add("hidden");
+      document.getElementById("btnClearAdmPosted")?.classList.add("hidden");
+      document.getElementById("admResultSection")?.classList.add("hidden");
+      document.getElementById("admPostedStatusBox").innerHTML =
+        `<i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i>Đã xóa danh sách phòng của Sở. Hãy chọn tải lên lại các file niêm yết.`;
+    }
+
+    async function handleAdmissionEnrichFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const box = document.getElementById("admEnrichStatusBox");
+      try {
+        if (typeof XLSX === "undefined") throw new Error("Thư viện đọc Excel (SheetJS) chưa sẵn sàng.");
+        const ab = await file.arrayBuffer();
+        const wb = XLSX.read(new Uint8Array(ab), { type: "array", cellDates: false });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+        const det = detectAdmissionHeaderAndColumns(rows);
+        const list = parseStudentsFromRowsWithMap(rows, det.headerRowIndex, det.colMap, false);
+
+        if (list.length === 0) {
+          box.innerHTML = `<span class="text-rose-700 font-bold">Không tìm thấy thí sinh trong file "${escapeHtml(file.name)}".</span>`;
+          return;
+        }
+
+        admissionState.enrichStudents = list;
+        admissionState.enrichFileName = file.name;
+        document.getElementById("btnClearAdmEnrich")?.classList.remove("hidden");
+
+        if (admissionState.postedRoomsBase.length > 0 && admissionState.workMode === "from_posted") {
+          applyPostedRoomsWithOptionalEnrichment(false);
+        } else {
+          box.innerHTML = `<span class="text-emerald-800 font-bold"><i class="fa-solid fa-check-circle text-emerald-600 mr-1"></i>Đã nạp sẵn ${list.length} hồ sơ từ "${escapeHtml(file.name)}". Khi nạp DS Niêm yết của Sở, hệ thống sẽ tự động ghép bổ sung các cột trống!</span>`;
+        }
+      } catch (err) {
+        box.innerHTML = `<span class="text-rose-700 font-bold">Lỗi đọc file bổ sung: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function clearAdmissionEnrichSource() {
+      admissionState.enrichStudents = [];
+      admissionState.enrichFileName = "";
+      admissionState.enrichMatchCount = 0;
+      document.getElementById("btnClearAdmEnrich")?.classList.add("hidden");
+      document.getElementById("admEnrichStatusBox").innerHTML =
+        `<i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i>Đã gỡ file bổ sung thông tin.`;
+      if (admissionState.workMode === "from_posted" && admissionState.postedRoomsBase.length > 0) {
+        applyPostedRoomsWithOptionalEnrichment(false);
+      }
+    }
+
+    function applyPostedRoomsWithOptionalEnrichment(scrollToResult = false) {
+      const meta = getAdmissionMeta();
+      const baseRooms = admissionState.postedRoomsBase || [];
+      if (baseRooms.length === 0) return;
+
+      // Build lookup indices from optional enrichment list (WITHOUT modifying room membership/order/SBD!)
+      const enrichPool = admissionState.enrichStudents || [];
+      const bySbd = new Map();
+      const byNameDob = new Map();
+      const byNameSchool = new Map();
+
+      const normDate = (d) => String(d || "").replace(/[^\d]/g, "");
+
+      enrichPool.forEach(e => {
+        if (e.sbd) bySbd.set(String(e.sbd).trim(), e);
+        const kND = `${normHeaderKey(e.hoTen)}|${normDate(e.ngaySinh)}`;
+        if (!byNameDob.has(kND)) byNameDob.set(kND, []);
+        byNameDob.get(kND).push(e);
+        const kNS = `${normHeaderKey(e.hoTen)}|${normHeaderKey(e.truongTHCS)}`;
+        if (!byNameSchool.has(kNS)) byNameSchool.set(kNS, []);
+        byNameSchool.get(kNS).push(e);
+      });
+
+      const enrichFields = ["noiCuTru", "xaPhuong", "maUT", "diemUT", "maKK", "diemKK", "truongChuyenBiet", "ptdtntThpt", "ptdtntThcsThpt", "nv1", "nv2", "cccd", "ghiChu", "noiSinh", "danToc", "gioiTinh", "truongTHCS"];
+      let matchedCount = 0;
+      const flatStudents = [];
+
+      // Clone immutable base rooms so every candidate's room, order, SBD, and name remain 100% locked
+      const finalRooms = baseRooms.map(rm => {
+        const clonedStudents = rm.students.map((origSt, idx) => {
+          const st = { ...origSt, roomNo: rm.roomNo, roomTT: idx + 1 };
+
+          if (enrichPool.length > 0) {
+            let match = null;
+            if (st.sbd && bySbd.has(String(st.sbd).trim())) {
+              match = bySbd.get(String(st.sbd).trim());
+            } else {
+              const kND = `${normHeaderKey(st.hoTen)}|${normDate(st.ngaySinh)}`;
+              const cands = byNameDob.get(kND) || [];
+              if (cands.length === 1) {
+                match = cands[0];
+              } else if (cands.length > 1) {
+                const stSch = normHeaderKey(st.truongTHCS);
+                match = cands.find(c => normHeaderKey(c.truongTHCS) === stSch) || cands[0];
+              } else {
+                const kNS = `${normHeaderKey(st.hoTen)}|${normHeaderKey(st.truongTHCS)}`;
+                const c2 = byNameSchool.get(kNS) || [];
+                if (c2.length === 1) match = c2[0];
+              }
+            }
+            if (match) {
+              matchedCount++;
+              enrichFields.forEach(fk => {
+                if (!st[fk] && match[fk]) st[fk] = match[fk];
+              });
+            }
+          }
+
+          if (!st.xaPhuong && st.noiCuTru) {
+            st.xaPhuong = extractWardFromAddress(st.noiCuTru);
+          }
+          if (!st.nv1 && meta.optFillDefaultNV1 && meta.sbdPrefix) {
+            st.nv1 = meta.sbdPrefix;
+          }
+
+          flatStudents.push(st);
+          return st;
+        });
+
+        return {
+          roomNo: rm.roomNo,
+          students: clonedStudents,
+          firstSbd: clonedStudents[0]?.sbd || "",
+          lastSbd: clonedStudents[clonedStudents.length - 1]?.sbd || "",
+          sourceName: rm.sourceName || ""
+        };
+      });
+
+      admissionState.rooms = finalRooms;
+      admissionState.students = flatStudents;
+      admissionState.enrichMatchCount = matchedCount;
+      admissionState.highlightSbd = "";
+
+      // Update Mode 2 status boxes
+      const postedBox = document.getElementById("admPostedStatusBox");
+      if (postedBox) {
+        const roomListStr = finalRooms.map(r => `P.${r.roomNo} (${r.students.length})`).slice(0, 10).join(", ") +
+          (finalRooms.length > 10 ? ` ... +${finalRooms.length - 10} phòng` : "");
+        postedBox.innerHTML = `
+          <div class="text-emerald-800 font-extrabold"><i class="fa-solid fa-lock text-emerald-600 mr-1"></i>Đã khóa nguyên bản ${finalRooms.length} phòng thi (${flatStudents.length} thí sinh) theo DS Niêm yết của Sở!</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(roomListStr)}</div>
+        `;
+      }
+
+      if (enrichPool.length > 0) {
+        const enrichBox = document.getElementById("admEnrichStatusBox");
+        if (enrichBox) {
+          enrichBox.innerHTML = `
+            <div class="text-indigo-900 font-extrabold"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Đã ghép bổ sung cột còn thiếu cho ${matchedCount}/${flatStudents.length} thí sinh</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Nguồn: <b>${escapeHtml(admissionState.enrichFileName)}</b> • Không thay đổi DS thí sinh, phòng thi hay SBD của Sở.</div>
+          `;
+        }
+      }
+
+      // Default preview to Phiếu thu bài when using Sở's posted lists
+      admissionState.previewForm = "thubai";
+      ["niemyet", "thubai", "ghiten"].forEach(t => {
+        const btn = document.getElementById(`admPrevTab-${t}`);
+        if (!btn) return;
+        btn.className = t === "thubai"
+          ? "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-teal-700 text-white"
+          : "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+
+      renderAdmissionResultsUI();
+      if (scrollToResult) {
+        document.getElementById("admResultSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+
+    function normHeaderKey(s) {
+      return String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function titleCaseVietnamese(str) {
+      const cleaned = String(str || "").replace(/\s+/g, " ").trim();
+      if (!cleaned) return "";
+      return cleaned.split(" ").map(w => {
+        if (!w) return "";
+        return w.charAt(0).toLocaleUpperCase("vi-VN") + w.slice(1).toLocaleLowerCase("vi-VN");
+      }).join(" ");
+    }
+
+    function splitVietnameseFullName(fullName, doTitleCase = true) {
+      let s = String(fullName || "").replace(/\s+/g, " ").trim();
+      if (doTitleCase) s = titleCaseVietnamese(s);
+      const parts = s.split(" ").filter(Boolean);
+      if (parts.length <= 1) return { hoDem: "", ten: s };
+      return { hoDem: parts.slice(0, -1).join(" "), ten: parts[parts.length - 1] };
+    }
+
+    function extractWardFromAddress(addr) {
+      const s = String(addr || "").trim();
+      if (!s) return "";
+      const m = s.match(/((?:Xã|Phường|Thị\s*trấn|TT\.?)\s+[^,;]+)/i);
+      if (m) {
+        const w = m[1].replace(/\s+/g, " ").trim();
+        return w.charAt(0).toLocaleUpperCase("vi-VN") + w.slice(1);
+      }
+      return "";
+    }
+
+    function formatExcelDateCell(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number" && val > 20000 && val < 80000) {
+        // Excel serial date
+        const utcDays = Math.floor(val - 25569);
+        const d = new Date(utcDays * 86400 * 1000);
+        const dd = String(d.getUTCDate()).padStart(2, "0");
+        const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+        const yyyy = d.getUTCFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      return String(val).trim();
+    }
+
+    function getAdmissionMeta() {
+      return {
+        schoolName: (document.getElementById("admSchoolName")?.value || "TRƯỜNG THPT SỐ 2 BẢO THẮNG").trim(),
+        examTitle: (document.getElementById("admExamTitle")?.value || "KỲ THI TUYỂN SINH VÀO LỚP 10 THPT").trim(),
+        schoolYear: (document.getElementById("admSchoolYear")?.value || "2026 - 2027").trim(),
+        examDate: (document.getElementById("admExamDate")?.value || "27/5/2026").trim(),
+        sbdPrefix: (document.getElementById("admSbdPrefix")?.value || "15501").trim(),
+        sbdStart: Math.max(1, parseInt(document.getElementById("admSbdStart")?.value || "1", 10) || 1),
+        sbdPad: parseInt(document.getElementById("admSbdPad")?.value || "3", 10) || 3,
+        preparerName: (document.getElementById("admPreparerName")?.value || "Nguyễn Thị Sâm").trim(),
+        signDateLine: (document.getElementById("admSignDateLine")?.value || "Gia Phú, ngày 22 tháng 05 năm 2026").trim(),
+        signerTitle: (document.getElementById("admSignerTitle")?.value || "PHÓ HIỆU TRƯỞNG").trim(),
+        signerName: (document.getElementById("admSignerName")?.value || "Phạm Thanh Dương").trim(),
+        subjectsRaw: (document.getElementById("admCollectSubjects")?.value || "").trim(),
+        optTitleCase: !!document.getElementById("admOptTitleCase")?.checked,
+        optShortProvince: !!document.getElementById("admOptShortProvince")?.checked,
+        optKeepExistingSbd: !!document.getElementById("admOptKeepExistingSbd")?.checked,
+        optFillDefaultNV1: !!document.getElementById("admOptFillDefaultNV1")?.checked
+      };
+    }
+
+    function detectAdmissionHeaderAndColumns(rows) {
+      let bestRow = 0;
+      let bestScore = -1;
+      const scanLimit = Math.min(25, rows.length);
+
+      for (let r = 0; r < scanLimit; r++) {
+        const row = rows[r] || [];
+        let score = 0;
+        row.forEach(cell => {
+          const k = normHeaderKey(cell);
+          if (!k) return;
+          if (k === "tt" || k === "stt" || k === "so tt") score += 2;
+          if (k.includes("ho va ten") || k === "ho ten" || k === "ho dem") score += 4;
+          if (k === "ten") score += 2;
+          if (k.includes("ngay sinh") || k.includes("ngay thang nam sinh")) score += 3;
+          if (k.includes("gioi tinh") || k.includes("nam nu")) score += 2;
+          if (k.includes("dan toc")) score += 2;
+          if (k.includes("so bao danh") || k === "sbd" || k === "so bd") score += 3;
+          if (k.includes("hoc sinh truong") || k.includes("truong thcs")) score += 2;
+          if (k.includes("ho khau") || k.includes("noi cu tru")) score += 2;
+          if (k.includes("cccd") || k.includes("cmnd")) score += 2;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestRow = r;
+        }
+      }
+
+      const hdrRow = rows[bestRow] || [];
+      const nextRow = rows[bestRow + 1] || [];
+      const colCount = Math.max(hdrRow.length, nextRow.length);
+      const detectedCols = [];
+      for (let c = 0; c < colCount; c++) {
+        const h1 = String(hdrRow[c] ?? "").replace(/\s+/g, " ").trim();
+        const h2 = String(nextRow[c] ?? "").replace(/\s+/g, " ").trim();
+        const isNumberMarker = /^\(\d+\)$/.test(h2);
+        const label = h1 || (!isNumberMarker ? h2 : "") || `Cột ${excelColLetter(c + 1)}`;
+        detectedCols.push({ idx: c, label, norm: normHeaderKey(label) });
+      }
+
+      const map = {};
+      ADM_FIELD_DEFS.forEach(f => { map[f.key] = -1; });
+
+      const findCol = (predicates) => {
+        for (const fn of predicates) {
+          const hit = detectedCols.find(col => col.norm && fn(col.norm));
+          if (hit) return hit.idx;
+        }
+        return -1;
+      };
+
+      map.phongThi = findCol([k => k === "phong" || k === "phong thi" || k === "so phong" || k === "phong so" || k.includes("phong thi")]);
+      map.sbd = findCol([k => k === "so bao danh" || k === "sbd" || k === "so bd", k => k.includes("bao danh")]);
+      map.hoDem = findCol([k => k === "ho dem" || k === "ho va ten dem" || k.includes("ho dem")]);
+      map.ten = findCol([k => k === "ten" || k === "ten thi sinh" || k === "ten hs"]);
+      map.hoTen = findCol([k => k === "ho va ten" || k === "ho ten" || k.includes("ho va ten")]);
+      map.gioiTinh = findCol([k => k.includes("gioi tinh") || k.includes("nam nu") || k === "gt" || k === "phai"]);
+      map.danToc = findCol([k => k.includes("dan toc")]);
+      map.ngaySinh = findCol([k => k.includes("ngay thang nam sinh") || k.includes("ngay sinh") || k === "ns"]);
+      map.noiSinh = findCol([k => k.includes("noi sinh")]);
+      map.noiCuTru = findCol([k => k.includes("noi cu tru") || k.includes("ho khau") || k.includes("dia chi")]);
+      map.maUT = findCol([k => (k.includes("ma") && k.includes("ut")) || k.includes("doi tuong ut")]);
+      map.diemUT = findCol([k => k === "diem ut" || k.includes("diem ut") || k.includes("diem uu tien") || k.includes("diem cong")]);
+      map.maKK = findCol([k => (k.includes("ma") && k.includes("kk")) || k.includes("doi tuong kk")]);
+      map.diemKK = findCol([k => k === "diem kk" || k.includes("diem kk") || k.includes("diem khuyen khich")]);
+      map.truongTHCS = findCol([k => k.includes("hoc sinh truong") || k.includes("truong thcs") || k === "truong"]);
+      map.xaPhuong = findCol([k => k.includes("xa phuong") || k === "xa" || k === "phuong xa"]);
+      map.truongChuyenBiet = findCol([k => k.includes("chuyen biet")]);
+      map.ptdtntThpt = findCol([k => k.includes("ptdtnt thpt") && !k.includes("thcs")]);
+      map.ptdtntThcsThpt = findCol([k => k.includes("ptdtnt") && k.includes("thcs")]);
+      map.nv1 = findCol([k => k.includes("nv1") || k.includes("nguyen vong 1")]);
+      map.nv2 = findCol([k => k.includes("nv2") || k.includes("nguyen vong 2")]);
+      map.cccd = findCol([k => k.includes("cccd") || k.includes("cmnd") || k.includes("dinh danh")]);
+      map.ghiChu = findCol([k => k.includes("ghi chu")]);
+
+      return { headerRowIndex: bestRow, detectedCols, colMap: map };
+    }
+
+    function renderAdmissionColMapEditor() {
+      const details = document.getElementById("admColMapDetails");
+      const grid = document.getElementById("admColMapGrid");
+      if (!details || !grid) return;
+      if (admissionState.detectedCols.length === 0) {
+        details.classList.add("hidden");
+        return;
+      }
+      details.classList.remove("hidden");
+      const optsHtml = `<option value="-1">-- Không dùng --</option>` +
+        admissionState.detectedCols.map(c =>
+          `<option value="${c.idx}">[${excelColLetter(c.idx + 1)}] ${escapeHtml(c.label)}</option>`
+        ).join("");
+
+      grid.innerHTML = ADM_FIELD_DEFS.map(f => {
+        const cur = admissionState.colMap[f.key] ?? -1;
+        return `
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">${escapeHtml(f.label)}</label>
+            <select id="admMapSel-${f.key}" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-white">
+              ${optsHtml.replace(`value="${cur}"`, `value="${cur}" selected`)}
+            </select>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function reparseAdmissionWithManualMap() {
+      ADM_FIELD_DEFS.forEach(f => {
+        const sel = document.getElementById(`admMapSel-${f.key}`);
+        if (sel) admissionState.colMap[f.key] = parseInt(sel.value, 10);
+      });
+      extractAdmissionStudentsFromRaw();
+      runAdmissionRoomDivision();
+    }
+
+    function extractAdmissionStudentsFromRaw() {
+      const rows = admissionState.rawRows || [];
+      const hdrIdx = admissionState.headerRowIndex;
+      const map = admissionState.colMap;
+      const meta = getAdmissionMeta();
+      const students = [];
+
+      const getVal = (row, key) => {
+        const idx = map[key];
+        if (idx === undefined || idx < 0 || !row) return "";
+        const v = row[idx];
+        return (v === null || v === undefined) ? "" : String(v).trim();
+      };
+
+      for (let r = hdrIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row || row.every(c => c === null || c === undefined || String(c).trim() === "")) continue;
+
+        // Skip sub-header rows like (1), (2), KQHT, KQRL
+        const c0 = String(row[0] ?? "").trim();
+        if (/^\(\d+\)$/.test(c0)) continue;
+        const rowJoined = row.slice(0, 6).map(x => normHeaderKey(x)).join(" ");
+        if (rowJoined.includes("danh sach nay gom") || rowJoined.includes("nguoi lap") || rowJoined.includes("hieu truong") || rowJoined.includes("kqht")) continue;
+
+        let hoDem = getVal(row, "hoDem");
+        let ten = getVal(row, "ten");
+        const hoTenRaw = getVal(row, "hoTen");
+
+        if (hoDem || ten) {
+          if (meta.optTitleCase) {
+            hoDem = titleCaseVietnamese(hoDem);
+            ten = titleCaseVietnamese(ten);
+          }
+        } else if (hoTenRaw) {
+          const sp = splitVietnameseFullName(hoTenRaw, meta.optTitleCase);
+          hoDem = sp.hoDem;
+          ten = sp.ten;
+        }
+
+        const fullName = `${hoDem} ${ten}`.trim();
+        if (!fullName || fullName.length < 2) continue;
+        // Skip accidental header repeat
+        const normName = normHeaderKey(fullName);
+        if (normName === "ho va ten" || normName === "ho dem ten" || normName === "thi sinh") continue;
+
+        let noiSinh = getVal(row, "noiSinh");
+        if (meta.optShortProvince && noiSinh) {
+          noiSinh = noiSinh.replace(/^Tỉnh\s+/i, "").trim();
+        }
+
+        const noiCuTru = getVal(row, "noiCuTru");
+        let xaPhuong = getVal(row, "xaPhuong");
+        if (!xaPhuong && noiCuTru) {
+          xaPhuong = extractWardFromAddress(noiCuTru);
+        }
+
+        const cleanScore = (rawStr) => {
+          const s = String(rawStr || "").trim().replace(",", ".");
+          if (!s) return "";
+          const num = parseFloat(s);
+          if (!isNaN(num)) {
+            return num === 0 ? "" : String(num);
+          }
+          return rawStr;
+        };
+
+        let nv1 = getVal(row, "nv1");
+        if (!nv1 && meta.optFillDefaultNV1 && meta.sbdPrefix) {
+          nv1 = meta.sbdPrefix;
+        }
+
+        const ngaySinhRaw = (map.ngaySinh >= 0 && row[map.ngaySinh] !== undefined) ? row[map.ngaySinh] : "";
+
+        students.push({
+          origIndex: students.length,
+          existingSbd: getVal(row, "sbd"),
+          sbd: "",
+          roomNo: 1,
+          cccd: getVal(row, "cccd"),
+          hoDem,
+          ten,
+          hoTen: fullName,
+          gioiTinh: getVal(row, "gioiTinh"),
+          danToc: getVal(row, "danToc"),
+          ngaySinh: formatExcelDateCell(ngaySinhRaw),
+          noiSinh,
+          noiCuTru,
+          maUT: getVal(row, "maUT"),
+          diemUT: cleanScore(getVal(row, "diemUT")),
+          maKK: getVal(row, "maKK"),
+          diemKK: cleanScore(getVal(row, "diemKK")),
+          truongTHCS: getVal(row, "truongTHCS"),
+          xaPhuong,
+          truongChuyenBiet: getVal(row, "truongChuyenBiet"),
+          ptdtntThpt: getVal(row, "ptdtntThpt"),
+          ptdtntThcsThpt: getVal(row, "ptdtntThcsThpt"),
+          nv1,
+          nv2: getVal(row, "nv2"),
+          ghiChu: getVal(row, "ghiChu")
+        });
+      }
+
+      admissionState.students = students;
+      return students;
+    }
+
+    async function handleAdmissionStudentUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusBox = document.getElementById("admUploadStatusBox");
+      try {
+        if (typeof XLSX === "undefined") {
+          throw new Error("Thư viện đọc Excel (SheetJS) chưa tải xong. Hãy kiểm tra kết nối mạng và tải lại trang!");
+        }
+        statusBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-cyan-600 mr-1.5"></i>Đang đọc file <b>${escapeHtml(file.name)}</b>...`;
+        const arrayBuffer = await file.arrayBuffer();
+        const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: "array", cellDates: false });
+        const firstSheetName = wb.SheetNames[0];
+        const ws = wb.Sheets[firstSheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+
+        admissionState.rawFileName = file.name;
+        admissionState.rawRows = rows;
+
+        const det = detectAdmissionHeaderAndColumns(rows);
+        admissionState.headerRowIndex = det.headerRowIndex;
+        admissionState.detectedCols = det.detectedCols;
+        admissionState.colMap = det.colMap;
+
+        renderAdmissionColMapEditor();
+        const students = extractAdmissionStudentsFromRaw();
+
+        if (students.length === 0) {
+          statusBox.innerHTML = `<span class="text-rose-700 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Không trích xuất được thí sinh nào từ file "${escapeHtml(file.name)}". Hãy mở mục "Chỉnh ánh xạ cột" bên dưới để chọn lại cột Họ và tên!</span>`;
+          return;
+        }
+
+        // Suggest room count nicely if user is in by_room_count mode
+        document.getElementById("btnClearAdmStudents")?.classList.remove("hidden");
+        statusBox.innerHTML = `
+          <div class="text-emerald-800 font-extrabold"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Đã nạp thành công: ${escapeHtml(file.name)}</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">Tổng số thí sinh nhận diện được: <b class="text-teal-800">${students.length} thí sinh</b> (Tiêu đề ở hàng ${det.headerRowIndex + 1}).</div>
+        `;
+
+        runAdmissionRoomDivision();
+      } catch (err) {
+        statusBox.innerHTML = `<span class="text-rose-700 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i>Lỗi đọc file: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function clearAdmissionStudents() {
+      admissionState.rawFileName = "";
+      admissionState.rawRows = [];
+      admissionState.students = [];
+      admissionState.rooms = [];
+      document.getElementById("btnClearAdmStudents")?.classList.add("hidden");
+      document.getElementById("admColMapDetails")?.classList.add("hidden");
+      document.getElementById("admResultSection")?.classList.add("hidden");
+      document.getElementById("admUploadStatusBox").innerHTML =
+        `<i class="fa-solid fa-circle-info text-cyan-600 mr-1"></i>Đã xóa danh sách thí sinh. Hãy tải lên file Excel mới.`;
+    }
+
+    function loadAdmissionDemoCandidates() {
+      const hoList = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Vũ", "Đỗ", "Bùi", "Ngô", "Phan", "Đặng", "Lộc", "Lưu", "Tẩn", "Giang", "Triệu", "Đào", "Phùng"];
+      const demNam = ["Văn", "Hoàng", "Việt", "Đức", "Quang", "Kỳ", "Gia", "Thế", "Đại", "Lâm", "Minh", "Hải"];
+      const demNu = ["Thị", "Thị Vân", "Ngọc", "Huyền", "Hà", "Minh", "Thị Bích", "Ánh", "Lâm Huyền", "Thị Thanh", "Phương", "Hồng"];
+      const tenList = ["Anh", "Ánh", "Bách", "Bảo", "Chi", "Dũng", "Dương", "Đạt", "Giang", "Hà", "Hải", "Hân", "Hiếu", "Hoa", "Hùng", "Huy", "Huyền", "Khánh", "Khoa", "Kiên", "Lan", "Linh", "Long", "Mai", "Minh", "My", "Nam", "Nga", "Ngân", "Nghĩa", "Ngọc", "Nguyên", "Nguyệt", "Nhài", "Nhi", "Phong", "Phúc", "Phương", "Quân", "Quỳnh", "Sơn", "Tâm", "Thảo", "Thành", "Thịnh", "Thư", "Trang", "Trung", "Tú", "Tuấn", "Tùng", "Uyên", "Vân", "Vinh", "Vy", "Yến"];
+      const schools = ["Trường THCS Tằng Loỏng", "Trường THCS Xuân Giao", "Trường THCS Số 1 Gia Phú", "Trường THCS Thống Nhất", "Trường THCS Sơn Hải xã Bảo Thắng", "Trường THCS số 1 Xuân Quang"];
+      const wards = ["Xã Tằng Loỏng", "Xã Gia Phú", "Xã Bảo Thắng", "Xã Xuân Giao"];
+      const ethnics = ["Kinh", "Kinh", "Kinh", "Kinh", "Tày", "Mường", "Dao", "Giáy", "Nùng"];
+      const nv2List = ["15482", "15535", "15681", "15533", "15461", ""];
+
+      const demoRows = [
+        ["TT", "CCCD", "Họ và tên", "Ngày sinh", "Nam (nữ)", "Dân tộc", "Nơi sinh", "Học sinh trường", "Hộ khẩu", "Mã ĐT ƯT", "Điểm ƯT", "Điểm KK", "Trường THPT NV1", "Trường THPT NV2", "Ghi chú"]
+      ];
+      for (let i = 0; i < 480; i++) {
+        const isFemale = i % 2 === 0;
+        const ho = hoList[(i * 7) % hoList.length];
+        const dem = isFemale ? demNu[(i * 5) % demNu.length] : demNam[(i * 3) % demNam.length];
+        const ten = tenList[i % tenList.length];
+        const ethnic = ethnics[i % ethnics.length];
+        const ward = wards[i % wards.length];
+        const school = schools[i % schools.length];
+        const d = String((i % 28) + 1).padStart(2, "0");
+        const m = String((i % 12) + 1).padStart(2, "0");
+        const hasUt = ethnic !== "Kinh";
+        demoRows.push([
+          String(i + 1),
+          `010${isFemale ? "3" : "2"}11${String(100001 + i).slice(-6)}`,
+          `${ho} ${dem} ${ten}`.toUpperCase(),
+          `${d}/${m}/2011`,
+          isFemale ? "Nữ" : "Nam",
+          ethnic,
+          "Tỉnh Lào Cai",
+          school,
+          `Thôn ${(i % 9) + 1}, ${ward}, Lào Cai`,
+          hasUt ? "3b" : "",
+          hasUt ? "1" : "0",
+          "",
+          "15501",
+          nv2List[i % nv2List.length],
+          ""
+        ]);
+      }
+
+      admissionState.rawFileName = "Danh_sach_thu_nghiem_480_TS.xlsx";
+      admissionState.rawRows = demoRows;
+      const det = detectAdmissionHeaderAndColumns(demoRows);
+      admissionState.headerRowIndex = det.headerRowIndex;
+      admissionState.detectedCols = det.detectedCols;
+      admissionState.colMap = det.colMap;
+
+      renderAdmissionColMapEditor();
+      extractAdmissionStudentsFromRaw();
+      document.getElementById("admSplitMode").value = "by_room_count";
+      document.getElementById("admTargetRoomCount").value = "20";
+      onAdmissionSplitModeChange();
+      document.getElementById("btnClearAdmStudents")?.classList.remove("hidden");
+      document.getElementById("admUploadStatusBox").innerHTML = `
+        <div class="text-emerald-800 font-extrabold"><i class="fa-solid fa-flask text-amber-600 mr-1"></i>Đã nạp dữ liệu thử nghiệm: 480 thí sinh (20 phòng × 24 TS)</div>
+        <div class="text-[11px] text-slate-600 mt-0.5">Bạn có thể xem trước và tải thử toàn bộ file Excel Niêm yết, Phiếu thu bài, Bảng ghi tên hoặc thay bằng file thật bất cứ lúc nào.</div>
+      `;
+      admissionState.workMode = "split_new";
+      setAdmissionWorkMode("split_new");
+      runAdmissionRoomDivision();
+    }
+
+    function runAdmissionRoomDivision() {
+      if (admissionState.rawRows.length > 0) {
+        extractAdmissionStudentsFromRaw();
+      }
+      if (!admissionState.students || admissionState.students.length === 0) {
+        alert("Vui lòng tải lên file danh sách thí sinh (hoặc bấm 'Nạp Dữ Liệu Thử') trước khi chia phòng!");
+        return;
+      }
+
+      const meta = getAdmissionMeta();
+      const sortMode = document.getElementById("admSortMode")?.value || "vn_name";
+      const splitMode = document.getElementById("admSplitMode")?.value || "by_room_count";
+      const balanceMode = document.getElementById("admBalanceMode")?.value || "balanced";
+
+      let list = admissionState.students.map(s => ({ ...s }));
+
+      if (sortMode === "vn_name") {
+        list.sort((a, b) => {
+          const cTen = a.ten.localeCompare(b.ten, "vi", { sensitivity: "base" });
+          if (cTen !== 0) return cTen;
+          const cHo = a.hoDem.localeCompare(b.hoDem, "vi", { sensitivity: "base" });
+          if (cHo !== 0) return cHo;
+          return (a.ngaySinh || "").localeCompare(b.ngaySinh || "");
+        });
+      }
+
+      // Assign SBD
+      list.forEach((st, idx) => {
+        if (meta.optKeepExistingSbd && st.existingSbd) {
+          st.sbd = String(st.existingSbd).trim();
+        } else {
+          const seq = String(meta.sbdStart + idx).padStart(meta.sbdPad, "0");
+          st.sbd = `${meta.sbdPrefix}${seq}`;
+        }
+      });
+
+      const total = list.length;
+      let numRooms = 1;
+      let maxPerRoom = Math.max(1, parseInt(document.getElementById("admMaxPerRoom")?.value || "24", 10) || 24);
+
+      if (splitMode === "by_room_count") {
+        const reqRooms = Math.max(1, parseInt(document.getElementById("admTargetRoomCount")?.value || "20", 10) || 20);
+        numRooms = Math.min(total, reqRooms);
+      } else {
+        numRooms = Math.max(1, Math.ceil(total / maxPerRoom));
+      }
+
+      const rooms = [];
+      let cursor = 0;
+
+      if (splitMode === "by_room_count" || balanceMode === "balanced") {
+        const baseSize = Math.floor(total / numRooms);
+        const remainder = total % numRooms;
+        for (let r = 0; r < numRooms; r++) {
+          const size = baseSize + (r < remainder ? 1 : 0);
+          const slice = list.slice(cursor, cursor + size);
+          cursor += size;
+          slice.forEach((st, i) => { st.roomNo = r + 1; st.roomTT = i + 1; });
+          rooms.push({
+            roomNo: r + 1,
+            students: slice,
+            firstSbd: slice[0]?.sbd || "",
+            lastSbd: slice[slice.length - 1]?.sbd || ""
+          });
+        }
+      } else {
+        for (let r = 0; r < numRooms; r++) {
+          const slice = list.slice(cursor, cursor + maxPerRoom);
+          cursor += maxPerRoom;
+          slice.forEach((st, i) => { st.roomNo = r + 1; st.roomTT = i + 1; });
+          rooms.push({
+            roomNo: r + 1,
+            students: slice,
+            firstSbd: slice[0]?.sbd || "",
+            lastSbd: slice[slice.length - 1]?.sbd || ""
+          });
+        }
+      }
+
+      admissionState.students = list;
+      admissionState.rooms = rooms;
+      admissionState.highlightSbd = "";
+
+      renderAdmissionResultsUI();
+      document.getElementById("admResultSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderAdmissionResultsUI() {
+      const sec = document.getElementById("admResultSection");
+      if (!sec) return;
+      const rooms = admissionState.rooms || [];
+      if (rooms.length === 0) {
+        sec.classList.add("hidden");
+        return;
+      }
+      sec.classList.remove("hidden");
+
+      const totalStudents = admissionState.students.length;
+      const sizes = rooms.map(r => r.students.length);
+      const minSize = Math.min(...sizes);
+      const maxSize = Math.max(...sizes);
+      const sizeDesc = minSize === maxSize ? `${maxSize} thí sinh/phòng` : `${minSize}–${maxSize} thí sinh/phòng`;
+
+      const isLockedPosted = admissionState.workMode === "from_posted";
+      const modeBadge = document.getElementById("admSummaryModeBadge");
+      const lockPill = document.getElementById("admLockedNoticePill");
+      if (isLockedPosted) {
+        if (modeBadge) modeBadge.textContent = "THEO DS NIÊM YẾT CỦA SỞ (ĐÃ KHÓA PHÒNG)";
+        lockPill?.classList.remove("hidden");
+        document.getElementById("admSummaryHeadline").textContent =
+          `Giữ nguyên ${rooms.length} phòng thi của Sở (${totalStudents} thí sinh • ${sizeDesc})`;
+        document.getElementById("admSummarySubline").innerHTML =
+          `Từ SBD <b class="text-amber-300 font-mono">${escapeHtml(rooms[0].firstSbd)}</b> đến SBD <b class="text-amber-300 font-mono">${escapeHtml(rooms[rooms.length - 1].lastSbd)}</b> • Sẵn sàng xuất <b>Phiếu thu bài</b> &amp; <b>Bảng ghi tên dự thi</b> chuẩn theo đúng từng phòng đã niêm yết.`;
+      } else {
+        if (modeBadge) modeBadge.textContent = "HỒ SƠ CHIA PHÒNG THI ĐÃ SẴN SÀNG";
+        lockPill?.classList.add("hidden");
+        document.getElementById("admSummaryHeadline").textContent =
+          `Đã chia ${totalStudents} thí sinh vào ${rooms.length} phòng thi (${sizeDesc})`;
+        document.getElementById("admSummarySubline").innerHTML =
+          `Từ SBD <b class="text-amber-300 font-mono">${escapeHtml(rooms[0].firstSbd)}</b> đến SBD <b class="text-amber-300 font-mono">${escapeHtml(rooms[rooms.length - 1].lastSbd)}</b> • Sẵn sàng tải từng phòng hoặc tải trọn bộ 3 loại biểu mẫu (.xlsx / .zip).`;
+      }
+
+      const tbody = document.getElementById("admRoomsSummaryBody");
+      tbody.innerHTML = rooms.map((rm, idx) => {
+        const firstSt = rm.students[0];
+        const lastSt = rm.students[rm.students.length - 1];
+        return `
+          <tr class="hover:bg-cyan-50/50">
+            <td class="py-2 px-3 text-center font-extrabold text-cyan-900">Phòng ${rm.roomNo}</td>
+            <td class="py-2 px-3 text-center"><span class="bg-teal-100 text-teal-900 font-bold px-2 py-0.5 rounded-full">${rm.students.length} TS</span></td>
+            <td class="py-2 px-3 text-center font-mono font-bold text-slate-800">${escapeHtml(rm.firstSbd)}</td>
+            <td class="py-2 px-3 text-center font-mono font-bold text-slate-800">${escapeHtml(rm.lastSbd)}</td>
+            <td class="py-2 px-3 text-slate-700">${escapeHtml(firstSt?.hoTen || "")} <span class="text-slate-400">→</span> ${escapeHtml(lastSt?.hoTen || "")}</td>
+            <td class="py-2 px-3 text-center whitespace-nowrap space-x-1">
+              <button type="button" onclick="selectAdmissionPreviewRoom(${idx})" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg">Xem</button>
+              <button type="button" onclick="downloadAdmissionSingleRoom('niemyet', ${idx})" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-[11px] px-2 py-1 rounded-lg" title="Tải Danh sách niêm yết phòng ${rm.roomNo}">Niêm yết</button>
+              <button type="button" onclick="downloadAdmissionSingleRoom('thubai', ${idx})" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] px-2 py-1 rounded-lg" title="Tải Phiếu thu bài phòng ${rm.roomNo}">Thu bài</button>
+              <button type="button" onclick="downloadAdmissionSingleRoom('ghiten', ${idx})" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] px-2 py-1 rounded-lg" title="Tải Bảng ghi tên phòng ${rm.roomNo}">Ghi tên</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const sel = document.getElementById("admPreviewRoomSelect");
+      const prevIdx = sel ? Math.min(parseInt(sel.value || "0", 10) || 0, rooms.length - 1) : 0;
+      sel.innerHTML = rooms.map((rm, idx) =>
+        `<option value="${idx}">Phòng thi số ${rm.roomNo} (${rm.students.length} TS • ${rm.firstSbd} – ${rm.lastSbd})</option>`
+      ).join("");
+      sel.value = String(prevIdx);
+
+      renderAdmissionRoomPreview();
+    }
+
+    function selectAdmissionPreviewRoom(roomIdx) {
+      const sel = document.getElementById("admPreviewRoomSelect");
+      if (sel) sel.value = String(roomIdx);
+      renderAdmissionRoomPreview();
+      document.getElementById("admRoomPreviewCanvas")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function searchAdmissionStudent() {
+      const q = normHeaderKey(document.getElementById("admQuickSearchInput")?.value || "");
+      const resEl = document.getElementById("admQuickSearchResult");
+      if (!q || !admissionState.students.length) {
+        if (resEl) resEl.textContent = "";
+        admissionState.highlightSbd = "";
+        renderAdmissionRoomPreview();
+        return;
+      }
+      const match = admissionState.students.find(st =>
+        normHeaderKey(`${st.sbd} ${st.hoTen} ${st.cccd} ${st.truongTHCS}`).includes(q)
+      );
+      if (match) {
+        admissionState.highlightSbd = match.sbd;
+        if (resEl) resEl.innerHTML = `Tìm thấy: <b>${escapeHtml(match.hoTen)}</b> (${escapeHtml(match.sbd)}) → <b>Phòng ${match.roomNo}</b>`;
+        const sel = document.getElementById("admPreviewRoomSelect");
+        if (sel) sel.value = String(match.roomNo - 1);
+        renderAdmissionRoomPreview();
+      } else {
+        admissionState.highlightSbd = "";
+        if (resEl) resEl.innerHTML = `<span class="text-rose-600">Không tìm thấy thí sinh khớp</span>`;
+      }
+    }
+
+    function switchAdmissionPreviewForm(formType) {
+      admissionState.previewForm = formType;
+      ["niemyet", "thubai", "ghiten"].forEach(t => {
+        const btn = document.getElementById(`admPrevTab-${t}`);
+        if (!btn) return;
+        if (t === formType) {
+          btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-teal-700 text-white";
+        } else {
+          btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+      renderAdmissionRoomPreview();
+    }
+
+    function refreshAdmissionPreviewIfReady() {
+      if (admissionState.rooms && admissionState.rooms.length > 0) {
+        renderAdmissionRoomPreview();
+      }
+    }
+
+    function getAdmissionSubjectList() {
+      const raw = (document.getElementById("admCollectSubjects")?.value || "").trim();
+      if (!raw) return [""];
+      const parts = raw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+      return parts.length > 0 ? parts : [""];
+    }
+
+    function renderAdmissionRoomPreview() {
+      const canvas = document.getElementById("admRoomPreviewCanvas");
+      const sel = document.getElementById("admPreviewRoomSelect");
+      if (!canvas || !sel || !admissionState.rooms.length) return;
+      const roomIdx = Math.max(0, Math.min(parseInt(sel.value || "0", 10) || 0, admissionState.rooms.length - 1));
+      const room = admissionState.rooms[roomIdx];
+      const meta = getAdmissionMeta();
+      const form = admissionState.previewForm;
+      const hl = admissionState.highlightSbd;
+
+      if (form === "niemyet") {
+        canvas.innerHTML = `
+          <div class="bg-white p-4 rounded-xl border border-slate-300 font-serif text-slate-900 min-w-[920px] text-xs">
+            <div class="grid grid-cols-12 text-center mb-3">
+              <div class="col-span-6">
+                <div>HỘI ĐỒNG TUYỂN SINH</div>
+                <div class="font-bold uppercase">${escapeHtml(meta.schoolName)}</div>
+              </div>
+              <div class="col-span-6">
+                <div class="font-bold uppercase">${escapeHtml(meta.examTitle)}</div>
+                <div class="font-bold">NĂM HỌC ${escapeHtml(meta.schoolYear)}</div>
+              </div>
+            </div>
+            <div class="text-center mb-3 space-y-0.5">
+              <div class="font-bold text-sm">DANH SÁCH NIÊM YẾT</div>
+              <div>Phòng thi số: ${room.roomNo}</div>
+              <div>Từ SBD: ${escapeHtml(room.firstSbd)} đến SBD: ${escapeHtml(room.lastSbd)}</div>
+            </div>
+            <table class="w-full border-collapse border border-slate-900 text-[11px]">
+              <thead>
+                <tr class="bg-slate-100 font-bold text-center">
+                  <th class="border border-slate-900 px-1.5 py-1">TT</th>
+                  <th class="border border-slate-900 px-1.5 py-1">Số báo danh</th>
+                  <th class="border border-slate-900 px-1.5 py-1">Họ đệm</th>
+                  <th class="border border-slate-900 px-1.5 py-1">tên</th>
+                  <th class="border border-slate-900 px-1.5 py-1">Giới tính</th>
+                  <th class="border border-slate-900 px-1.5 py-1">Dân tộc</th>
+                  <th class="border border-slate-900 px-1.5 py-1">Ngày tháng năm sinh</th>
+                  <th class="border border-slate-900 px-1.5 py-1">Nơi sinh</th>
+                  <th class="border border-slate-900 px-1.5 py-1">Điểm ƯT</th>
+                  <th class="border border-slate-900 px-1.5 py-1">Điểm KK</th>
+                  <th class="border border-slate-900 px-1.5 py-1">Học sinh trường THCS</th>
+                  <th class="border border-slate-900 px-1.5 py-1">Ghi chú</th>
+                </tr>
+                <tr class="text-center bg-slate-50">
+                  <td class="border border-slate-900 py-0.5">(1)</td>
+                  <td class="border border-slate-900 py-0.5">(2)</td>
+                  <td class="border border-slate-900 py-0.5" colspan="2">(3)</td>
+                  <td class="border border-slate-900 py-0.5">(4)</td>
+                  <td class="border border-slate-900 py-0.5">(5)</td>
+                  <td class="border border-slate-900 py-0.5">(6)</td>
+                  <td class="border border-slate-900 py-0.5">(7)</td>
+                  <td class="border border-slate-900 py-0.5">(10)</td>
+                  <td class="border border-slate-900 py-0.5">(12)</td>
+                  <td class="border border-slate-900 py-0.5">(13)</td>
+                  <td class="border border-slate-900 py-0.5">(20)</td>
+                </tr>
+              </thead>
+              <tbody>
+                ${room.students.map((st, i) => `
+                  <tr class="${hl && st.sbd === hl ? 'bg-amber-200/80 font-bold' : ''}">
+                    <td class="border border-slate-900 px-1.5 py-1 text-center">${i + 1}</td>
+                    <td class="border border-slate-900 px-1.5 py-1 text-center font-mono">${escapeHtml(st.sbd)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1">${escapeHtml(st.hoDem)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1 text-center">${escapeHtml(st.ten)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1 text-center">${escapeHtml(st.gioiTinh)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1 text-center">${escapeHtml(st.danToc)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1 text-center">${escapeHtml(st.ngaySinh)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1 text-center">${escapeHtml(st.noiSinh)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1 text-center">${escapeHtml(st.diemUT)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1 text-center">${escapeHtml(st.diemKK)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1 text-center">${escapeHtml(st.truongTHCS)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1 text-center">${escapeHtml(st.ghiChu)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <div class="mt-4 grid grid-cols-12 text-center">
+              <div class="col-span-5">
+                <div class="font-bold">Người lập bảng</div>
+                <div class="italic">(Họ tên, chữ ký, sđt)</div>
+                ${meta.preparerName ? `<div class="mt-8 font-bold">${escapeHtml(meta.preparerName)}</div>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (form === "thubai") {
+        const subj = getAdmissionSubjectList()[0];
+        const subjTitle = subj ? `PHIẾU THU BÀI MÔN: ${subj.toUpperCase()}` : `PHIẾU THU BÀI MÔN: …..................`;
+        const shortSchool = meta.schoolName.replace(/^TRƯỜNG\s+/i, "Trường ");
+        canvas.innerHTML = `
+          <div class="bg-white p-5 rounded-xl border border-slate-300 font-serif text-slate-900 max-w-3xl mx-auto text-xs">
+            <div class="grid grid-cols-12 gap-2 mb-3">
+              <div class="col-span-7 space-y-0.5 text-[11px]">
+                <div>${escapeHtml(meta.examTitle.replace(/VÀO\s+/i, ""))} NĂM HỌC ${escapeHtml(meta.schoolYear)}</div>
+                <div>Hội đồng thi: ${escapeHtml(shortSchool)}</div>
+                <div>Khóa thi ngày: ${escapeHtml(meta.examDate)}</div>
+              </div>
+              <div class="col-span-5 text-center space-y-0.5">
+                <div class="font-bold">${escapeHtml(subjTitle)}</div>
+                <div>Phòng thi số: <b>${room.roomNo}</b></div>
+                <div>Từ SBD: <span class="font-mono font-bold">${escapeHtml(room.firstSbd)}</span></div>
+                <div>Đến SBD: <span class="font-mono font-bold">${escapeHtml(room.lastSbd)}</span></div>
+              </div>
+            </div>
+            <table class="w-full border-collapse border border-slate-900 text-[11px]">
+              <thead>
+                <tr class="bg-slate-100 text-center">
+                  <th class="border border-slate-900 px-1.5 py-1.5 w-10">Số<br>TT</th>
+                  <th class="border border-slate-900 px-1.5 py-1.5 w-24">Số BD</th>
+                  <th class="border border-slate-900 px-2 py-1.5">Họ đệm</th>
+                  <th class="border border-slate-900 px-2 py-1.5 w-20">tên</th>
+                  <th class="border border-slate-900 px-1.5 py-1.5 w-24">Ngày tháng<br>năm sinh</th>
+                  <th class="border border-slate-900 px-1.5 py-1.5 w-24">Số tờ/Mã đề</th>
+                  <th class="border border-slate-900 px-1.5 py-1.5 w-24">Kí nộp bài</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${room.students.map((st, i) => `
+                  <tr class="${hl && st.sbd === hl ? 'bg-amber-200/80 font-bold' : ''}">
+                    <td class="border border-slate-900 px-1.5 py-1.5 text-center">${i + 1}</td>
+                    <td class="border border-slate-900 px-1.5 py-1.5 text-center font-mono">${escapeHtml(st.sbd)}</td>
+                    <td class="border border-slate-900 px-2 py-1.5">${escapeHtml(st.hoDem)}</td>
+                    <td class="border border-slate-900 px-2 py-1.5 text-center">${escapeHtml(st.ten)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1.5 text-center">${escapeHtml(st.ngaySinh)}</td>
+                    <td class="border border-slate-900 px-1.5 py-1.5"></td>
+                    <td class="border border-slate-900 px-1.5 py-1.5"></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <div class="mt-2.5 space-y-1 text-[11px]">
+              <div class="italic">Danh sách gồm ${room.students.length} thí sinh</div>
+              <div>Trong đó: - Số học sinh tham dự:….......; số học sinh vắng:…..........; SBD vắng:............................................</div>
+              <div>Tổng số bài:..............; Tổng số tờ:...............</div>
+            </div>
+            <div class="mt-4 grid grid-cols-2 text-center">
+              <div>
+                <div class="font-bold">Cán bộ coi thi 1</div>
+                <div class="text-[11px]">( Ký và ghi rõ họ tên )</div>
+              </div>
+              <div>
+                <div class="font-bold">Cán bộ coi thi 2</div>
+                <div class="text-[11px]">( Ký và ghi rõ họ tên )</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        canvas.innerHTML = `
+          <div class="bg-white p-4 rounded-xl border border-slate-300 font-serif text-slate-900 min-w-[1380px] text-xs">
+            <div class="grid grid-cols-12 text-center mb-3">
+              <div class="col-span-5">
+                <div>HỘI ĐỒNG TUYỂN SINH</div>
+                <div class="font-bold uppercase">${escapeHtml(meta.schoolName)}</div>
+              </div>
+              <div class="col-span-7">
+                <div class="font-bold uppercase">${escapeHtml(meta.examTitle)}</div>
+                <div class="font-bold">NĂM HỌC ${escapeHtml(meta.schoolYear)}</div>
+              </div>
+            </div>
+            <div class="text-center mb-3 space-y-0.5">
+              <div class="font-bold text-sm">BẢNG GHI TÊN DỰ THI</div>
+              <div>Phòng thi số: ${room.roomNo}</div>
+              <div>Từ SBD: ${escapeHtml(room.firstSbd)} đến SBD: ${escapeHtml(room.lastSbd)}</div>
+            </div>
+            <table class="w-full border-collapse border border-slate-900 text-[10px]">
+              <thead>
+                <tr class="bg-slate-100 font-bold text-center">
+                  <th class="border border-slate-900 px-1 py-1">TT</th>
+                  <th class="border border-slate-900 px-1 py-1">Số báo danh</th>
+                  <th class="border border-slate-900 px-1 py-1">Họ đệm</th>
+                  <th class="border border-slate-900 px-1 py-1">tên</th>
+                  <th class="border border-slate-900 px-1 py-1">Giới tính</th>
+                  <th class="border border-slate-900 px-1 py-1">Dân tộc</th>
+                  <th class="border border-slate-900 px-1 py-1">Ngày sinh</th>
+                  <th class="border border-slate-900 px-1 py-1">Nơi sinh</th>
+                  <th class="border border-slate-900 px-1 py-1">Nơi cư trú</th>
+                  <th class="border border-slate-900 px-1 py-1">Mã ĐT ƯT</th>
+                  <th class="border border-slate-900 px-1 py-1">Điểm ƯT</th>
+                  <th class="border border-slate-900 px-1 py-1">Mã ĐT KK</th>
+                  <th class="border border-slate-900 px-1 py-1">Điểm KK</th>
+                  <th class="border border-slate-900 px-1 py-1">Học sinh trường THCS</th>
+                  <th class="border border-slate-900 px-1 py-1">Xã phường</th>
+                  <th class="border border-slate-900 px-1 py-1">Trường chuyên biệt</th>
+                  <th class="border border-slate-900 px-1 py-1">PTDTNT THPT</th>
+                  <th class="border border-slate-900 px-1 py-1">PTDTNT THCS&amp;THPT</th>
+                  <th class="border border-slate-900 px-1 py-1">THPT NV1</th>
+                  <th class="border border-slate-900 px-1 py-1">THPT NV2</th>
+                  <th class="border border-slate-900 px-1 py-1">Ghi chú</th>
+                </tr>
+                <tr class="text-center bg-slate-50">
+                  <td class="border border-slate-900">(1)</td><td class="border border-slate-900">(2)</td>
+                  <td class="border border-slate-900" colspan="2">(3)</td>
+                  <td class="border border-slate-900">(4)</td><td class="border border-slate-900">(5)</td>
+                  <td class="border border-slate-900">(6)</td><td class="border border-slate-900">(7)</td>
+                  <td class="border border-slate-900">(8)</td><td class="border border-slate-900">(9)</td>
+                  <td class="border border-slate-900">(10)</td><td class="border border-slate-900">(11)</td>
+                  <td class="border border-slate-900">(12)</td><td class="border border-slate-900">(13)</td>
+                  <td class="border border-slate-900">(14)</td><td class="border border-slate-900">(15)</td>
+                  <td class="border border-slate-900">(16)</td><td class="border border-slate-900">(17)</td>
+                  <td class="border border-slate-900">(18)</td><td class="border border-slate-900">(19)</td>
+                  <td class="border border-slate-900">(20)</td>
+                </tr>
+              </thead>
+              <tbody>
+                ${room.students.map((st, i) => `
+                  <tr class="${hl && st.sbd === hl ? 'bg-amber-200/80 font-bold' : ''}">
+                    <td class="border border-slate-900 px-1 py-1 text-center">${i + 1}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center font-mono">${escapeHtml(st.sbd)}</td>
+                    <td class="border border-slate-900 px-1 py-1">${escapeHtml(st.hoDem)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.ten)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.gioiTinh)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.danToc)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.ngaySinh)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.noiSinh)}</td>
+                    <td class="border border-slate-900 px-1 py-1">${escapeHtml(st.noiCuTru)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.maUT)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.diemUT)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.maKK)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.diemKK)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.truongTHCS)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.xaPhuong)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.truongChuyenBiet)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.ptdtntThpt)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.ptdtntThcsThpt)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center font-mono">${escapeHtml(st.nv1)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center font-mono">${escapeHtml(st.nv2)}</td>
+                    <td class="border border-slate-900 px-1 py-1 text-center">${escapeHtml(st.ghiChu)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <div class="mt-4 flex items-start justify-between px-12 text-center">
+              <div>
+                <div class="font-bold">Người lập bảng</div>
+                <div class="italic">(Họ tên, chữ ký, sđt)</div>
+                <div class="mt-10 font-bold">${escapeHtml(meta.preparerName)}</div>
+              </div>
+              <div>
+                <div class="italic">${escapeHtml(meta.signDateLine)}</div>
+                <div class="font-bold uppercase">${escapeHtml(meta.signerTitle)}</div>
+                <div class="italic">(họ, tên, chữ ký)</div>
+                <div class="mt-8 font-bold">${escapeHtml(meta.signerName)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // CUSTOM UPLOADED .XLSX TEMPLATE ENGINE (PRESERVES 100% TEMPLATE STYLES!)
+    // -------------------------------------------------------------------------
+    function excelColNameToNum(colLetters) {
+      let n = 0;
+      const s = String(colLetters || "").toUpperCase();
+      for (let i = 0; i < s.length; i++) {
+        n = n * 26 + (s.charCodeAt(i) - 64);
+      }
+      return n;
+    }
+
+    function splitCellRef(ref) {
+      const m = String(ref || "").match(/^([A-Z]+)(\d+)$/i);
+      if (!m) return null;
+      return { col: m[1].toUpperCase(), row: parseInt(m[2], 10) };
+    }
+
+    function shiftRangeRef(rangeStr, afterRow, delta) {
+      if (delta === 0) return rangeStr;
+      return String(rangeStr).replace(/([A-Z]+)(\d+)/gi, (_, col, rStr) => {
+        const r = parseInt(rStr, 10);
+        return col.toUpperCase() + (r > afterRow ? (r + delta) : r);
+      });
+    }
+
+    function mapHeaderTextToAdmissionField(text) {
+      const k = normHeaderKey(text);
+      if (!k) return null;
+      if (k === "tt" || k === "stt" || k === "so tt") return "tt";
+      if (k === "so bao danh" || k === "sbd" || k === "so bd" || k.includes("bao danh")) return "sbd";
+      if (k.includes("ho dem") || k.includes("ho va ten dem")) return "hoDem";
+      if (k === "ten" || k === "ten thi sinh") return "ten";
+      if (k.includes("ho va ten") || k === "ho ten") return "hoTen";
+      if (k.includes("gioi tinh") || k.includes("nam nu")) return "gioiTinh";
+      if (k.includes("dan toc")) return "danToc";
+      if (k.includes("ngay thang nam sinh") || k.includes("ngay sinh")) return "ngaySinh";
+      if (k.includes("noi sinh")) return "noiSinh";
+      if (k.includes("noi cu tru") || k.includes("ho khau")) return "noiCuTru";
+      if (k.includes("ma") && k.includes("ut")) return "maUT";
+      if (k.includes("diem") && (k.includes("ut") || k.includes("uu tien") || k.includes("cong"))) return "diemUT";
+      if (k.includes("ma") && k.includes("kk")) return "maKK";
+      if (k.includes("diem") && (k.includes("kk") || k.includes("khuyen khich"))) return "diemKK";
+      if (k.includes("truong thcs") || k.includes("hoc sinh truong")) return "truongTHCS";
+      if (k.includes("xa phuong") || k === "xa" || k === "phuong xa") return "xaPhuong";
+      if (k.includes("chuyen biet")) return "truongChuyenBiet";
+      if (k.includes("ptdtnt") && k.includes("thcs")) return "ptdtntThcsThpt";
+      if (k.includes("ptdtnt")) return "ptdtntThpt";
+      if (k.includes("nv1") || k.includes("nguyen vong 1")) return "nv1";
+      if (k.includes("nv2") || k.includes("nguyen vong 2")) return "nv2";
+      if (k.includes("cccd") || k.includes("cmnd")) return "cccd";
+      if (k.includes("ghi chu")) return "ghiChu";
+      if (k.includes("so to") || k.includes("ma de")) return "blank_soto";
+      if (k.includes("ki nop") || k.includes("ky nop") || k.includes("chu ky")) return "blank_ky";
+      return null;
+    }
+
+    async function inspectUploadedXlsxTemplate(arrayBuffer, fileName) {
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const sheetEntry = zip.file("xl/worksheets/sheet1.xml");
+      if (!sheetEntry) throw new Error("File mẫu .xlsx không có xl/worksheets/sheet1.xml hợp lệ.");
+
+      const sheetXmlText = await sheetEntry.async("string");
+      const sstEntry = zip.file("xl/sharedStrings.xml");
+      const sharedStrings = [];
+      if (sstEntry) {
+        const sstText = await sstEntry.async("string");
+        const sstDoc = new DOMParser().parseFromString(sstText, "application/xml");
+        const sis = sstDoc.getElementsByTagName("si");
+        for (let i = 0; i < sis.length; i++) {
+          const ts = sis[i].getElementsByTagName("t");
+          let combined = "";
+          for (let j = 0; j < ts.length; j++) combined += ts[j].textContent || "";
+          sharedStrings.push(combined);
+        }
+      }
+
+      const doc = new DOMParser().parseFromString(sheetXmlText, "application/xml");
+      const rowEls = Array.from(doc.getElementsByTagName("row"));
+
+      const readCellText = (cEl) => {
+        const t = cEl.getAttribute("t");
+        if (t === "s") {
+          const v = cEl.getElementsByTagName("v")[0];
+          const idx = v ? parseInt(v.textContent, 10) : -1;
+          return idx >= 0 && idx < sharedStrings.length ? sharedStrings[idx] : "";
+        }
+        if (t === "inlineStr") {
+          const ts = cEl.getElementsByTagName("t");
+          let out = "";
+          for (let i = 0; i < ts.length; i++) out += ts[i].textContent || "";
+          return out;
+        }
+        const v = cEl.getElementsByTagName("v")[0];
+        return v ? (v.textContent || "") : "";
+      };
+
+      // Locate table header row
+      let headerRowNum = -1;
+      let bestScore = -1;
+      let colFieldMap = {}; // colLetter -> fieldKey
+
+      rowEls.forEach(rEl => {
+        const rNum = parseInt(rEl.getAttribute("r") || "0", 10);
+        if (rNum > 20) return;
+        const cEls = Array.from(rEl.getElementsByTagName("c"));
+        let score = 0;
+        const tempMap = {};
+        cEls.forEach(cEl => {
+          const ref = splitCellRef(cEl.getAttribute("r"));
+          if (!ref) return;
+          const txt = readCellText(cEl);
+          const field = mapHeaderTextToAdmissionField(txt);
+          if (field) {
+            tempMap[ref.col] = field;
+            score += (field === "sbd" || field === "hoDem" || field === "hoTen") ? 3 : 1;
+          }
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          headerRowNum = rNum;
+          colFieldMap = tempMap;
+        }
+      });
+
+      if (headerRowNum < 1 || Object.keys(colFieldMap).length < 3) {
+        throw new Error("Không nhận diện được dòng tiêu đề bảng (TT, Số báo danh, Họ đệm, tên...) trong file mẫu.");
+      }
+
+      // Determine dataStartRow (skip column numbering row like "(1)", "(2)")
+      let dataStartRow = headerRowNum + 1;
+      const nextRowEl = rowEls.find(r => parseInt(r.getAttribute("r") || "0", 10) === dataStartRow);
+      if (nextRowEl) {
+        const firstTexts = Array.from(nextRowEl.getElementsByTagName("c")).map(readCellText).join(" ");
+        if (/\(1\)/.test(firstTexts) && /\(2\)/.test(firstTexts)) {
+          dataStartRow++;
+        }
+      }
+
+      // Find dataEndRow (contiguous numbered rows starting from dataStartRow)
+      let dataEndRow = dataStartRow;
+      const ttCol = Object.keys(colFieldMap).find(col => colFieldMap[col] === "tt") || "A";
+      for (const rEl of rowEls) {
+        const rNum = parseInt(rEl.getAttribute("r") || "0", 10);
+        if (rNum < dataStartRow) continue;
+        const cEls = Array.from(rEl.getElementsByTagName("c"));
+        const ttCell = cEls.find(c => splitCellRef(c.getAttribute("r"))?.col === ttCol);
+        const ttText = ttCell ? readCellText(ttCell).trim() : "";
+        if (/^\d+$/.test(ttText)) {
+          dataEndRow = rNum;
+        } else if (rNum > dataStartRow) {
+          break;
+        }
+      }
+
+      return {
+        fileName,
+        arrayBuffer,
+        headerRowNum,
+        dataStartRow,
+        dataEndRow,
+        templateCapacity: Math.max(1, dataEndRow - dataStartRow + 1),
+        colFieldMap,
+        sharedStrings
+      };
+    }
+
+    async function handleAdmissionTemplateUpload(event, tplType) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const ab = await file.arrayBuffer();
+        const parsed = await inspectUploadedXlsxTemplate(ab, file.name);
+        admissionState.templates[tplType] = parsed;
+
+        const badge = document.getElementById(`admTplBadge-${tplType}`);
+        const info = document.getElementById(`admTplInfo-${tplType}`);
+        const resetBtn = document.getElementById(`admTplReset-${tplType}`);
+        if (badge) {
+          badge.className = "text-[10px] font-extrabold text-indigo-800 bg-indigo-100 border border-indigo-300 px-2 py-0.5 rounded-full";
+          badge.textContent = "Đang dùng mẫu tải lên";
+        }
+        if (info) {
+          info.classList.remove("hidden");
+          info.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-600 mr-1"></i>Đã nạp: <b>${escapeHtml(file.name)}</b> (Tiêu đề hàng ${parsed.headerRowNum}, vùng dữ liệu hàng ${parsed.dataStartRow}–${parsed.dataEndRow}, nhận diện ${Object.keys(parsed.colFieldMap).length} cột).`;
+        }
+        if (resetBtn) resetBtn.classList.remove("hidden");
+      } catch (err) {
+        alert(`Lỗi nạp mẫu Excel "${file.name}": ${err.message}`);
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function resetAdmissionTemplate(tplType) {
+      admissionState.templates[tplType] = null;
+      const badge = document.getElementById(`admTplBadge-${tplType}`);
+      const info = document.getElementById(`admTplInfo-${tplType}`);
+      const resetBtn = document.getElementById(`admTplReset-${tplType}`);
+      if (badge) {
+        badge.className = "text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full";
+        badge.textContent = "Mẫu chuẩn có sẵn";
+      }
+      if (info) {
+        info.classList.add("hidden");
+        info.innerHTML = "";
+      }
+      if (resetBtn) resetBtn.classList.add("hidden");
+    }
+
+    function getStudentFieldForTemplate(student, rowIndex1Based, fieldKey) {
+      switch (fieldKey) {
+        case "tt": return { num: true, val: rowIndex1Based };
+        case "sbd": return { num: false, val: student.sbd || "" };
+        case "hoDem": return { num: false, val: student.hoDem || "" };
+        case "ten": return { num: false, val: student.ten || "" };
+        case "hoTen": return { num: false, val: student.hoTen || "" };
+        case "gioiTinh": return { num: false, val: student.gioiTinh || "" };
+        case "danToc": return { num: false, val: student.danToc || "" };
+        case "ngaySinh": return { num: false, val: student.ngaySinh || "" };
+        case "noiSinh": return { num: false, val: student.noiSinh || "" };
+        case "noiCuTru": return { num: false, val: student.noiCuTru || "" };
+        case "maUT": return { num: false, val: student.maUT || "" };
+        case "diemUT": return { num: false, val: student.diemUT || "" };
+        case "maKK": return { num: false, val: student.maKK || "" };
+        case "diemKK": return { num: false, val: student.diemKK || "" };
+        case "truongTHCS": return { num: false, val: student.truongTHCS || "" };
+        case "xaPhuong": return { num: false, val: student.xaPhuong || "" };
+        case "truongChuyenBiet": return { num: false, val: student.truongChuyenBiet || "" };
+        case "ptdtntThpt": return { num: false, val: student.ptdtntThpt || "" };
+        case "ptdtntThcsThpt": return { num: false, val: student.ptdtntThcsThpt || "" };
+        case "nv1": return { num: false, val: student.nv1 || "" };
+        case "nv2": return { num: false, val: student.nv2 || "" };
+        case "cccd": return { num: false, val: student.cccd || "" };
+        case "ghiChu": return { num: false, val: student.ghiChu || "" };
+        case "blank_soto":
+        case "blank_ky":
+        default:
+          return { num: false, val: "" };
+      }
+    }
+
+    function setXmlCellValue(doc, cEl, val, isNum = false) {
+      const NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+      while (cEl.firstChild) cEl.removeChild(cEl.firstChild);
+      const sVal = (val === null || val === undefined) ? "" : String(val);
+      if (sVal === "") {
+        cEl.removeAttribute("t");
+        return;
+      }
+      if (isNum && /^-?\d+(?:\.\d+)?$/.test(sVal)) {
+        cEl.removeAttribute("t");
+        const vEl = doc.createElementNS(NS, "v");
+        vEl.textContent = sVal;
+        cEl.appendChild(vEl);
+      } else {
+        cEl.setAttribute("t", "inlineStr");
+        const isEl = doc.createElementNS(NS, "is");
+        const tEl = doc.createElementNS(NS, "t");
+        if (/^\s|\s$/.test(sVal)) tEl.setAttribute("xml:space", "preserve");
+        tEl.textContent = sVal;
+        isEl.appendChild(tEl);
+        cEl.appendChild(isEl);
+      }
+    }
+
+    function buildFilledSheetXmlFromTemplate(baseSheetXml, tpl, room, meta, subjectLabel = "", stripRelAttrs = false) {
+      const NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+      const doc = new DOMParser().parseFromString(baseSheetXml, "application/xml");
+      const sheetData = doc.getElementsByTagName("sheetData")[0];
+      const allRows = Array.from(sheetData.getElementsByTagName("row"));
+
+      const readCellText = (cEl) => {
+        const t = cEl.getAttribute("t");
+        if (t === "s") {
+          const v = cEl.getElementsByTagName("v")[0];
+          const idx = v ? parseInt(v.textContent, 10) : -1;
+          return idx >= 0 && idx < tpl.sharedStrings.length ? tpl.sharedStrings[idx] : "";
+        }
+        if (t === "inlineStr") {
+          const ts = cEl.getElementsByTagName("t");
+          let out = "";
+          for (let i = 0; i < ts.length; i++) out += ts[i].textContent || "";
+          return out;
+        }
+        const v = cEl.getElementsByTagName("v")[0];
+        return v ? (v.textContent || "") : "";
+      };
+
+      const headerRows = [];
+      const dataTemplateRows = [];
+      const footerRows = [];
+
+      allRows.forEach(rEl => {
+        const rNum = parseInt(rEl.getAttribute("r") || "0", 10);
+        if (rNum < tpl.dataStartRow) headerRows.push(rEl);
+        else if (rNum <= tpl.dataEndRow) dataTemplateRows.push(rEl);
+        else footerRows.push(rEl);
+      });
+
+      const sampleDataRow = dataTemplateRows[0];
+      const newCount = room.students.length;
+      const oldCount = tpl.dataEndRow - tpl.dataStartRow + 1;
+      const delta = newCount - oldCount;
+
+      // 1. Update dynamic text in header rows (Phòng thi số, Từ SBD, Đến SBD, Môn thi...)
+      headerRows.forEach(rEl => {
+        const cEls = Array.from(rEl.getElementsByTagName("c"));
+        for (let i = 0; i < cEls.length; i++) {
+          const cEl = cEls[i];
+          const txt = readCellText(cEl);
+          if (!txt) continue;
+
+          if (/Phòng\s+thi\s+số\s*:/i.test(txt)) {
+            setXmlCellValue(doc, cEl, txt.replace(/(Phòng\s+thi\s+số\s*:)\s*.*$/i, `$1 ${room.roomNo}`));
+          } else if (/Từ\s+SBD\s*:.*đến\s+SBD\s*:/i.test(txt)) {
+            setXmlCellValue(doc, cEl, `Từ SBD: ${room.firstSbd} đến SBD: ${room.lastSbd}`);
+          } else if (/^Từ\s+SBD\s*:?\s*$/i.test(txt.trim())) {
+            const nextCell = cEls[i + 1];
+            if (nextCell) setXmlCellValue(doc, nextCell, room.firstSbd, false);
+          } else if (/^Đến\s+SBD\s*:?\s*$/i.test(txt.trim())) {
+            const nextCell = cEls[i + 1];
+            if (nextCell) setXmlCellValue(doc, nextCell, room.lastSbd, false);
+          } else if (/PHIẾU\s+THU\s+BÀI\s+MÔN\s*:/i.test(txt)) {
+            const subDisp = subjectLabel ? subjectLabel.toUpperCase() : "…..................";
+            setXmlCellValue(doc, cEl, `PHIẾU THU BÀI MÔN: ${subDisp}`);
+          } else if (/^NĂM\s+HỌC\s+/i.test(txt.trim())) {
+            setXmlCellValue(doc, cEl, `NĂM HỌC ${meta.schoolYear}`);
+          } else if (/Khóa\s+thi\s+ngày\s*:/i.test(txt)) {
+            setXmlCellValue(doc, cEl, `Khóa thi ngày: ${meta.examDate}`);
+          }
+        }
+      });
+
+      // 2. Replace student rows cleanly preserving template row height & every column style
+      dataTemplateRows.forEach(rEl => sheetData.removeChild(rEl));
+      const insertBeforeNode = footerRows[0] || null;
+
+      for (let i = 0; i < newCount; i++) {
+        const st = room.students[i];
+        const targetRowNum = tpl.dataStartRow + i;
+        const clonedRow = sampleDataRow.cloneNode(true);
+        clonedRow.setAttribute("r", String(targetRowNum));
+
+        const cEls = Array.from(clonedRow.getElementsByTagName("c"));
+        cEls.forEach(cEl => {
+          const ref = splitCellRef(cEl.getAttribute("r"));
+          if (!ref) return;
+          cEl.setAttribute("r", `${ref.col}${targetRowNum}`);
+          const fieldKey = tpl.colFieldMap[ref.col];
+          if (fieldKey) {
+            const fv = getStudentFieldForTemplate(st, i + 1, fieldKey);
+            setXmlCellValue(doc, cEl, fv.val, fv.num);
+          } else {
+            setXmlCellValue(doc, cEl, "", false);
+          }
+        });
+
+        if (insertBeforeNode) sheetData.insertBefore(clonedRow, insertBeforeNode);
+        else sheetData.appendChild(clonedRow);
+      }
+
+      // 3. Shift footer rows & update dynamic footer counts (e.g., "Danh sách gồm 24 thí sinh")
+      footerRows.forEach(rEl => {
+        const oldR = parseInt(rEl.getAttribute("r") || "0", 10);
+        const newR = oldR + delta;
+        rEl.setAttribute("r", String(newR));
+        const cEls = Array.from(rEl.getElementsByTagName("c"));
+        cEls.forEach(cEl => {
+          const ref = splitCellRef(cEl.getAttribute("r"));
+          if (ref) cEl.setAttribute("r", `${ref.col}${newR}`);
+          const txt = readCellText(cEl);
+          if (txt && /Danh\s+sách\s+gồm\s+\d+\s+thí\s+sinh/i.test(txt)) {
+            setXmlCellValue(doc, cEl, txt.replace(/\d+/, String(newCount)));
+          }
+        });
+      });
+
+      // 4. Shift footer <mergeCell> ranges
+      const mergeCells = doc.getElementsByTagName("mergeCell");
+      for (let i = 0; i < mergeCells.length; i++) {
+        const ref = mergeCells[i].getAttribute("ref");
+        if (ref) {
+          mergeCells[i].setAttribute("ref", shiftRangeRef(ref, tpl.dataEndRow, delta));
+        }
+      }
+
+      // 5. Update <dimension>
+      const dimEl = doc.getElementsByTagName("dimension")[0];
+      if (dimEl) {
+        const dRef = dimEl.getAttribute("ref");
+        if (dRef) dimEl.setAttribute("ref", shiftRangeRef(dRef, tpl.dataEndRow, delta));
+      }
+
+      // 6. Strip printerSettings r:id when building multi-sheet workbooks to avoid orphaned rels
+      if (stripRelAttrs) {
+        const ps = doc.getElementsByTagName("pageSetup")[0];
+        if (ps) {
+          ps.removeAttribute("r:id");
+          ps.removeAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+        }
+      }
+
+      return new XMLSerializer().serializeToString(doc);
+    }
+
+    async function buildXlsxFromUploadedTemplate(tpl, roomsList, meta, subjectLabel = "") {
+      const zip = await JSZip.loadAsync(tpl.arrayBuffer);
+      const baseSheetXml = await zip.file("xl/worksheets/sheet1.xml").async("string");
+
+      // Remove calcChain.xml to prevent Excel formula cache warning
+      zip.remove("xl/calcChain.xml");
+      const ctFile = zip.file("[Content_Types].xml");
+      let ctXml = ctFile ? await ctFile.async("string") : "";
+      ctXml = ctXml.replace(/<Override[^>]*PartName="\/xl\/calcChain\.xml"[^>]*\/>/gi, "");
+
+      if (roomsList.length === 1) {
+        const filled = buildFilledSheetXmlFromTemplate(baseSheetXml, tpl, roomsList[0], meta, subjectLabel, false);
+        zip.file("xl/worksheets/sheet1.xml", filled);
+        zip.file("[Content_Types].xml", ctXml);
+        return await zip.generateAsync({
+          type: "blob",
+          mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+      }
+
+      // Multi-sheet workbook built directly from the uploaded template!
+      zip.remove("xl/worksheets/_rels/sheet1.xml.rels");
+      const sheetsEntriesXml = [];
+      const relEntriesXml = [];
+      const extraOverrides = [];
+
+      // Keep existing workbook rels except worksheet & calcChain
+      const wbRelsFile = zip.file("xl/_rels/workbook.xml.rels");
+      let wbRelsXml = wbRelsFile ? await wbRelsFile.async("string") : "";
+      const wbRelsDoc = new DOMParser().parseFromString(wbRelsXml, "application/xml");
+      const relNodes = Array.from(wbRelsDoc.getElementsByTagName("Relationship"));
+      const nonSheetRels = relNodes.filter(r => {
+        const ty = r.getAttribute("Type") || "";
+        return !ty.includes("/worksheet") && !ty.includes("/calcChain");
+      });
+
+      let relCounter = 100;
+      const preservedRelsXml = nonSheetRels.map(r => new XMLSerializer().serializeToString(r)).join("");
+
+      for (let i = 0; i < roomsList.length; i++) {
+        const rm = roomsList[i];
+        const sheetNum = i + 1;
+        const rId = `rId${relCounter++}`;
+        const sheetName = `Phong_${String(rm.roomNo).padStart(2, "0")}`;
+        const filled = buildFilledSheetXmlFromTemplate(baseSheetXml, tpl, rm, meta, subjectLabel, true);
+        zip.file(`xl/worksheets/sheet${sheetNum}.xml`, filled);
+        sheetsEntriesXml.push(`<sheet name="${escapeXmlText(sheetName)}" sheetId="${sheetNum}" r:id="${rId}"/>`);
+        relEntriesXml.push(`<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${sheetNum}.xml"/>`);
+        if (sheetNum > 1) {
+          extraOverrides.push(`<Override PartName="/xl/worksheets/sheet${sheetNum}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+        }
+      }
+
+      // Clean old worksheet overrides > 1 and add new ones
+      ctXml = ctXml.replace(/<Override[^>]*PartName="\/xl\/worksheets\/sheet(?:[2-9]|\d{2,})\.xml"[^>]*\/>/gi, "");
+      ctXml = ctXml.replace("</Types>", `${extraOverrides.join("")}</Types>`);
+      zip.file("[Content_Types].xml", ctXml);
+
+      const newWbXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+        `<sheets>${sheetsEntriesXml.join("")}</sheets>` +
+        `</workbook>`;
+      zip.file("xl/workbook.xml", newWbXml);
+
+      const newWbRelsXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `${preservedRelsXml}${relEntriesXml.join("")}` +
+        `</Relationships>`;
+      zip.file("xl/_rels/workbook.xml.rels", newWbRelsXml);
+
+      return await zip.generateAsync({
+        type: "blob",
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // BUILT-IN NATIVE OOXML .XLSX GENERATORS (EXACT MATCH TO 3 UPLOADED SAMPLES)
+    // -------------------------------------------------------------------------
+    function buildAdmissionSharedStylesXml() {
+      // Style Index Map:
+      // 0: Normal (TNR 12)
+      // 1: Center TNR 12 (no border)
+      // 2: Center Bold TNR 12 (no border)
+      // 3: Center Italic TNR 12 (no border)
+      // 4: Center Bold TNR 12 + Thin Black Border (Niêm yết header)
+      // 5: Center TNR 12 + Thin Black Border (Niêm yết cell)
+      // 6: Left TNR 12 + Thin Black Border (Niêm yết Họ đệm)
+      // 7: Left TNR 10 (Phiếu thu bài header left)
+      // 8: Center Bold TNR 11 (Phiếu thu bài Môn)
+      // 9: Center TNR 11 (Phiếu thu bài Từ SBD)
+      // 10: Right TNR 11 (Phiếu thu bài Đến SBD)
+      // 11: Center TNR 11 + Thin Black Border (Phiếu thu bài header & data)
+      // 12: Left TNR 11 + Thin Black Border (Phiếu thu bài Họ đệm)
+      // 13: Left Italic TNR 10 (Danh sách gồm X thí sinh)
+      // 14: Center TNR 10 (Ký và ghi rõ họ tên)
+      // 15: Center Bold TNR 9 + Thin Black Border (Bảng ghi tên header)
+      // 16: Center TNR 9 + Thin Black Border (Bảng ghi tên cell)
+      // 17: Left TNR 9 + Thin Black Border (Bảng ghi tên Họ đệm / Nơi cư trú)
+      // 18: Center TNR 11 (no border, Bảng ghi tên subtitle)
+      return (
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<fonts count="9">` +
+        `<font><sz val="12"/><name val="Times New Roman"/></font>` +                 // 0: TNR 12
+        `<font><b/><sz val="12"/><name val="Times New Roman"/></font>` +             // 1: TNR 12 Bold
+        `<font><i/><sz val="12"/><name val="Times New Roman"/></font>` +             // 2: TNR 12 Italic
+        `<font><sz val="11"/><name val="Times New Roman"/></font>` +                 // 3: TNR 11
+        `<font><b/><sz val="11"/><name val="Times New Roman"/></font>` +             // 4: TNR 11 Bold
+        `<font><sz val="10"/><name val="Times New Roman"/></font>` +                 // 5: TNR 10
+        `<font><i/><sz val="10"/><name val="Times New Roman"/></font>` +             // 6: TNR 10 Italic
+        `<font><sz val="9"/><name val="Times New Roman"/></font>` +                  // 7: TNR 9
+        `<font><b/><sz val="9"/><name val="Times New Roman"/></font>` +              // 8: TNR 9 Bold
+        `</fonts>` +
+        `<fills count="2">` +
+        `<fill><patternFill patternType="none"/></fill>` +
+        `<fill><patternFill patternType="gray125"/></fill>` +
+        `</fills>` +
+        `<borders count="2">` +
+        `<border><left/><right/><top/><bottom/><diagonal/></border>` +
+        `<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>` +
+        `</borders>` +
+        `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+        `<cellXfs count="19">` +
+        `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+        `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>` +
+        `<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` +
+        `<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` +
+        `<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>` +
+        `<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>` +
+        `<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` +
+        `<xf numFmtId="0" fontId="8" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="7" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="7" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>` +
+        `<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` +
+        `</cellXfs>` +
+        `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
+        `</styleSheet>`
+      );
+    }
+
+    function makeCellXml(colIdx1, rowNum, val, styleIdx, isNum = false) {
+      const ref = `${excelColLetter(colIdx1)}${rowNum}`;
+      const sVal = (val === null || val === undefined) ? "" : String(val);
+      if (sVal === "") return `<c r="${ref}" s="${styleIdx}"/>`;
+      if (isNum && /^-?\d+(?:\.\d+)?$/.test(sVal)) {
+        return `<c r="${ref}" s="${styleIdx}"><v>${sVal}</v></c>`;
+      }
+      const spaceAttr = /^\s|\s$/.test(sVal) ? ' xml:space="preserve"' : '';
+      return `<c r="${ref}" s="${styleIdx}" t="inlineStr"><is><t${spaceAttr}>${escapeXmlText(sVal)}</t></is></c>`;
+    }
+
+    function buildNiemYetSheetXml(room, meta) {
+      const widths = [5.75, 11.5, 18.0, 9.0, 7.0, 8.0, 12.0, 10.5, 6.5, 6.5, 32.5, 11.0];
+      const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+      const rows = [];
+
+      rows.push(`<row r="1" ht="15" customHeight="1">${makeCellXml(1, 1, "HỘI ĐỒNG TUYỂN SINH", 1)}${makeCellXml(8, 1, meta.examTitle.toUpperCase(), 2)}</row>`);
+      rows.push(`<row r="2" ht="15" customHeight="1">${makeCellXml(1, 2, meta.schoolName.toUpperCase(), 2)}${makeCellXml(8, 2, `NĂM HỌC ${meta.schoolYear}`, 2)}</row>`);
+      rows.push(`<row r="4" ht="16" customHeight="1">${makeCellXml(1, 4, "DANH SÁCH NIÊM YẾT", 2)}</row>`);
+      rows.push(`<row r="5" ht="15" customHeight="1">${makeCellXml(1, 5, `Phòng thi số: ${room.roomNo}`, 1)}</row>`);
+      rows.push(`<row r="6" ht="15" customHeight="1">${makeCellXml(1, 6, `Từ SBD: ${room.firstSbd} đến SBD: ${room.lastSbd}`, 1)}</row>`);
+      rows.push(`<row r="7" ht="6" customHeight="1"/>`);
+
+      const hdrs = ["TT", "Số báo danh", "Họ đệm", "tên", "Giới tính", "Dân tộc", "Ngày tháng năm sinh", "Nơi sinh", "Điểm ƯT", "Điểm KK", "Học sinh trường THCS", "Ghi chú"];
+      rows.push(`<row r="8" ht="30" customHeight="1">${hdrs.map((h, i) => makeCellXml(i + 1, 8, h, 4)).join("")}</row>`);
+
+      const nums = ["(1)", "(2)", "(3)", "", "(4)", "(5)", "(6)", "(7)", "(10)", "(12)", "(13)", "(20)"];
+      rows.push(`<row r="9" ht="15" customHeight="1">${nums.map((h, i) => makeCellXml(i + 1, 9, h, 5)).join("")}</row>`);
+
+      room.students.forEach((st, idx) => {
+        const rn = 10 + idx;
+        const vals = [idx + 1, st.sbd, st.hoDem, st.ten, st.gioiTinh, st.danToc, st.ngaySinh, st.noiSinh, st.diemUT, st.diemKK, st.truongTHCS, st.ghiChu];
+        const cells = vals.map((v, ci) => makeCellXml(ci + 1, rn, v, ci === 2 ? 6 : 5, ci === 0)).join("");
+        rows.push(`<row r="${rn}" ht="16.5" customHeight="1">${cells}</row>`);
+      });
+
+      const f1 = 10 + room.students.length + 1;
+      const f2 = f1 + 1;
+      const f3 = f1 + 5;
+      rows.push(`<row r="${f1}" ht="15" customHeight="1">${makeCellXml(3, f1, "Người lập bảng", 2)}</row>`);
+      rows.push(`<row r="${f2}" ht="15" customHeight="1">${makeCellXml(3, f2, "(Họ tên, chữ ký, sđt)", 3)}</row>`);
+      if (meta.preparerName) {
+        rows.push(`<row r="${f3}" ht="16" customHeight="1">${makeCellXml(3, f3, meta.preparerName, 2)}</row>`);
+      }
+
+      const merges = ["A1:G1", "H1:L1", "A2:G2", "H2:L2", "A4:L4", "A5:L5", "A6:L6", "C9:D9", `C${f1}:F${f1}`, `C${f2}:F${f2}`];
+      if (meta.preparerName) merges.push(`C${f3}:F${f3}`);
+      const lastRow = meta.preparerName ? f3 : f2;
+
+      return (
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+        `<dimension ref="A1:L${lastRow}"/>` +
+        `<sheetViews><sheetView workbookViewId="0"/></sheetViews>` +
+        `<sheetFormatPr defaultRowHeight="15"/>` +
+        `<cols>${colsXml}</cols>` +
+        `<sheetData>${rows.join("")}</sheetData>` +
+        `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` +
+        `<pageMargins left="0.25" right="0.21" top="0.31" bottom="0.27" header="0.3" footer="0.3"/>` +
+        `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/>` +
+        `</worksheet>`
+      );
+    }
+
+    function buildThuBaiSheetXml(room, meta, subjectLabel = "") {
+      const widths = [5.0, 11.5, 23.5, 11.5, 13.0, 15.0, 15.5];
+      const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+      const shortSchool = meta.schoolName.replace(/^TRƯỜNG\s+/i, "Trường ");
+      const subjTitle = subjectLabel ? `PHIẾU THU BÀI MÔN: ${subjectLabel.toUpperCase()}` : "PHIẾU THU BÀI MÔN: …..................";
+      const rows = [];
+
+      rows.push(`<row r="1" ht="21" customHeight="1">${makeCellXml(1, 1, `${meta.examTitle.replace(/VÀO\s+/i, "")} NĂM HỌC ${meta.schoolYear}`, 7)}${makeCellXml(5, 1, subjTitle, 8)}</row>`);
+      rows.push(`<row r="2" ht="21" customHeight="1">${makeCellXml(1, 2, `Hội đồng thi: ${shortSchool}`, 7)}${makeCellXml(6, 2, `Phòng thi số: ${room.roomNo}`, 1)}</row>`);
+      rows.push(`<row r="3" ht="21" customHeight="1">${makeCellXml(1, 3, `Khóa thi ngày: ${meta.examDate}`, 7)}${makeCellXml(5, 3, "Từ SBD:", 9)}${makeCellXml(6, 3, room.firstSbd, 9)}</row>`);
+      rows.push(`<row r="4" ht="21" customHeight="1">${makeCellXml(5, 4, "Đến SBD:", 10)}${makeCellXml(6, 4, room.lastSbd, 9)}</row>`);
+
+      const hdrs = ["Số \nTT", "Số BD", "Họ đệm", "tên", "Ngày tháng \nnăm sinh", "Số tờ/Mã đề", "Kí nộp bài"];
+      rows.push(`<row r="5" ht="30" customHeight="1">${hdrs.map((h, i) => makeCellXml(i + 1, 5, h, 11)).join("")}</row>`);
+
+      room.students.forEach((st, idx) => {
+        const rn = 6 + idx;
+        const vals = [idx + 1, st.sbd, st.hoDem, st.ten, st.ngaySinh, "", ""];
+        const cells = vals.map((v, ci) => makeCellXml(ci + 1, rn, v, ci === 2 ? 12 : 11, ci === 0)).join("");
+        rows.push(`<row r="${rn}" ht="24" customHeight="1">${cells}</row>`);
+      });
+
+      const rSum1 = 6 + room.students.length;
+      const rSum2 = rSum1 + 1;
+      const rSum3 = rSum1 + 2;
+      const rSig1 = rSum1 + 4;
+      const rSig2 = rSum1 + 5;
+
+      rows.push(`<row r="${rSum1}" ht="16" customHeight="1">${makeCellXml(1, rSum1, `Danh sách gồm ${room.students.length} thí sinh`, 13)}</row>`);
+      rows.push(`<row r="${rSum2}" ht="16" customHeight="1">${makeCellXml(1, rSum2, "Trong đó: - Số học sinh tham dự:….......; số học sinh vắng:…..........; SBD vắng:............................................", 7)}</row>`);
+      rows.push(`<row r="${rSum3}" ht="16" customHeight="1">${makeCellXml(1, rSum3, "Tổng số bài:..............; Tổng số tờ:...............", 7)}</row>`);
+      rows.push(`<row r="${rSig1}" ht="16" customHeight="1">${makeCellXml(1, rSig1, "Cán bộ coi thi 1", 2)}${makeCellXml(6, rSig1, "Cán bộ coi thi 2", 2)}</row>`);
+      rows.push(`<row r="${rSig2}" ht="15" customHeight="1">${makeCellXml(1, rSig2, "( Ký và ghi rõ họ tên )", 14)}${makeCellXml(6, rSig2, "( Ký và ghi rõ họ tên )", 14)}</row>`);
+
+      const merges = ["E1:G1", `A${rSum2}:G${rSum2}`, `A${rSum3}:G${rSum3}`, `A${rSig1}:C${rSig1}`, `F${rSig1}:G${rSig1}`, `A${rSig2}:C${rSig2}`, `F${rSig2}:G${rSig2}`];
+
+      return (
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+        `<dimension ref="A1:G${rSig2}"/>` +
+        `<sheetViews><sheetView workbookViewId="0"/></sheetViews>` +
+        `<sheetFormatPr defaultRowHeight="15"/>` +
+        `<cols>${colsXml}</cols>` +
+        `<sheetData>${rows.join("")}</sheetData>` +
+        `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` +
+        `<pageMargins left="0.5" right="0.2" top="0.3" bottom="0.32" header="0.3" footer="0.3"/>` +
+        `<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="1"/>` +
+        `</worksheet>`
+      );
+    }
+
+    function buildGhiTenSheetXml(room, meta) {
+      const widths = [4.5, 9.5, 14.5, 8.5, 6.6, 7.6, 9.2, 7.0, 27.5, 5.2, 5.0, 5.2, 5.0, 14.0, 10.5, 9.4, 9.4, 10.6, 8.5, 8.5, 10.8];
+      const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+      const rows = [];
+
+      rows.push(`<row r="1" ht="16" customHeight="1">${makeCellXml(1, 1, "HỘI ĐỒNG TUYỂN SINH", 1)}${makeCellXml(8, 1, meta.examTitle.toUpperCase(), 2)}</row>`);
+      rows.push(`<row r="2" ht="16" customHeight="1">${makeCellXml(1, 2, meta.schoolName.toUpperCase(), 2)}${makeCellXml(8, 2, `NĂM HỌC ${meta.schoolYear}`, 2)}</row>`);
+      rows.push(`<row r="4" ht="17" customHeight="1">${makeCellXml(1, 4, "BẢNG GHI TÊN DỰ THI", 2)}</row>`);
+      rows.push(`<row r="5" ht="15" customHeight="1">${makeCellXml(1, 5, `Phòng thi số: ${room.roomNo}`, 18)}</row>`);
+      rows.push(`<row r="6" ht="15" customHeight="1">${makeCellXml(1, 6, `Từ SBD: ${room.firstSbd} đến SBD: ${room.lastSbd}`, 18)}</row>`);
+      rows.push(`<row r="7" ht="6" customHeight="1"/>`);
+
+      const hdrs = [
+        "TT", "Số báo danh", "Họ đệm", "tên", "Giới tính", "Dân tộc", "Ngày tháng năm sinh", "Nơi sinh",
+        "Nơi cư trú", "Mã ĐT\nƯT", "Điểm ƯT", "Mã ĐT\nKK", "Điểm KK", "Học sinh trường THCS", "Xã phường",
+        "Trường chuyên biệt", "Trường PTDTNT THPT", "Trường PTDTNT THCS&THPT", "Trường THPT NV1", "Trường THPT NV2", "Ghi chú"
+      ];
+      rows.push(`<row r="8" ht="40" customHeight="1">${hdrs.map((h, i) => makeCellXml(i + 1, 8, h, 15)).join("")}</row>`);
+
+      const nums = ["(1)", "(2)", "(3)", "", "(4)", "(5)", "(6)", "(7)", "(8)", "(9)", "(10)", "(11)", "(12)", "(13)", "(14)", "(15)", "(16)", "(17)", "(18)", "(19)", "(20)"];
+      rows.push(`<row r="9" ht="15" customHeight="1">${nums.map((h, i) => makeCellXml(i + 1, 9, h, 16)).join("")}</row>`);
+
+      room.students.forEach((st, idx) => {
+        const rn = 10 + idx;
+        const vals = [
+          idx + 1, st.sbd, st.hoDem, st.ten, st.gioiTinh, st.danToc, st.ngaySinh, st.noiSinh,
+          st.noiCuTru, st.maUT, st.diemUT, st.maKK, st.diemKK, st.truongTHCS, st.xaPhuong,
+          st.truongChuyenBiet, st.ptdtntThpt, st.ptdtntThcsThpt, st.nv1, st.nv2, st.ghiChu
+        ];
+        const cells = vals.map((v, ci) => makeCellXml(ci + 1, rn, v, (ci === 2 || ci === 8) ? 17 : 16, ci === 0)).join("");
+        rows.push(`<row r="${rn}" ht="24" customHeight="1">${cells}</row>`);
+      });
+
+      const rF1 = 10 + room.students.length + 1;
+      const rF2 = rF1 + 1;
+      const rF3 = rF1 + 2;
+      const rSign = rF1 + 7;
+
+      rows.push(`<row r="${rF1}" ht="16" customHeight="1">${makeCellXml(3, rF1, "Người lập bảng", 2)}${makeCellXml(16, rF1, meta.signDateLine, 3)}</row>`);
+      rows.push(`<row r="${rF2}" ht="16" customHeight="1">${makeCellXml(3, rF2, "(Họ tên, chữ ký, sđt)", 3)}${makeCellXml(16, rF2, meta.signerTitle.toUpperCase(), 2)}</row>`);
+      rows.push(`<row r="${rF3}" ht="15" customHeight="1">${makeCellXml(16, rF3, "(họ, tên, chữ ký)", 3)}</row>`);
+      rows.push(`<row r="${rSign}" ht="16" customHeight="1">${makeCellXml(3, rSign, meta.preparerName, 2)}${makeCellXml(16, rSign, meta.signerName, 2)}</row>`);
+
+      const merges = [
+        "A1:G1", "H1:U1", "A2:G2", "H2:U2", "A4:U4", "A5:U5", "A6:U6", "C9:D9",
+        `C${rF1}:F${rF1}`, `C${rF2}:F${rF2}`, `C${rSign}:F${rSign}`,
+        `P${rF1}:S${rF1}`, `P${rF2}:S${rF2}`, `P${rF3}:S${rF3}`, `P${rSign}:S${rSign}`
+      ];
+
+      return (
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+        `<dimension ref="A1:U${rSign}"/>` +
+        `<sheetViews><sheetView workbookViewId="0"/></sheetViews>` +
+        `<sheetFormatPr defaultRowHeight="15"/>` +
+        `<cols>${colsXml}</cols>` +
+        `<sheetData>${rows.join("")}</sheetData>` +
+        `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` +
+        `<pageMargins left="0.25" right="0.25" top="0.33" bottom="0.29" header="0.3" footer="0.3"/>` +
+        `<pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="1"/>` +
+        `</worksheet>`
+      );
+    }
+
+    async function packAdmissionSheetsToXlsxBlob(sheetsArr) {
+      const zip = new JSZip();
+      const ctOverrides = [
+        `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`,
+        `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`
+      ];
+      const wbSheets = [];
+      const wbRels = [
+        `<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`
+      ];
+
+      sheetsArr.forEach((sh, i) => {
+        const num = i + 1;
+        const rId = `rId${num}`;
+        const safeName = String(sh.name || `Sheet${num}`).replace(/[\\/?*[\]:]/g, "_").slice(0, 31);
+        zip.file(`xl/worksheets/sheet${num}.xml`, sh.xml);
+        ctOverrides.push(`<Override PartName="/xl/worksheets/sheet${num}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+        wbSheets.push(`<sheet name="${escapeXmlText(safeName)}" sheetId="${num}" r:id="${rId}"/>`);
+        wbRels.push(`<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${num}.xml"/>`);
+      });
+
+      zip.file("[Content_Types].xml",
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+        `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+        `<Default Extension="xml" ContentType="application/xml"/>` +
+        ctOverrides.join("") +
+        `</Types>`
+      );
+      zip.file("_rels/.rels",
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+        `</Relationships>`
+      );
+      zip.file("xl/workbook.xml",
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+        `<sheets>${wbSheets.join("")}</sheets>` +
+        `</workbook>`
+      );
+      zip.file("xl/_rels/workbook.xml.rels",
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        wbRels.join("") +
+        `</Relationships>`
+      );
+      zip.file("xl/styles.xml", buildAdmissionSharedStylesXml());
+
+      return await zip.generateAsync({
+        type: "blob",
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+    }
+
+    async function generateAdmissionXlsxBlob(formType, roomsList, meta, subjectLabel = "") {
+      const customTpl = admissionState.templates[formType];
+      if (customTpl) {
+        return await buildXlsxFromUploadedTemplate(customTpl, roomsList, meta, subjectLabel);
+      }
+
+      const sheets = roomsList.map(rm => {
+        const sheetName = roomsList.length === 1 ? "Sheet1" : `Phong_${String(rm.roomNo).padStart(2, "0")}`;
+        let xml = "";
+        if (formType === "niemyet") xml = buildNiemYetSheetXml(rm, meta);
+        else if (formType === "thubai") xml = buildThuBaiSheetXml(rm, meta, subjectLabel);
+        else xml = buildGhiTenSheetXml(rm, meta);
+        return { name: sheetName, xml };
+      });
+      return await packAdmissionSheetsToXlsxBlob(sheets);
+    }
+
+    function slugifyVN(str) {
+      return normHeaderKey(str).replace(/\s+/g, "_") || "chung";
+    }
+
+    async function downloadAdmissionSingleRoom(formType, roomIdx) {
+      const rm = admissionState.rooms[roomIdx];
+      if (!rm) return;
+      const meta = getAdmissionMeta();
+      const subj = formType === "thubai" ? getAdmissionSubjectList()[0] : "";
+      try {
+        const blob = await generateAdmissionXlsxBlob(formType, [rm], meta, subj);
+        const prefix = meta.sbdPrefix || "TS10";
+        const tag = formType === "niemyet" ? "Danh_Sach_Niem_Yet"
+                  : formType === "thubai" ? (subj ? `Phieu_Thu_Bai_${slugifyVN(subj)}` : "Phieu_Thu_Bai")
+                  : "Bang_Ghi_Ten_Du_Thi";
+        saveAs(blob, `${prefix}_${tag}_Phong_${String(rm.roomNo).padStart(2, "0")}.xlsx`);
+      } catch (err) {
+        alert("Lỗi khi xuất file Excel phòng " + rm.roomNo + ": " + err.message);
+      }
+    }
+
+    async function downloadAdmissionCategoryCombined(formType) {
+      if (!admissionState.rooms.length) {
+        alert("Vui lòng chia phòng trước!");
+        return;
+      }
+      const meta = getAdmissionMeta();
+      const prefix = meta.sbdPrefix || "TS10";
+      try {
+        if (formType === "thubai") {
+          const subjects = getAdmissionSubjectList();
+          if (subjects.length === 1) {
+            const blob = await generateAdmissionXlsxBlob("thubai", admissionState.rooms, meta, subjects[0]);
+            const subTag = subjects[0] ? `_${slugifyVN(subjects[0])}` : "";
+            saveAs(blob, `${prefix}_Phieu_Thu_Bai${subTag}_${admissionState.rooms.length}_Phong.xlsx`);
+          } else {
+            const zip = new JSZip();
+            for (const s of subjects) {
+              const blob = await generateAdmissionXlsxBlob("thubai", admissionState.rooms, meta, s);
+              zip.file(`${prefix}_Phieu_Thu_Bai_${slugifyVN(s)}_${admissionState.rooms.length}_Phong.xlsx`, blob);
+            }
+            const zipBlob = await zip.generateAsync({ type: "blob" });
+            saveAs(zipBlob, `${prefix}_Phieu_Thu_Bai_Gop_Sheet_Theo_Mon.zip`);
+          }
+          return;
+        }
+        const blob = await generateAdmissionXlsxBlob(formType, admissionState.rooms, meta);
+        const tag = formType === "niemyet" ? "Danh_Sach_Niem_Yet" : "Bang_Ghi_Ten_Du_Thi";
+        saveAs(blob, `${prefix}_${tag}_${admissionState.rooms.length}_Phong.xlsx`);
+      } catch (err) {
+        alert("Lỗi khi xuất file Excel tổng hợp: " + err.message);
+      }
+    }
+
+    async function downloadAdmissionCategoryZip(formType) {
+      if (!admissionState.rooms.length) {
+        alert("Vui lòng chia phòng trước!");
+        return;
+      }
+      const meta = getAdmissionMeta();
+      const prefix = meta.sbdPrefix || "TS10";
+      try {
+        const zip = new JSZip();
+        if (formType === "thubai") {
+          const subjects = getAdmissionSubjectList();
+          for (const s of subjects) {
+            const subFolder = subjects.length > 1 ? zip.folder(`Mon_${slugifyVN(s)}`) : zip;
+            for (const rm of admissionState.rooms) {
+              const blob = await generateAdmissionXlsxBlob("thubai", [rm], meta, s);
+              const subPart = s ? `_${slugifyVN(s)}` : "";
+              subFolder.file(`${prefix}_Phieu_Thu_Bai${subPart}_Phong_${String(rm.roomNo).padStart(2, "0")}.xlsx`, blob);
+            }
+          }
+          const zipBlob = await zip.generateAsync({ type: "blob" });
+          saveAs(zipBlob, `${prefix}_Phieu_Thu_Bai_${admissionState.rooms.length}_Phong.zip`);
+          return;
+        }
+        const tag = formType === "niemyet" ? "Danh_Sach_Niem_Yet" : "Bang_Ghi_Ten_Du_Thi";
+        for (const rm of admissionState.rooms) {
+          const blob = await generateAdmissionXlsxBlob(formType, [rm], meta);
+          zip.file(`${prefix}_${tag}_Phong_${String(rm.roomNo).padStart(2, "0")}.xlsx`, blob);
+        }
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        saveAs(zipBlob, `${prefix}_${tag}_${admissionState.rooms.length}_Phong.zip`);
+      } catch (err) {
+        alert("Lỗi khi đóng gói file ZIP: " + err.message);
+      }
+    }
+
+    async function buildAdmissionMasterSummaryBlob() {
+      const meta = getAdmissionMeta();
+      // Sheet 1: Thong_Ke_Phong
+      const w1 = [10, 12, 16, 16, 26, 26];
+      const cols1 = w1.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+      const r1 = [
+        `<row r="1" ht="20" customHeight="1">${makeCellXml(1, 1, `BẢNG TỔNG HỢP CHIA PHÒNG THI - ${meta.schoolName.toUpperCase()} (${meta.schoolYear})`, 2)}</row>`,
+        `<row r="3" ht="24" customHeight="1">${["Phòng thi", "Số thí sinh", "Từ SBD", "Đến SBD", "Thí sinh đầu", "Thí sinh cuối"].map((h, i) => makeCellXml(i + 1, 3, h, 4)).join("")}</row>`
+      ];
+      admissionState.rooms.forEach((rm, idx) => {
+        const rn = 4 + idx;
+        const vals = [`Phòng ${rm.roomNo}`, rm.students.length, rm.firstSbd, rm.lastSbd, rm.students[0]?.hoTen || "", rm.students[rm.students.length - 1]?.hoTen || ""];
+        r1.push(`<row r="${rn}" ht="18" customHeight="1">${vals.map((v, ci) => makeCellXml(ci + 1, rn, v, ci >= 4 ? 6 : 5, ci === 1)).join("")}</row>`);
+      });
+      const rTot = 4 + admissionState.rooms.length;
+      r1.push(`<row r="${rTot}" ht="20" customHeight="1">${makeCellXml(1, rTot, "TỔNG CỘNG", 4)}${makeCellXml(2, rTot, admissionState.students.length, 4, true)}${makeCellXml(3, rTot, admissionState.rooms[0]?.firstSbd || "", 4)}${makeCellXml(4, rTot, admissionState.rooms[admissionState.rooms.length - 1]?.lastSbd || "", 4)}${makeCellXml(5, rTot, "", 4)}${makeCellXml(6, rTot, "", 4)}</row>`);
+
+      const sh1Xml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+        `<dimension ref="A1:F${rTot}"/>` +
+        `<sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews>` +
+        `<sheetFormatPr defaultRowHeight="15"/>` +
+        `<cols>${cols1}</cols><sheetData>${r1.join("")}</sheetData>` +
+        `<mergeCells count="1"><mergeCell ref="A1:F1"/></mergeCells>` +
+        `<pageMargins left="0.4" right="0.4" top="0.4" bottom="0.4" header="0.3" footer="0.3"/>` +
+        `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>` +
+        `</worksheet>`;
+
+      // Sheet 2: Danh_Sach_Toan_Truong
+      const w2 = [6, 9, 12, 18, 9, 8, 9, 12, 11, 28, 8, 28, 13, 9, 9, 12];
+      const cols2 = w2.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+      const hdr2 = ["TT", "Phòng", "Số báo danh", "Họ đệm", "Tên", "Giới tính", "Dân tộc", "Ngày sinh", "Nơi sinh", "Nơi cư trú", "Điểm ƯT", "Trường THCS", "Xã phường", "NV1", "NV2", "Ghi chú"];
+      const r2 = [
+        `<row r="1" ht="20" customHeight="1">${makeCellXml(1, 1, `DANH SÁCH THÍ SINH ĐÃ ĐÁNH SBD & PHÂN PHÒNG (${admissionState.students.length} THÍ SINH)`, 2)}</row>`,
+        `<row r="3" ht="26" customHeight="1">${hdr2.map((h, i) => makeCellXml(i + 1, 3, h, 15)).join("")}</row>`
+      ];
+      admissionState.students.forEach((st, idx) => {
+        const rn = 4 + idx;
+        const vals = [idx + 1, st.roomNo, st.sbd, st.hoDem, st.ten, st.gioiTinh, st.danToc, st.ngaySinh, st.noiSinh, st.noiCuTru, st.diemUT, st.truongTHCS, st.xaPhuong, st.nv1, st.nv2, st.ghiChu];
+        r2.push(`<row r="${rn}" ht="18" customHeight="1">${vals.map((v, ci) => makeCellXml(ci + 1, rn, v, (ci === 3 || ci === 9 || ci === 11) ? 17 : 16, ci === 0 || ci === 1)).join("")}</row>`);
+      });
+      const last2 = 3 + admissionState.students.length;
+      const sh2Xml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+        `<dimension ref="A1:P${last2}"/>` +
+        `<sheetViews><sheetView workbookViewId="0"/></sheetViews>` +
+        `<sheetFormatPr defaultRowHeight="15"/>` +
+        `<cols>${cols2}</cols><sheetData>${r2.join("")}</sheetData>` +
+        `<mergeCells count="1"><mergeCell ref="A1:P1"/></mergeCells>` +
+        `<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.3" footer="0.3"/>` +
+        `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>` +
+        `</worksheet>`;
+
+      return await packAdmissionSheetsToXlsxBlob([
+        { name: "Thong_Ke_Phong", xml: sh1Xml },
+        { name: "Danh_Sach_Toan_Truong", xml: sh2Xml }
+      ]);
+    }
+
+    async function downloadAdmissionMasterSummaryXlsx() {
+      if (!admissionState.rooms.length) {
+        alert("Vui lòng chia phòng trước!");
+        return;
+      }
+      const meta = getAdmissionMeta();
+      const blob = await buildAdmissionMasterSummaryBlob();
+      saveAs(blob, `${meta.sbdPrefix || "TS10"}_Tong_Hop_Phan_Phong_${admissionState.rooms.length}_Phong.xlsx`);
+    }
+
+    async function downloadAdmissionAllZip() {
+      if (!admissionState.rooms.length) {
+        alert("Vui lòng chia phòng trước!");
+        return;
+      }
+      const btn = document.getElementById("btnAdmDownloadAllZip");
+      const oldHtml = btn ? btn.innerHTML : "";
+      const meta = getAdmissionMeta();
+      const prefix = meta.sbdPrefix || "TS10";
+      const nRooms = admissionState.rooms.length;
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>Đang tạo trọn bộ hồ sơ ${nRooms} phòng...`;
+        }
+        const zip = new JSZip();
+
+        // 0. Master summary workbook
+        zip.file(`${prefix}_Tong_Hop_Phan_Phong_${nRooms}_Phong.xlsx`, await buildAdmissionMasterSummaryBlob());
+
+        // 1. Danh sách niêm yết (1 combined + N individual)
+        const fNY = zip.folder("1_Danh_Sach_Niem_Yet");
+        fNY.file(`${prefix}_NiemYet_Gop_${nRooms}_Phong.xlsx`, await generateAdmissionXlsxBlob("niemyet", admissionState.rooms, meta));
+        for (const rm of admissionState.rooms) {
+          fNY.file(`${prefix}_NiemYet_Phong_${String(rm.roomNo).padStart(2, "0")}.xlsx`, await generateAdmissionXlsxBlob("niemyet", [rm], meta));
+        }
+
+        // 2. Phiếu thu bài (per subject or shared)
+        const fTB = zip.folder("2_Phieu_Thu_Bai");
+        const subjects = getAdmissionSubjectList();
+        for (const s of subjects) {
+          const targetFolder = subjects.length > 1 ? fTB.folder(`Mon_${slugifyVN(s)}`) : fTB;
+          const subTag = s ? `_${slugifyVN(s)}` : "";
+          targetFolder.file(`${prefix}_ThuBai${subTag}_Gop_${nRooms}_Phong.xlsx`, await generateAdmissionXlsxBlob("thubai", admissionState.rooms, meta, s));
+          for (const rm of admissionState.rooms) {
+            targetFolder.file(`${prefix}_ThuBai${subTag}_Phong_${String(rm.roomNo).padStart(2, "0")}.xlsx`, await generateAdmissionXlsxBlob("thubai", [rm], meta, s));
+          }
+        }
+
+        // 3. Bảng ghi tên dự thi
+        const fGT = zip.folder("3_Bang_Ghi_Ten_Du_Thi");
+        fGT.file(`${prefix}_BangGhiTen_Gop_${nRooms}_Phong.xlsx`, await generateAdmissionXlsxBlob("ghiten", admissionState.rooms, meta));
+        for (const rm of admissionState.rooms) {
+          fGT.file(`${prefix}_BangGhiTen_Phong_${String(rm.roomNo).padStart(2, "0")}.xlsx`, await generateAdmissionXlsxBlob("ghiten", [rm], meta));
+        }
+
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        const zipName = admissionState.workMode === "from_posted"
+          ? `${prefix}_PhieuThuBai_BangGhiTen_Theo_DS_So_${nRooms}_Phong.zip`
+          : `${prefix}_Ho_So_Chia_Phong_Tuyen_Sinh_${nRooms}_Phong.zip`;
+        saveAs(zipBlob, zipName);
+      } catch (err) {
+        alert("Lỗi khi xuất trọn bộ hồ sơ tuyển sinh: " + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
+      }
+    }
+
+    async function downloadAdmissionInputSampleXlsx() {
+      const hdr = ["TT", "CCCD", "Họ và tên", "Ngày sinh", "Nam (nữ)", "Dân tộc", "Nơi sinh", "Học sinh trường", "Hộ khẩu", "Mã ĐT ƯT", "Điểm ƯT", "Mã ĐT KK", "Điểm KK", "Trường THPT NV1", "Trường THPT NV2", "Ghi chú"];
+      const sampleRows = [
+        [1, "010311004148", "BÙI THỊ VÂN ANH", "21/09/2011", "Nữ", "Mường", "Tỉnh Lào Cai", "Trường THCS Tằng Loỏng", "Thôn 5, Xã Tằng Loỏng, Lào Cai", "3b", "1", "", "", "15501", "15482", ""],
+        [2, "010211003090", "ĐỖ HOÀNG ANH", "13/05/2011", "Nam", "Kinh", "Tỉnh Lào Cai", "Trường THCS Xuân Giao", "Xã Gia Phú, Lào Cai", "", "0", "", "", "15501", "15535", ""],
+        [3, "010311000277", "GIANG HUYỀN ANH", "23/12/2011", "Nữ", "Giáy", "Tỉnh Lào Cai", "Trường THCS số 1 Xuân Quang", "Thôn Phú Thịnh 1, Xã Bảo Thắng, Lào Cai", "3b", "1", "", "", "15501", "15681", ""]
+      ];
+      const widths = [6, 15, 24, 13, 10, 10, 15, 28, 34, 10, 10, 10, 10, 14, 14, 14];
+      const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+      const rows = [
+        `<row r="1" ht="24" customHeight="1">${hdr.map((h, i) => makeCellXml(i + 1, 1, h, 4)).join("")}</row>`,
+        ...sampleRows.map((arr, idx) => `<row r="${2 + idx}" ht="18" customHeight="1">${arr.map((v, ci) => makeCellXml(ci + 1, 2 + idx, v, ci === 2 || ci === 7 || ci === 8 ? 6 : 5, ci === 0)).join("")}</row>`)
+      ];
+      const shXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<dimension ref="A1:P${1 + sampleRows.length}"/>` +
+        `<sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews>` +
+        `<sheetFormatPr defaultRowHeight="15"/>` +
+        `<cols>${colsXml}</cols><sheetData>${rows.join("")}</sheetData>` +
+        `</worksheet>`;
+      const blob = await packAdmissionSheetsToXlsxBlob([{ name: "Danh_Sach_Thi_Sinh", xml: shXml }]);
+      saveAs(blob, "Mau_Danh_Sach_Thi_Sinh_Tuyen_Sinh.xlsx");
+    }
+
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
