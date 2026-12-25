@@ -999,11 +999,14 @@
             <p class="text-xs text-slate-500 mt-0.5">Điểm thi của học sinh từ link làm bài online tự động tổng hợp và phân nhóm theo từng <b>Đề thi / Mã đề</b> học sinh đã làm.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="syncSubmissionsFromFirebase()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl">
+            <button type="button" onclick="syncSubmissionsFromFirebase()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl">
               <i class="fa-solid fa-rotate mr-1"></i>Làm mới từ Firebase
             </button>
-            <button onclick="exportResultsCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">
+            <button type="button" onclick="exportResultsCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">
               <i class="fa-solid fa-file-excel mr-1"></i>Xuất Bảng Điểm (CSV/Excel)
+            </button>
+            <button type="button" onclick="deleteAllSubmissions()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold px-3.5 py-2 rounded-xl transition" title="Xóa toàn bộ điểm đã lưu trên máy và Firebase">
+              <i class="fa-solid fa-trash-can mr-1"></i>Xóa tất cả điểm
             </button>
           </div>
         </div>
@@ -1017,6 +1020,9 @@
             <i class="fa-solid fa-gear mr-1"></i>Cài đặt Firebase
           </button>
         </div>
+
+        <!-- DELETE / SYNC FEEDBACK NOTICE -->
+        <div id="resultsActionNotice" class="hidden rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 border"></div>
 
         <!-- PART A: SUMMARY TABLE GROUPED BY EXAM -->
         <div class="space-y-3">
@@ -1082,11 +1088,21 @@
             </div>
           </div>
 
-          <!-- Filter Controls -->
-          <div class="flex flex-wrap items-center gap-3">
-            <input type="text" id="resFilterName" oninput="renderResultsTable()" placeholder="Lọc theo tên học sinh..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-52 outline-none focus:border-teal-500" />
-            <input type="text" id="resFilterClass" oninput="renderResultsTable()" placeholder="Lọc theo lớp (VD: 12A1)..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-40 outline-none focus:border-teal-500" />
-            <input type="text" id="resFilterCode" oninput="renderResultsTable()" placeholder="Tìm nhanh mã đề..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-36 outline-none focus:border-teal-500" />
+          <!-- Filter Controls & Bulk Delete Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input type="text" id="resFilterName" oninput="renderResultsTable()" placeholder="Lọc theo tên học sinh..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-52 outline-none focus:border-teal-500" />
+              <input type="text" id="resFilterClass" oninput="renderResultsTable()" placeholder="Lọc theo lớp (VD: 12A1)..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-40 outline-none focus:border-teal-500" />
+              <input type="text" id="resFilterCode" oninput="renderResultsTable()" placeholder="Tìm nhanh mã đề..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-36 outline-none focus:border-teal-500" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnDeleteSelectedSubs" onclick="deleteSelectedSubmissions()" class="hidden bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-trash-can"></i>Xóa đã chọn (<span id="selectedSubsCount">0</span>)
+              </button>
+              <button type="button" id="btnDeleteFilteredSubs" onclick="deleteFilteredSubmissions()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5" title="Xóa toàn bộ các lượt thi đang hiển thị theo bộ lọc hiện tại">
+                <i class="fa-solid fa-broom"></i>Xóa danh sách đang lọc (<span id="filteredSubsCount">0</span>)
+              </button>
+            </div>
           </div>
 
           <!-- Submissions Table -->
@@ -1094,6 +1110,9 @@
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-slate-800 text-white">
+                  <th class="py-3 px-2.5 text-center w-9">
+                    <input type="checkbox" id="resSelectAllCheckbox" onchange="toggleSelectAllVisibleSubmissions(this.checked)" class="accent-rose-500 rounded cursor-pointer" title="Chọn / Bỏ chọn tất cả dòng đang hiển thị" />
+                  </th>
                   <th class="py-3 px-3 font-bold">STT</th>
                   <th class="py-3 px-3 font-bold">Họ và tên học sinh</th>
                   <th class="py-3 px-3 font-bold">Lớp</th>
@@ -1106,7 +1125,7 @@
                   <th class="py-3 px-3 font-bold text-center">Chuyển tab / Vi phạm</th>
                   <th class="py-3 px-3 font-bold">Phần còn yếu cần cải thiện</th>
                   <th class="py-3 px-3 font-bold">Thời gian nộp</th>
-                  <th class="py-3 px-3 font-bold text-center">Chi tiết</th>
+                  <th class="py-3 px-3 font-bold text-center">Thao tác</th>
                 </tr>
               </thead>
               <tbody id="resultsTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
@@ -2192,7 +2211,13 @@
         <h3 class="font-extrabold text-base" id="attemptModalTitle">Chi tiết bài làm học sinh</h3>
         <button onclick="document.getElementById('attemptDetailModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div id="attemptModalBody" class="p-6 max-h-[75vh] overflow-y-auto text-xs space-y-4"></div>
+      <div id="attemptModalBody" class="p-6 max-h-[70vh] overflow-y-auto text-xs space-y-4"></div>
+      <div class="bg-slate-100 px-6 py-3 flex items-center justify-between gap-2 border-t border-slate-200">
+        <button type="button" id="btnDeleteAttemptInModal" onclick="deleteCurrentModalAttempt()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-trash-can"></i>Xóa lượt thi này (Cả Firebase)
+        </button>
+        <button type="button" onclick="document.getElementById('attemptDetailModal').classList.add('hidden')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">Đóng</button>
+      </div>
     </div>
   </div>
 
@@ -2756,6 +2781,10 @@
       examBank: [],
       bankFilter: "ALL",
       submissions: [],
+      selectedSubmissionIds: [],
+      currentVisibleSubmissionIds: [],
+      currentModalAttemptId: null,
+      isDeletingSubmissions: false,
       isStudentSharedMode: false,
       studentGatePassed: false
     };
@@ -2801,7 +2830,7 @@
     // Cross-tab realtime sync via localStorage
     window.addEventListener("storage", (e) => {
       if (e.key === "ntc_submissions") {
-        loadSubmissionsLocal();
+        loadSubmissionsLocal(true);
         renderResultsTable();
       } else if (e.key === "ntc_exam_bank") {
         initExamBank();
@@ -2981,9 +3010,38 @@
     }
 
     async function fbRestDelete(path) {
-      if (!state.firebaseDbUrl) return;
+      if (!state.firebaseDbUrl) throw new Error("Chưa cấu hình Firebase Database URL.");
       const url = `${state.firebaseDbUrl}/${path.replace(/^\/+/, "")}.json`;
-      await fetch(url, { method: "DELETE" });
+      const resp = await fetch(url, { method: "DELETE" });
+      if (!resp.ok) {
+        let detail = `HTTP ${resp.status}`;
+        try {
+          const j = await resp.json();
+          if (j && j.error) detail = j.error;
+        } catch (e) {}
+        throw new Error(detail);
+      }
+      return true;
+    }
+
+    async function fbRestPatch(path, payload) {
+      if (!state.firebaseDbUrl) throw new Error("Chưa cấu hình Firebase Database URL.");
+      const cleanPath = path.replace(/^\/+/, "");
+      const url = cleanPath ? `${state.firebaseDbUrl}/${cleanPath}.json` : `${state.firebaseDbUrl}/.json`;
+      const resp = await fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) {
+        let detail = `HTTP ${resp.status}`;
+        try {
+          const j = await resp.json();
+          if (j && j.error) detail = j.error;
+        } catch (e) {}
+        throw new Error(detail);
+      }
+      return true;
     }
 
     async function initFirebase(rawConfig, notifyUser = false) {
@@ -4880,7 +4938,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
     }
 
     // =========================================================================
-    // 12. STUDENT RESULTS & ATTEMPT HISTORY (TAB 5)
+    // 12. STUDENT RESULTS & ATTEMPT HISTORY (TAB 5) + XÓA ĐIỂM TRÊN FIREBASE
     // =========================================================================
     function mergeSubmissionsList(listA, listB) {
       const map = new Map();
@@ -4894,27 +4952,60 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       });
     }
 
-    function loadSubmissionsLocal() {
+    function loadSubmissionsLocal(replace = false) {
       const raw = safeGetStorage("ntc_submissions");
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            state.submissions = mergeSubmissionsList(state.submissions, parsed);
+            state.submissions = replace
+              ? mergeSubmissionsList([], parsed)
+              : mergeSubmissionsList(state.submissions, parsed);
           }
         } catch (e) {}
+      } else if (replace) {
+        state.submissions = [];
       }
     }
 
+    function showResultsActionNotice(message, type = "success") {
+      const box = document.getElementById("resultsActionNotice");
+      if (!box) return;
+      const styles = type === "error"
+        ? "bg-rose-50 border-rose-300 text-rose-800"
+        : type === "warning"
+        ? "bg-amber-50 border-amber-300 text-amber-900"
+        : "bg-emerald-50 border-emerald-300 text-emerald-900";
+      const icon = type === "error"
+        ? "fa-circle-xmark text-rose-600"
+        : type === "warning"
+        ? "fa-triangle-exclamation text-amber-600"
+        : "fa-circle-check text-emerald-600";
+      box.className = `rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 border ${styles}`;
+      box.innerHTML = `
+        <span><i class="fa-solid ${icon} mr-1.5"></i>${escapeHtml(message)}</span>
+        <button type="button" onclick="document.getElementById('resultsActionNotice').classList.add('hidden')" class="opacity-70 hover:opacity-100 px-1"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      box.classList.remove("hidden");
+    }
+
     async function saveSubmissionRecord(record) {
-      loadSubmissionsLocal();
+      loadSubmissionsLocal(true);
+      record._fbKey = record.id;
+      record._pendingCloudSync = !!(state.firebaseConnected && state.firebaseDbUrl);
       state.submissions = mergeSubmissionsList([record], state.submissions);
       safeSetStorage("ntc_submissions", JSON.stringify(state.submissions));
       renderResultsTable();
 
       if (state.firebaseConnected && state.firebaseDbUrl) {
         try {
-          await fbRestPut("submissions/" + encodeURIComponent(record.id), record);
+          const payloadToCloud = { ...record };
+          delete payloadToCloud._pendingCloudSync;
+          delete payloadToCloud._fbKey;
+          await fbRestPut("submissions/" + encodeURIComponent(record.id), payloadToCloud);
+          record._pendingCloudSync = false;
+          state.submissions = state.submissions.map(s => s.id === record.id ? { ...s, _pendingCloudSync: false, _fbKey: record.id } : s);
+          safeSetStorage("ntc_submissions", JSON.stringify(state.submissions));
           return { cloudSaved: true };
         } catch (e) {
           console.error("Firebase save submission error:", e);
@@ -4930,7 +5021,15 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       const statusEl = document.getElementById("reportSaveStatus");
       if (btn) btn.disabled = true;
       try {
-        await fbRestPut("submissions/" + encodeURIComponent(state.lastSubmission.id), state.lastSubmission);
+        const payloadToCloud = { ...state.lastSubmission };
+        delete payloadToCloud._pendingCloudSync;
+        delete payloadToCloud._fbKey;
+        await fbRestPut("submissions/" + encodeURIComponent(state.lastSubmission.id), payloadToCloud);
+        state.lastSubmission._pendingCloudSync = false;
+        state.submissions = state.submissions.map(s =>
+          s.id === state.lastSubmission.id ? { ...s, _pendingCloudSync: false, _fbKey: state.lastSubmission.id } : s
+        );
+        safeSetStorage("ntc_submissions", JSON.stringify(state.submissions));
         if (statusEl) {
           statusEl.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1 text-amber-300"></i>Đã gửi điểm thành công về Bảng Điểm của giáo viên!`;
         }
@@ -4943,7 +5042,8 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
     }
 
     async function syncSubmissionsFromFirebase(showAlert = true) {
-      loadSubmissionsLocal();
+      if (state.isDeletingSubmissions) return;
+      loadSubmissionsLocal(true);
       if (!state.firebaseConnected || !state.firebaseDbUrl) {
         renderResultsTable();
         if (showAlert) alert("Chưa kết nối Firebase! Đang hiển thị lịch sử làm bài lưu trên trình duyệt này.");
@@ -4951,11 +5051,28 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       }
       try {
         const val = await fbRestGet("submissions");
+        if (state.isDeletingSubmissions) return;
+
+        // Keep only unsynced offline local submissions; Firebase is authoritative so deleted records never resurrect
+        const pendingLocal = (state.submissions || []).filter(s => s && s.id && s._pendingCloudSync === true);
+        let cloudList = [];
         if (val && typeof val === "object") {
-          const cloudList = Object.values(val).filter(s => s && s.id);
-          state.submissions = mergeSubmissionsList(state.submissions, cloudList);
-          safeSetStorage("ntc_submissions", JSON.stringify(state.submissions));
+          cloudList = Object.entries(val)
+            .filter(([, item]) => item && typeof item === "object")
+            .map(([fbKey, item]) => ({
+              ...item,
+              id: String(item.id || fbKey),
+              _fbKey: String(fbKey),
+              _pendingCloudSync: false
+            }));
         }
+        state.submissions = mergeSubmissionsList(pendingLocal, cloudList);
+        safeSetStorage("ntc_submissions", JSON.stringify(state.submissions));
+
+        // Prune selected IDs that no longer exist
+        const validIds = new Set(state.submissions.map(s => s.id));
+        state.selectedSubmissionIds = (state.selectedSubmissionIds || []).filter(id => validIds.has(id));
+
         renderResultsTable();
         if (showAlert) alert(`Đã đồng bộ bảng điểm từ Firebase thành công! Tổng cộng ${state.submissions.length} lượt làm bài.`);
       } catch (e) {
@@ -4978,6 +5095,224 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         const sec = document.getElementById("detailedGradebookSection");
         if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+    }
+
+    function updateSelectedSubmissionsUI() {
+      const visibleIds = state.currentVisibleSubmissionIds || [];
+      const selectedSet = new Set(state.selectedSubmissionIds || []);
+      const visibleSelectedCount = visibleIds.filter(id => selectedSet.has(id)).length;
+      const totalSelected = selectedSet.size;
+
+      const btnSel = document.getElementById("btnDeleteSelectedSubs");
+      const cntSel = document.getElementById("selectedSubsCount");
+      if (btnSel && cntSel) {
+        cntSel.textContent = String(totalSelected);
+        if (totalSelected > 0) btnSel.classList.remove("hidden");
+        else btnSel.classList.add("hidden");
+      }
+
+      const btnFilt = document.getElementById("btnDeleteFilteredSubs");
+      const cntFilt = document.getElementById("filteredSubsCount");
+      if (btnFilt && cntFilt) {
+        cntFilt.textContent = String(visibleIds.length);
+        if (visibleIds.length > 0) btnFilt.classList.remove("hidden");
+        else btnFilt.classList.add("hidden");
+      }
+
+      const chkAll = document.getElementById("resSelectAllCheckbox");
+      if (chkAll) {
+        chkAll.checked = visibleIds.length > 0 && visibleSelectedCount === visibleIds.length;
+        chkAll.indeterminate = visibleSelectedCount > 0 && visibleSelectedCount < visibleIds.length;
+      }
+    }
+
+    function toggleSelectSubmission(subId, isChecked) {
+      const set = new Set(state.selectedSubmissionIds || []);
+      if (isChecked) set.add(subId);
+      else set.delete(subId);
+      state.selectedSubmissionIds = Array.from(set);
+      updateSelectedSubmissionsUI();
+    }
+
+    function toggleSelectAllVisibleSubmissions(isChecked) {
+      const set = new Set(state.selectedSubmissionIds || []);
+      (state.currentVisibleSubmissionIds || []).forEach(id => {
+        if (isChecked) set.add(id);
+        else set.delete(id);
+      });
+      state.selectedSubmissionIds = Array.from(set);
+      renderResultsTable();
+    }
+
+    async function deleteSubmissionsByIds(idsList, confirmMessage) {
+      const uniqueIds = Array.from(new Set((idsList || []).filter(Boolean)));
+      if (uniqueIds.length === 0) {
+        alert("Không có lượt thi nào để xóa!");
+        return false;
+      }
+      if (!confirm(confirmMessage)) return false;
+
+      const idSet = new Set(uniqueIds);
+      const targets = (state.submissions || []).filter(s => s && idSet.has(s.id));
+      if (targets.length === 0) return false;
+
+      state.isDeletingSubmissions = true;
+      let cloudDeleted = false;
+      let cloudError = "";
+
+      try {
+        if (state.firebaseConnected && state.firebaseDbUrl) {
+          // Collect all Firebase keys (supports both stored _fbKey and id)
+          const fbKeys = new Set();
+          targets.forEach(t => {
+            if (t._fbKey) fbKeys.add(String(t._fbKey));
+            if (t.id) fbKeys.add(String(t.id));
+          });
+
+          const keysArray = Array.from(fbKeys);
+          try {
+            if (keysArray.length === 1) {
+              await fbRestDelete("submissions/" + encodeURIComponent(keysArray[0]));
+            } else if (targets.length === state.submissions.length && state.submissions.every(s => !s._pendingCloudSync)) {
+              await fbRestDelete("submissions");
+            } else {
+              // Fast atomic multi-path delete on Firebase RTDB
+              const patchPayload = {};
+              keysArray.forEach(k => { patchPayload[k] = null; });
+              await fbRestPatch("submissions", patchPayload);
+            }
+            cloudDeleted = true;
+          } catch (patchErr) {
+            // Fallback to individual DELETE calls if PATCH is blocked
+            try {
+              for (const k of keysArray) {
+                await fbRestDelete("submissions/" + encodeURIComponent(k));
+              }
+              cloudDeleted = true;
+            } catch (delErr) {
+              cloudError = delErr.message || patchErr.message || "Lỗi không xác định";
+            }
+          }
+
+          if (!cloudDeleted) {
+            const proceedLocal = confirm(
+              `⚠️ Không thể xóa điểm trên Firebase (${cloudError}).\n` +
+              `Hãy kiểm tra lại Rules trong Firebase Realtime Database đã bật ".write": true chưa.\n\n` +
+              `Bạn có muốn chỉ xóa tạm trên trình duyệt này không? (Nếu bấm Hủy, dữ liệu sẽ được giữ nguyên)`
+            );
+            if (!proceedLocal) {
+              showResultsActionNotice(`Chưa xóa điểm do lỗi kết nối Firebase: ${cloudError}`, "error");
+              return false;
+            }
+          }
+        }
+
+        // Remove from in-memory state and localStorage
+        state.submissions = (state.submissions || []).filter(s => !idSet.has(s.id));
+        state.selectedSubmissionIds = (state.selectedSubmissionIds || []).filter(id => !idSet.has(id));
+        safeSetStorage("ntc_submissions", JSON.stringify(state.submissions));
+
+        if (state.currentModalAttemptId && idSet.has(state.currentModalAttemptId)) {
+          state.currentModalAttemptId = null;
+          document.getElementById("attemptDetailModal")?.classList.add("hidden");
+        }
+
+        renderResultsTable();
+
+        if (state.firebaseConnected && state.firebaseDbUrl) {
+          if (cloudDeleted) {
+            showResultsActionNotice(`Đã xóa vĩnh viễn ${targets.length} lượt thi trên Firebase Cloud và trên máy thành công!`, "success");
+          } else {
+            showResultsActionNotice(`Đã xóa ${targets.length} lượt thi trên trình duyệt này (chưa xóa được trên Firebase: ${cloudError}).`, "warning");
+          }
+        } else {
+          showResultsActionNotice(`Đã xóa ${targets.length} lượt thi khỏi bảng điểm trên máy!`, "success");
+        }
+        return true;
+      } finally {
+        state.isDeletingSubmissions = false;
+      }
+    }
+
+    async function deleteSingleSubmission(subId) {
+      const s = (state.submissions || []).find(item => item.id === subId);
+      if (!s) return;
+      const whereTxt = (state.firebaseConnected && state.firebaseDbUrl)
+        ? "cả trên Firebase Cloud và trên máy này"
+        : "trên máy này";
+      const msg =
+        `Bạn có chắc muốn XÓA lượt thi này khỏi ${whereTxt}?\n\n` +
+        `• Học sinh: ${s.studentName} (Lớp ${s.studentClass})\n` +
+        `• Mã đề: ${s.examCode} — Tổng điểm: ${Number(s.totalScore).toFixed(2)} đ\n` +
+        `• Thời gian nộp: ${s.submittedAt}\n\n` +
+        `Hành động này không thể hoàn tác!`;
+      await deleteSubmissionsByIds([subId], msg);
+    }
+
+    async function deleteCurrentModalAttempt() {
+      if (!state.currentModalAttemptId) return;
+      await deleteSingleSubmission(state.currentModalAttemptId);
+    }
+
+    async function deleteSelectedSubmissions() {
+      const ids = [...(state.selectedSubmissionIds || [])];
+      if (ids.length === 0) {
+        alert("Hãy tick chọn ít nhất 1 học sinh trong bảng trước khi xóa!");
+        return;
+      }
+      const whereTxt = (state.firebaseConnected && state.firebaseDbUrl)
+        ? "cả trên Firebase Cloud và trên máy này"
+        : "trên máy này";
+      const msg =
+        `Bạn có chắc muốn XÓA ${ids.length} lượt thi đã đánh dấu chọn khỏi ${whereTxt}?\n\n` +
+        `Hành động này không thể hoàn tác!`;
+      await deleteSubmissionsByIds(ids, msg);
+    }
+
+    async function deleteSubmissionsByExamKey(examKey) {
+      const targets = (state.submissions || []).filter(s => getExamGroupKey(s) === examKey);
+      if (targets.length === 0) return;
+      const [code, title] = examKey.split("::");
+      const whereTxt = (state.firebaseConnected && state.firebaseDbUrl)
+        ? "cả trên Firebase Cloud và trên máy này"
+        : "trên máy này";
+      const msg =
+        `Bạn có chắc muốn XÓA TOÀN BỘ ${targets.length} lượt điểm của đề thi này khỏi ${whereTxt}?\n\n` +
+        `• Mã đề: ${code}\n` +
+        `• Tên đề: ${title || ""}\n\n` +
+        `Hành động này không thể hoàn tác!`;
+      await deleteSubmissionsByIds(targets.map(s => s.id), msg);
+    }
+
+    async function deleteFilteredSubmissions() {
+      const ids = [...(state.currentVisibleSubmissionIds || [])];
+      if (ids.length === 0) {
+        alert("Không có lượt thi nào trong danh sách đang lọc để xóa!");
+        return;
+      }
+      const whereTxt = (state.firebaseConnected && state.firebaseDbUrl)
+        ? "cả trên Firebase Cloud và trên máy này"
+        : "trên máy này";
+      const msg =
+        `Bạn có chắc muốn XÓA TOÀN BỘ ${ids.length} lượt thi đang hiển thị theo bộ lọc hiện tại khỏi ${whereTxt}?\n\n` +
+        `Hành động này không thể hoàn tác!`;
+      await deleteSubmissionsByIds(ids, msg);
+    }
+
+    async function deleteAllSubmissions() {
+      const total = (state.submissions || []).length;
+      if (total === 0) {
+        alert("Bảng điểm hiện đang trống, không có dữ liệu để xóa!");
+        return;
+      }
+      const whereTxt = (state.firebaseConnected && state.firebaseDbUrl)
+        ? "CẢ TRÊN FIREBASE CLOUD VÀ TRÊN MÁY NÀY"
+        : "TRÊN MÁY NÀY";
+      const msg =
+        `⚠️ CẢNH BÁO: Bạn đang yêu cầu XÓA TOÀN BỘ ${total} lượt điểm của TẤT CẢ các đề thi ${whereTxt}!\n\n` +
+        `Mẹo: Nên bấm "Xuất Bảng Điểm (CSV/Excel)" sao lưu trước khi xóa.\n` +
+        `Bạn có chắc chắn muốn xóa sạch toàn bộ bảng điểm không?`;
+      await deleteSubmissionsByIds(state.submissions.map(s => s.id), msg);
     }
 
     function renderResultsTable() {
@@ -5044,6 +5379,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           const topWeak = Object.entries(weakFreq).sort((a, b) => b[1] - a[1])[0];
           const weakText = topWeak ? `${topWeak[0]} (${topWeak[1]} lượt)` : "Đạt tốt các chủ đề";
           const isSelected = activeExamKey === g.key;
+          const escapedKeyJs = g.key.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
           return `
             <tr class="${isSelected ? 'bg-teal-50/80' : 'hover:bg-slate-50'}">
@@ -5057,11 +5393,14 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
               <td class="py-2.5 px-3 text-center font-bold ${passPct >= 50 ? 'text-emerald-700' : 'text-rose-700'}">${passPct}% (${passCount}/${scores.length})</td>
               <td class="py-2.5 px-3 text-rose-700 max-w-[200px] truncate" title="${escapeHtml(weakText)}">${escapeHtml(weakText)}</td>
               <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1">
-                <button onclick="selectExamForGradebook('${g.key.replace(/'/g, "\\'")}')" class="bg-teal-700 hover:bg-teal-600 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">
+                <button type="button" onclick="selectExamForGradebook('${escapedKeyJs}')" class="bg-teal-700 hover:bg-teal-600 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">
                   Xem điểm
                 </button>
-                <button onclick="exportResultsCSV('${g.key.replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]" title="Xuất file Excel bảng điểm đề này">
+                <button type="button" onclick="exportResultsCSV('${escapedKeyJs}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]" title="Xuất file Excel bảng điểm đề này">
                   <i class="fa-solid fa-file-excel"></i>
+                </button>
+                <button type="button" onclick="deleteSubmissionsByExamKey('${escapedKeyJs}')" class="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 px-2.5 py-1 rounded-lg font-bold text-[11px] transition" title="Xóa toàn bộ điểm của đề thi này (Cả Firebase)">
+                  <i class="fa-solid fa-trash-can"></i>
                 </button>
               </td>
             </tr>
@@ -5088,6 +5427,9 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
         return true;
       });
 
+      state.currentVisibleSubmissionIds = filtered.map(s => s.id);
+      const selectedSet = new Set(state.selectedSubmissionIds || []);
+
       // Update KPIs for currently filtered set
       document.getElementById("kpiTotalAttempts").textContent = filtered.length;
       if (filtered.length > 0) {
@@ -5112,14 +5454,20 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
 
       const tbody = document.getElementById("resultsTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="13" class="py-8 text-center text-slate-400">Chưa có lượt làm bài nào khớp bộ lọc. Hãy gửi link thi online cho học sinh hoặc làm thử ở Tab 1!</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" class="py-8 text-center text-slate-400">Chưa có lượt làm bài nào khớp bộ lọc. Hãy gửi link thi online cho học sinh hoặc làm thử ở Tab 1!</td></tr>`;
+        updateSelectedSubmissionsUI();
         return;
       }
 
       const renderStudentRow = (s, idx) => {
         const scoreCls = s.totalScore >= 8 ? "text-emerald-700 bg-emerald-50" : s.totalScore >= 5 ? "text-teal-700 bg-teal-50" : "text-rose-700 bg-rose-50";
+        const isChecked = selectedSet.has(s.id);
+        const safeIdJs = String(s.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         return `
-          <tr class="hover:bg-slate-50">
+          <tr class="${isChecked ? 'bg-rose-50/60' : 'hover:bg-slate-50'}">
+            <td class="py-2.5 px-2.5 text-center">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleSelectSubmission('${safeIdJs}', this.checked)" class="accent-rose-600 rounded cursor-pointer" />
+            </td>
             <td class="py-2.5 px-3 font-semibold text-slate-500">${idx + 1}</td>
             <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(s.studentName)}</td>
             <td class="py-2.5 px-3 font-semibold">${escapeHtml(s.studentClass)}</td>
@@ -5132,8 +5480,11 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
             <td class="py-2.5 px-3 text-center">${Number(s.cheatWarnings || 0) > 0 ? `<span class="bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-full" title="${escapeHtml((s.cheatLogs || []).join('; '))}">${s.cheatWarnings} lần</span>` : `<span class="text-emerald-700 font-semibold">0</span>`}</td>
             <td class="py-2.5 px-3 text-rose-700 max-w-xs truncate" title="${escapeHtml(s.weaknessSummary)}">${escapeHtml(s.weaknessSummary)}</td>
             <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(s.submittedAt)} (${escapeHtml(s.timeUsed || '')})</td>
-            <td class="py-2.5 px-3 text-center">
-              <button onclick="viewAttemptDetail('${s.id}')" class="bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-[11px] font-bold">Xem</button>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1">
+              <button type="button" onclick="viewAttemptDetail('${safeIdJs}')" class="bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-[11px] font-bold">Xem</button>
+              <button type="button" onclick="deleteSingleSubmission('${safeIdJs}')" class="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 px-2 py-1 rounded text-[11px] font-bold transition" title="Xóa điểm lượt thi này (Cả Firebase)">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
             </td>
           </tr>
         `;
@@ -5159,7 +5510,7 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
           const grpAvg = (grp.items.reduce((a, b) => a + Number(b.totalScore || 0), 0) / grp.items.length).toFixed(2);
           htmlRows += `
             <tr class="bg-teal-50 border-y-2 border-teal-200">
-              <td colspan="13" class="py-2.5 px-3.5 font-extrabold text-teal-950 text-xs">
+              <td colspan="14" class="py-2.5 px-3.5 font-extrabold text-teal-950 text-xs">
                 <i class="fa-solid fa-file-lines text-teal-700 mr-1.5"></i>
                 MÃ ĐỀ: <span class="font-mono bg-teal-700 text-white px-2 py-0.5 rounded">${escapeHtml(grp.examCode)}</span>
                 &nbsp;•&nbsp; ${escapeHtml(grp.examTitle)}
@@ -5175,11 +5526,13 @@ Hãy viết nhận xét ngắn gọn (khoảng 150-200 từ), giọng văn khíc
       } else {
         tbody.innerHTML = filtered.map((s, idx) => renderStudentRow(s, idx)).join("");
       }
+      updateSelectedSubmissionsUI();
     }
 
     function viewAttemptDetail(id) {
       const s = state.submissions.find(item => item.id === id);
       if (!s) return;
+      state.currentModalAttemptId = s.id;
       document.getElementById("attemptModalTitle").textContent = `Chi tiết bài làm: ${s.studentName} (${s.studentClass}) - Điểm: ${s.totalScore}/10`;
       document.getElementById("attemptModalBody").innerHTML = `
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
